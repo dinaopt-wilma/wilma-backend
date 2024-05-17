@@ -3,3 +3,4 @@ sqlalchemy
 python-dotenv
 uvicorn
 sqlmodel
+psycopg2-binary
