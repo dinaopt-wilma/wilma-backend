@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Path
 from sqlmodel import Session, select
 
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic
@@ -20,15 +22,29 @@ def get_topics(session: Session = Depends(get_session)):
 
 
 @router.put("/sub_topic/{sub_topic_id}", tags=['topics'])
-def put_sub_topic(sub_topic: SubTopic, session: Session = Depends(get_session)):
-    session.add(sub_topic)
+def change_sub_topic_status(
+        sub_topic_id: Annotated[int, Path(title="The ID of the SubTopic to change")],
+        sub_topic: SubTopic,
+        session: Session = Depends(get_session)
+):
+    updated_topic = session.exec(select(SubTopic).where(SubTopic.id == sub_topic_id)).first()
+    updated_topic.status = sub_topic.status
+    session.add(updated_topic)
     session.commit()
-    return sub_topic
+    session.refresh(updated_topic)
+    return updated_topic
 
 
 @router.put("/sub_sub_topic/{sub_sub_topic_id}", tags=['topics'])
-def put_sub_topic(sub_sub_topic: SubSubTopic, session: Session = Depends(get_session)):
-    session.add(sub_sub_topic)
+def change_sub_sub_topic_status(
+        sub_sub_topic_id: Annotated[int, Path(title="The ID of the SubSubTopic to change")],
+        sub_sub_topic: SubSubTopic,
+        session: Session = Depends(get_session)
+):
+    updated_topic = session.exec(select(SubSubTopic).where(SubSubTopic.id == sub_sub_topic_id)).first()
+    updated_topic.status = sub_sub_topic.status
+    session.add(updated_topic)
     session.commit()
-    return sub_sub_topic
+    session.refresh(updated_topic)
+    return updated_topic
 
