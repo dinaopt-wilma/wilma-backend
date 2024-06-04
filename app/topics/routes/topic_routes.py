@@ -21,7 +21,7 @@ def get_topics(session: Session = Depends(get_session)):
     return topics
 
 
-@router.put("/sub_topic/{sub_topic_id}", tags=['topics'])
+@router.put("/sub_topics/{sub_topic_id}", tags=['topics'])
 def change_sub_topic_status(
         sub_topic_id: Annotated[int, Path(title="The ID of the SubTopic to change")],
         sub_topic: SubTopic,
@@ -35,7 +35,7 @@ def change_sub_topic_status(
     return updated_topic
 
 
-@router.put("/sub_sub_topic/{sub_sub_topic_id}", tags=['topics'])
+@router.put("/sub_sub_topics/{sub_sub_topic_id}", tags=['topics'])
 def change_sub_sub_topic_status(
         sub_sub_topic_id: Annotated[int, Path(title="The ID of the SubSubTopic to change")],
         sub_sub_topic: SubSubTopic,
