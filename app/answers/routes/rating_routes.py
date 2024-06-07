@@ -1,0 +1,50 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Path, Response, status
+from sqlmodel import Session, select
+
+from app.answers.models.rating import Rating
+from app.database import get_session
+
+router = APIRouter(prefix='/ratings', tags=['ratings'])
+
+
+@router.get("/", tags=['ratings'])
+def get_topics(session: Session = Depends(get_session)):
+    ratings = session.execute(select(Rating)).mappings().all()
+    return ratings
+
+
+@router.put("/rating/{rating_id}", tags=['ratings'])
+def edit_rating(
+        rating_id: Annotated[int, Path(title="The ID of the Rating to change")],
+        rating: Rating,
+        response: Response,
+        session: Session = Depends(get_session)
+):
+    old_rating = session.exec(select(Rating).where(Rating.id == rating_id)).first()
+
+    if old_rating is None:
+        response.status_code = status.HTTP_404_NOT_FOUND
+        return None
+
+    session.add(rating)
+    session.commit()
+    session.refresh(rating)
+    return rating
+
+
+@router.post("/", tags=['ratings'])
+def change_sub_sub_topic_status(
+        rating: Rating,
+        response: Response,
+        session: Session = Depends(get_session)
+):
+    if rating.id is not None:
+        response.status_code = status.HTTP_403_FORBIDDEN
+        return {"error": "object already exists"}
+    session.add(rating)
+    session.commit()
+    session.refresh(rating)
+    return rating
+

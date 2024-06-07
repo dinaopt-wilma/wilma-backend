@@ -1,0 +1,23 @@
+from enum import Enum
+from typing import Optional
+
+from sqlalchemy import CheckConstraint
+from sqlmodel import SQLModel, Field
+
+
+class Impact(Enum):
+    POSITIVE = "positive"
+    NEGATIVE = "negative"
+
+
+class Rating(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    sub_topic_id: Optional[int] = Field(default=None, foreign_key='subtopic.id')
+    sub_subtopic_id: Optional[int] = Field(default=None, foreign_key='subsubtopic.id')
+    impact: Impact = Field(default=Impact.POSITIVE)
+    fact: bool = Field(default=False)
+    scale: int = Field(sa_column_args=(CheckConstraint("1<=scale<=5"),))
+    scope: int = Field(sa_column_args=(CheckConstraint("1<=scope<=5"),))
+    changeability: Optional[int] = Field(sa_column_args=(CheckConstraint("1<=changeability<=5"),))
+    probability: Optional[int] = Field(sa_column_args=(CheckConstraint("0<=probability<=100"),))
+
