@@ -49,10 +49,10 @@ def upgrade() -> None:
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('sub_topic_id', sa.Integer(), nullable=True),
     sa.Column('sub_subtopic_id', sa.Integer(), nullable=True),
-    sa.Column('impact', sa.Enum('POSITIVE', 'NEGATIVE', name='impact'), nullable=False),
-    sa.Column('fact', sa.Boolean(), nullable=False),
-    sa.Column('scale', sa.Integer(), nullable=False),
-    sa.Column('scope', sa.Integer(), nullable=False),
+    sa.Column('impact', sa.Enum('POSITIVE', 'NEGATIVE', name='impact'), nullable=True),
+    sa.Column('fact', sa.Boolean(), nullable=True),
+    sa.Column('scale', sa.Integer(), nullable=True),
+    sa.Column('scope', sa.Integer(), nullable=True),
     sa.Column('changeability', sa.Integer(), nullable=True),
     sa.Column('probability', sa.Integer(), nullable=True),
     sa.ForeignKeyConstraint(['sub_subtopic_id'], ['subsubtopic.id'], ),
@@ -67,4 +67,6 @@ def downgrade() -> None:
     op.drop_table('rating')
     op.drop_table('kpi')
     op.drop_table('reference')
+    op.execute("DROP TYPE datatype")
+    op.execute("DROP TYPE impact")
     # ### end Alembic commands ###
