@@ -15,23 +15,43 @@ def get_topics(session: Session = Depends(get_session)):
     return ratings
 
 
-@router.put("/rating/{rating_id}", tags=['ratings'])
-def edit_rating(
-        rating_id: Annotated[int, Path(title="The ID of the Rating to change")],
-        rating: Rating,
-        response: Response,
-        session: Session = Depends(get_session)
-):
+@router.delete("/{rating_id}", tags=['ratings'])
+def delete_rating(rating_id: Annotated[int, Path(title="The ID of the Rating to remove")], response: Response, session: Session = Depends(get_session)):
     old_rating = session.exec(select(Rating).where(Rating.id == rating_id)).first()
 
     if old_rating is None:
         response.status_code = status.HTTP_404_NOT_FOUND
         return None
 
-    session.add(rating)
+    session.delete(old_rating)
     session.commit()
-    session.refresh(rating)
-    return rating
+    return {}
+
+
+@router.put("/{rating_id}", tags=['ratings'])
+def edit_rating(
+        rating_id: Annotated[int, Path(title="The ID of the Rating to change")],
+        rating: Rating,
+        response: Response,
+        session: Session = Depends(get_session)
+):
+    new_rating = session.exec(select(Rating).where(Rating.id == rating_id)).first()
+
+    if new_rating is None:
+        response.status_code = status.HTTP_404_NOT_FOUND
+        return None
+
+    new_rating.impact = rating.impact
+    new_rating.fact = rating.fact
+    new_rating.scale = rating.scale
+    new_rating.scope = rating.scope
+    new_rating.changeability = rating.changeability
+    new_rating.probability = rating.probability
+
+    session.add(new_rating)
+    session.commit()
+    session.refresh(new_rating)
+    return new_rating
 
 
 @router.post("/", tags=['ratings'])

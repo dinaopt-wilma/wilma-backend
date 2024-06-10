@@ -1,8 +1,10 @@
 from fastapi import FastAPI
 from app.topics.routes import topic_routes
+from app.answers.routes import rating_routes
 
 app = FastAPI()
 app.include_router(topic_routes.router)
+app.include_router(rating_routes.router)
 
 
 @app.get("/")

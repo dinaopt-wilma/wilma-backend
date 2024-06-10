@@ -6,14 +6,14 @@ from sqlmodel import SQLModel, Field
 
 
 class Impact(Enum):
-    POSITIVE = "positive"
-    NEGATIVE = "negative"
+    POSITIVE = "POSITIVE"
+    NEGATIVE = "NEGATIVE"
 
 
 class Rating(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     sub_topic_id: Optional[int] = Field(default=None, foreign_key='subtopic.id')
-    sub_subtopic_id: Optional[int] = Field(default=None, foreign_key='subsubtopic.id')
+    sub_sub_topic_id: Optional[int] = Field(default=None, foreign_key='subsubtopic.id')
     impact: Optional[Impact] = Field(default=Impact.POSITIVE)
     fact: Optional[bool] = Field(default=False)
     scale: Optional[int] = Field(sa_column_args=(CheckConstraint("1<=scale<=5"),))

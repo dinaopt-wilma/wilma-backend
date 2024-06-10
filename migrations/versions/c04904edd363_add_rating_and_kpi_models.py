@@ -48,14 +48,14 @@ def upgrade() -> None:
     op.create_table('rating',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('sub_topic_id', sa.Integer(), nullable=True),
-    sa.Column('sub_subtopic_id', sa.Integer(), nullable=True),
+    sa.Column('sub_sub_topic_id', sa.Integer(), nullable=True),
     sa.Column('impact', sa.Enum('POSITIVE', 'NEGATIVE', name='impact'), nullable=True),
     sa.Column('fact', sa.Boolean(), nullable=True),
     sa.Column('scale', sa.Integer(), nullable=True),
     sa.Column('scope', sa.Integer(), nullable=True),
     sa.Column('changeability', sa.Integer(), nullable=True),
     sa.Column('probability', sa.Integer(), nullable=True),
-    sa.ForeignKeyConstraint(['sub_subtopic_id'], ['subsubtopic.id'], ),
+    sa.ForeignKeyConstraint(['sub_sub_topic_id'], ['subsubtopic.id'], ),
     sa.ForeignKeyConstraint(['sub_topic_id'], ['subtopic.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
