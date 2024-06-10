@@ -54,7 +54,7 @@ def upgrade() -> None:
     sa.Column('scale', sa.Integer(), nullable=True),
     sa.Column('scope', sa.Integer(), nullable=True),
     sa.Column('changeability', sa.Integer(), nullable=True),
-    sa.Column('probability', sa.Integer(), nullable=True),
+    sa.Column('probability', sa.Float(), nullable=True),
     sa.ForeignKeyConstraint(['sub_sub_topic_id'], ['subsubtopic.id'], ),
     sa.ForeignKeyConstraint(['sub_topic_id'], ['subtopic.id'], ),
     sa.PrimaryKeyConstraint('id')
