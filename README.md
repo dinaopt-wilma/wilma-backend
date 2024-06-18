@@ -14,10 +14,13 @@ change the `sqlalchemy.url` in `alembic.ini` and run:
 Set up your environment with the following variables:
 - `DB_URL` the url of your database
 
-If you dont have a database and need one for testing, run:
+If you don't have a database and need one for testing, run:
 > sh files/db_setup.sh
 
 This is **for development only**
+
+To fill the database, run:
+> python db_setup.py
 
 After the setup is done, run:
 > fastapi dev app/main.py
