@@ -11,18 +11,15 @@ router = APIRouter(prefix='/topics', tags=['topics'])
 
 @router.get("/", tags=['topics'])
 def get_topics(session: Session = Depends(get_session)):
-    query = session.query(
-        FullTopic,
-        Topic.code,
-        Topic.name,
-        SubTopic.name,
-        SubSubTopic.name
-    ).outerjoin(Topic, FullTopic.topic_id == Topic.id) \
-        .outerjoin(SubTopic, FullTopic.sub_topic_id == SubTopic.id) \
-        .outerjoin(SubSubTopic, FullTopic.sub_sub_topic_id == SubSubTopic.id)
+    statement = (
+        select(FullTopic, Topic, SubTopic, SubSubTopic)
+        .outerjoin(Topic, Topic.id == FullTopic.topic_id)
+        .outerjoin(SubTopic, SubTopic.id == FullTopic.sub_topic_id)
+        .outerjoin(SubSubTopic, SubSubTopic.id == FullTopic.sub_sub_topic_id)
+    )
 
-    results = query.all()
-    return results
+    topics = session.execute(statement).mappings().all()
+    return topics
 
 
 @router.put("/{full_topic_id}", tags=['topics'])

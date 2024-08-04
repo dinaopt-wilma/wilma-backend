@@ -62,3 +62,4 @@ def add_kpis():
 
 if __name__ == '__main__':
     add_topics()
+    add_kpis()

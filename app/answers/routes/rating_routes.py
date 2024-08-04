@@ -47,6 +47,7 @@ def edit_rating(
     new_rating.scope = rating.scope
     new_rating.changeability = rating.changeability
     new_rating.probability = rating.probability
+    new_rating.strategies = rating.strategies
     new_rating.comment = rating.comment
 
     session.add(new_rating)

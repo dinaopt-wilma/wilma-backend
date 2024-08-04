@@ -19,4 +19,5 @@ class Rating(SQLModel, table=True):
     scope: Optional[int] = Field(sa_column_args=(CheckConstraint("1<=scope<=5"),))
     changeability: Optional[int] = Field(sa_column_args=(CheckConstraint("1<=changeability<=5"),))
     probability: Optional[float] = Field(sa_column_args=(CheckConstraint("0<=probability<=100"),))
+    strategies: Optional[bool] = Field(default=False, nullable=True)
     comment: Optional[str] = Field(default=None, nullable=True)
