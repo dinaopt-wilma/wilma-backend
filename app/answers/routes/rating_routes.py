@@ -10,8 +10,8 @@ router = APIRouter(prefix='/ratings', tags=['ratings'])
 
 
 @router.get("/", tags=['ratings'])
-def get_topics(session: Session = Depends(get_session)):
-    ratings = session.execute(select(Rating)).mappings().all()
+def get_ratings(session: Session = Depends(get_session)):
+    ratings = session.exec(select(Rating)).all()
     return ratings
 
 
@@ -47,6 +47,7 @@ def edit_rating(
     new_rating.scope = rating.scope
     new_rating.changeability = rating.changeability
     new_rating.probability = rating.probability
+    new_rating.comment = rating.comment
 
     session.add(new_rating)
     session.commit()
@@ -55,7 +56,7 @@ def edit_rating(
 
 
 @router.post("/", tags=['ratings'])
-def change_sub_sub_topic_status(
+def add_rating(
         rating: Rating,
         response: Response,
         session: Session = Depends(get_session)
@@ -63,8 +64,10 @@ def change_sub_sub_topic_status(
     if rating.id is not None:
         response.status_code = status.HTTP_403_FORBIDDEN
         return {"error": "object already exists"}
+
     session.add(rating)
     session.commit()
     session.refresh(rating)
+
     return rating
 

@@ -11,13 +11,12 @@ class Impact(Enum):
 
 
 class Rating(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-    sub_topic_id: Optional[int] = Field(default=None, foreign_key='subtopic.id')
-    sub_sub_topic_id: Optional[int] = Field(default=None, foreign_key='subsubtopic.id')
+    id: Optional[int] = Field(default=None, primary_key=True)
+    full_topic_id: Optional[int] = Field(default=None, foreign_key="fulltopic.id")
     impact: Optional[Impact] = Field(default=Impact.POSITIVE)
     fact: Optional[bool] = Field(default=False)
     scale: Optional[int] = Field(sa_column_args=(CheckConstraint("1<=scale<=5"),))
     scope: Optional[int] = Field(sa_column_args=(CheckConstraint("1<=scope<=5"),))
     changeability: Optional[int] = Field(sa_column_args=(CheckConstraint("1<=changeability<=5"),))
     probability: Optional[float] = Field(sa_column_args=(CheckConstraint("0<=probability<=100"),))
-
+    comment: Optional[str] = Field(default=None, nullable=True)
