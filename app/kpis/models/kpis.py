@@ -19,17 +19,17 @@ class AR(SQLModel, table=True):
 
 class MDR(SQLModel, table=True):
     id: int = Field(primary_key=True)
-    code: str = Field(nullable=False)
-    category: str = Field(nullable=False)
-    sub_category: str = Field(nullable=False)
+    code: str = Field(nullable=True)
+    area: str = Field(nullable=True)
+    category: str = Field(nullable=True)
+    sub_category: str = Field(nullable=True)
     paragraph: Optional[str] = Field(nullable=True)
     section: Optional[str] = Field(nullable=True)
-    # references ?
-    description: str = Field(nullable=False)
-    data_type: str = Field(nullable=False)
+    description: str = Field(nullable=True)
+    data_type: str = Field(nullable=True)
     type: Optional[DataPointType] = Field(nullable=True)
-    optional: bool = Field(nullable=False, default=False)
-    if_strategies: bool = Field(nullable=False, default=False)
+    optional: bool = Field(nullable=True, default=False)
+    if_strategies: bool = Field(nullable=True, default=False)
 
 
 class MDRAR(SQLModel, table=True):
@@ -41,10 +41,10 @@ class MDRAR(SQLModel, table=True):
 
 class KPI(SQLModel, table=True):
     id: int = Field(default=None, primary_key=True)
-    full_topic_id: Optional[int] = Field(nullable=True, foreign_key="fulltopic.id")
     category_code: str = Field(nullable=False)
     category: str = Field(nullable=False)
     sub_category: str = Field(nullable=False)
+    area: str = Field(nullable=False)
     paragraph: Optional[str] = Field(nullable=True)
     section: Optional[str] = Field(nullable=True)
     description: str = Field(nullable=False)
@@ -52,6 +52,12 @@ class KPI(SQLModel, table=True):
     unit: Optional[str] = Field(nullable=True)
     type: Optional[DataPointType] = Field(nullable=True)
     optional: bool = Field(nullable=False, default=False)
+
+
+class TopicKPI(SQLModel, table=True):
+    id: int = Field(default=None, primary_key=True)
+    topic_id: int = Field(nullable=False, foreign_key="fulltopic.id")
+    kpi_id: int = Field(nullable=False, foreign_key="kpi.id")
 
 
 class KPIAR(SQLModel, table=True):

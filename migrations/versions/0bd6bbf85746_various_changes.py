@@ -28,17 +28,17 @@ def upgrade() -> None:
                     sa.PrimaryKeyConstraint('id')
                     )
     op.create_table('mdr',
-                    sa.Column('id', sa.Integer(), nullable=False),
-                    sa.Column('code', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
-                    sa.Column('category', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
-                    sa.Column('sub_category', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+                    sa.Column('id', sa.Integer(), nullable=True),
+                    sa.Column('code', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+                    sa.Column('category', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+                    sa.Column('sub_category', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
                     sa.Column('paragraph', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
                     sa.Column('section', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
-                    sa.Column('description', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
-                    sa.Column('data_type', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+                    sa.Column('description', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+                    sa.Column('data_type', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
                     sa.Column('type', sa.Enum('DEPENDENT', 'OPTIONAL', name='datapointtype'), nullable=True),
-                    sa.Column('optional', sa.Boolean(), nullable=False),
-                    sa.Column('if_strategies', sa.Boolean(), nullable=False),
+                    sa.Column('optional', sa.Boolean(), nullable=True),
+                    sa.Column('if_strategies', sa.Boolean(), nullable=True),
                     sa.PrimaryKeyConstraint('id')
                     )
     op.create_table('mdrar',
