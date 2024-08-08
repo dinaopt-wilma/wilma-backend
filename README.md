@@ -30,7 +30,18 @@ Also **for development only**
 If you wish to deploy this app, please refer to the [docker](#Docker) section.
 
 ## Docker
-Coming at some point.
+Environment:
+- `DB_URL`: url of your database. The image has a preset to a postgres running as a container on the same host, post 5432
+
+Build:
+```bash
+docker build -t wilma/backend .
+```
+
+Run:
+```bash
+docker run -d -it --name wilma-backend -p 8000:8000 wilma/backend
+```
 
 ## Some useful commands
 

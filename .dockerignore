@@ -1,0 +1,16 @@
+# git stuff
+.gitignore
+.git
+
+# local stuff
+.env
+.env.template
+README.md
+setup.sh
+
+# local python stuff
+venv
+__pycache__
+
+# other stuff
+Dockerfile

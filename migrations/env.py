@@ -5,6 +5,7 @@ from sqlalchemy import pool
 
 from alembic import context
 
+import os
 
 from app.topics.models.topics import *
 from app.answers.models.rating import *
@@ -13,6 +14,9 @@ from app.kpis.models.kpis import *
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
+
+if 'DB_URL' in os.environ:
+    config.set_main_option('sqlalchemy.url', os.environ['DB_URL'])
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
@@ -25,6 +29,7 @@ if config.config_file_name is not None:
 # target_metadata = mymodel.Base.metadata
 # target_metadata = None
 target_metadata = SQLModel.metadata
+
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
