@@ -99,7 +99,7 @@ def add_kpis():
                     session.add(mdr)
                     session.commit()
                 except Exception:
-                    continue
+                    print(f"Error adding {row['Zuordnung']} MDR")
 
             # MDR-ARs
             mdrars = pd.read_excel(f'./files/kpis/{filename}', 'MDR_ARs', na_filter=False, skiprows=2)
@@ -153,7 +153,7 @@ def add_kpis():
                             kpiar = KPIAR(kpi_id=kpi.id, ar_id=ar.id)
                             session.add(kpiar)
                         except Exception:
-                            pass
+                            print(f"Error adding {reference} KPIAR")
                 session.commit()
 
                 # map KPI to topics
