@@ -31,7 +31,11 @@ If you wish to deploy this app, please refer to the [docker](#Docker) section.
 
 ## Docker
 Environment:
-- `DB_URL`: url of your database. The image has a preset to a postgres running as a container on the same host, post 5432
+- `DB_URL`: url of your database. The image has a preset to a postgres running as a container 
+on the same host, port 5432, resolved by host.docker.internal
+
+Note that host.docker.internal may not work on Linux machines. If that's the case, it needs to be
+exposed via the --add-host flag.
 
 Build:
 ```bash
