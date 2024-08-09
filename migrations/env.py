@@ -9,6 +9,7 @@ import os
 
 from app.topics.models.topics import *
 from app.answers.models.rating import *
+from app.answers.models.kpi import *
 from app.kpis.models.kpis import *
 
 # this is the Alembic Config object, which provides
