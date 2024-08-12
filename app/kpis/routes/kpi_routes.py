@@ -51,3 +51,29 @@ def get_topic_kpi(topic_id: int, session: Session = Depends(get_session)):
             .all())
 
     return kpis
+
+
+@router.get("/{kpi_id}/mdrs", tags=['kpis'])
+def get_kpi_mdr(kpi_id: int, session: Session = Depends(get_session)):
+    mdrs = (session.execute(select(KPI, MDR)
+                            .outerjoin(KPIMDR, KPIMDR.kpi_id == KPI.id)
+                            .outerjoin(MDR, MDR.id == KPIMDR.mdr_id)
+                            .where(KPI.id == kpi_id)
+                            )
+            .mappings()
+            .all())
+
+    return mdrs
+
+
+@router.get("/{kpi_id}/ars", tags=['kpis'])
+def get_kpi_ar(kpi_id: int, session: Session = Depends(get_session)):
+    ars = (session.execute(select(KPI, AR)
+                           .outerjoin(KPIAR, KPIAR.kpi_id == KPI.id)
+                           .outerjoin(AR, AR.id == KPIAR.ar_id)
+                           .where(KPI.id == kpi_id)
+                           )
+           .mappings()
+           .all())
+
+    return ars

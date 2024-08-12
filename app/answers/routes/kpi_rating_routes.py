@@ -49,6 +49,23 @@ def edit_rating(
 
     session.add(new_rating)
     session.commit()
-    session.refresh(rating)
+    session.refresh(new_rating)
 
     return new_rating
+
+
+@router.delete("/{rating_id}", tags=['kpi-ratings'])
+def delete_rating(
+        rating_id: Annotated[int, Path(title="The ID of the KPI Rating to remove")],
+        response: Response,
+        session: Session = Depends(get_session)
+):
+    old_rating = session.exec(select(KPIRating).where(KPIRating.id == rating_id)).first()
+
+    if old_rating is None:
+        response.status_code = status.HTTP_404_NOT_FOUND
+        return None
+
+    session.delete(old_rating)
+    session.commit()
+    return {}
