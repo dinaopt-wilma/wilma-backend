@@ -41,6 +41,7 @@ class MDRAR(SQLModel, table=True):
 
 class KPI(SQLModel, table=True):
     id: int = Field(default=None, primary_key=True)
+    kpi_code: str = Field(default=None, nullable=False)
     category_code: str = Field(nullable=False)
     category: str = Field(nullable=False)
     sub_category: str = Field(nullable=False)

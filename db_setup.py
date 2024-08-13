@@ -13,6 +13,10 @@ engine = create_engine(
     os.environ.get("DB_URL")
 )
 
+G_SHEETS = ['G1']
+S_SHEETS = ['S1', 'S2', 'S3', 'S4']
+E_SHEETS = []
+
 
 def add_topics():
     with (Session(engine) as session):
@@ -60,120 +64,133 @@ def add_topics():
 
 def add_kpis():
     with (Session(engine) as session):
+        # MDRs
+        mdrs = pd.read_excel(f'./files/kpis/kpis_g.xlsx', 'MDRs', na_filter=False, skiprows=2)
+
+        for index, row in mdrs.iterrows():
+            if row['Beschreibung'] == "":
+                continue
+            if row['Abhängiger oder alternativer Datenpunkt'] == "abhängig":
+                point_type = DataPointType.DEPENDENT
+            elif row['Abhängiger oder alternativer Datenpunkt'] == "alternativ":
+                point_type = DataPointType.OPTIONAL
+            else:
+                point_type = None
+            mdr = MDR(
+                code=row['Zuordnung'],
+                area=row['Oberbereich'],
+                category=row['Kategorie'],
+                sub_category=row['Unterkategorie'],
+                paragraph=row['Paragraph'],
+                section=row['Abschnitt'],
+                description=row['Beschreibung'],
+                data_type=row['Datentyp'],
+                type=point_type,
+                optional=True if row['Freiwillig (V)'] != "" else False,
+                if_strategies=True if row['Wenn Strategien/Maßnahmen'] == "Ja" else False
+            )
+            try:
+                session.add(mdr)
+                session.commit()
+            except Exception:
+                print(f"Error adding {row['Zuordnung']} MDR")
+
+        # MDR-ARs
+        mdrars = pd.read_excel(f'./files/kpis/kpis_g.xlsx', 'MDR_ARs', na_filter=False, skiprows=2)
+        for index, row in mdrars.iterrows():
+            mdrar = MDRAR(code=row['AR'], text=row['AR-Text'], link=row['Link'])
+            session.add(mdrar)
+        session.commit()
+
         for filename in os.listdir('./files/kpis'):
             category_code = filename.split('.')[0][-1:]
+            current_sheets = []
 
-            # ARs
-            ars = pd.read_excel(f'./files/kpis/{filename}', 'ARs', na_filter=False, skiprows=2)
-            for index, row in ars.iterrows():
-                ar = AR(code=row['AR'], text=row['AR-Text'], link=row['Link'])
-                session.add(ar)
-            session.commit()
+            match category_code:
+                case 'g': current_sheets = G_SHEETS
+                case 'e': current_sheets = E_SHEETS
+                case 's': current_sheets = S_SHEETS
 
-            # MDRs
-            mdrs = pd.read_excel(f'./files/kpis/{filename}', 'MDRs', na_filter=False, skiprows=2)
-
-            for index, row in mdrs.iterrows():
-                if row['Beschreibung'] == "":
-                    continue
-                if row['Abhängiger oder alternativer Datenpunkt'] == "abhängig":
-                    point_type = DataPointType.DEPENDENT
-                elif row['Abhängiger oder alternativer Datenpunkt'] == "alternativ":
-                    point_type = DataPointType.OPTIONAL
-                else:
-                    point_type = None
-                mdr = MDR(
-                    code=row['Zuordnung'],
-                    area=row['Oberbereich'],
-                    category=row['Kategorie'],
-                    sub_category=row['Unterkategorie'],
-                    paragraph=row['Paragraph'],
-                    section=row['Abschnitt'],
-                    description=row['Beschreibung'],
-                    data_type=row['Datentyp'],
-                    type=point_type,
-                    optional=True if row['Freiwillig (V)'] != "" else False,
-                    if_strategies=True if row['Wenn Strategien/Maßnahmen'] == "Ja" else False
-                )
-                try:
-                    session.add(mdr)
-                    session.commit()
-                except Exception:
-                    print(f"Error adding {row['Zuordnung']} MDR")
-
-            # MDR-ARs
-            mdrars = pd.read_excel(f'./files/kpis/{filename}', 'MDR_ARs', na_filter=False, skiprows=2)
-            for index, row in mdrars.iterrows():
-                mdrar = MDRAR(code=row['AR'], text=row['AR-Text'], link=row['Link'])
-                session.add(mdrar)
-            session.commit()
-
-            # KPIs
-            kpis = pd.read_excel(f'./files/kpis/{filename}', 'KPIs', na_filter=False, skiprows=2)
-            for index, row in kpis.iterrows():
-                if row['Abhängiger oder alternativer Datenpunkt'] == "abhängig":
-                    point_type = DataPointType.DEPENDENT
-                elif row['Abhängiger oder alternativer Datenpunkt'] == "alternativ":
-                    point_type = DataPointType.OPTIONAL
-                else:
-                    point_type = None
-
-                kpi = KPI(
-                    category_code=category_code,
-                    area=row['Oberbereich'],
-                    category=row['Kategorie'],
-                    sub_category=row['Unterkategorie'],
-                    paragraph=row['Paragraph'],
-                    section=row['Abschnitt'],
-                    description=row['Beschreibung'],
-                    data_type=row['Datentyp'],
-                    unit=row['Einheit'],
-                    type=point_type,
-                    optional=True if row['Freiwillig (V)'] != "" else False
-                )
-
-                session.add(kpi)
+            for sheet in current_sheets:
+                # ARs
+                ars = pd.read_excel(f'./files/kpis/{filename}', f'{sheet}_ARs', na_filter=False, skiprows=2)
+                for index, row in ars.iterrows():
+                    ar = AR(code=row['AR'], text=row['AR-Text'], link=row['Link'])
+                    session.add(ar)
                 session.commit()
-                session.refresh(kpi)
 
-                # map KPI to ARs and MDRs
-                references = row['Verwandte ARs'].split(';')
-                references = [reference.strip().replace('\n', '') for reference in references]
-
-                for reference in references:
-                    if reference == '':
-                        continue
-                    if reference.startswith('MDR'):
-                        mdr = session.exec(select(MDR).where(MDR.code == reference)).first()
-                        kpimdr = KPIMDR(kpi_id=kpi.id, mdr_id=mdr.id)
-                        session.add(kpimdr)
+                # KPIs
+                kpis = pd.read_excel(f'./files/kpis/{filename}', f'{sheet}_KPIs', na_filter=False, skiprows=2)
+                for index, row in kpis.iterrows():
+                    if row['Abhängiger oder alternativer Datenpunkt'] == "abhängig":
+                        point_type = DataPointType.DEPENDENT
+                    elif row['Abhängiger oder alternativer Datenpunkt'] == "alternativ":
+                        point_type = DataPointType.OPTIONAL
                     else:
-                        try:
-                            ar = session.exec(select(AR).where(AR.code == reference)).first()
-                            kpiar = KPIAR(kpi_id=kpi.id, ar_id=ar.id)
-                            session.add(kpiar)
-                        except Exception:
-                            print(f"Error adding {reference} KPIAR")
-                session.commit()
+                        point_type = None
 
-                # map KPI to topics
-                topics = row['Topic Agnes'].split(';')
+                    kpi = KPI(
+                        kpi_code=row['ID'],
+                        category_code=sheet,
+                        area=row['Oberbereich'],
+                        category=row['Kategorie'],
+                        sub_category=row['Unterkategorie'],
+                        paragraph=row['Paragraph'],
+                        section=row['Abschnitt'],
+                        description=row['Beschreibung'],
+                        data_type=row['Datentyp'],
+                        unit=row['Einheit'],
+                        type=point_type,
+                        optional=True if row['Freiwillig (V)'] != "" else False
+                    )
 
-                for topic in topics:
-                    topic = topic.strip().replace('\n', '')
-                    if topic == "Mindestanforderung":
-                        continue
-
-                    full_topic = session.execute(text(
-                        f"SELECT * "
-                        f"FROM fulltopic "
-                        f"FULL OUTER JOIN public.subtopic s on fulltopic.sub_topic_id = s.id "
-                        f"FULL OUTER JOIN public.subsubtopic s2 on fulltopic.sub_sub_topic_id = s2.id "
-                        f"WHERE s.name = '{topic}' or s2.name = '{topic}'"
-                    )).first()
-
-                    session.add(TopicKPI(topic_id=full_topic[0], kpi_id=kpi.id))
+                    session.add(kpi)
                     session.commit()
+                    session.refresh(kpi)
+
+                    # map KPI to ARs and MDRs
+                    references = row['Verwandte ARs'].split(';')
+                    references = [reference.strip().replace('\n', '') for reference in references]
+
+                    for reference in references:
+                        if reference == '':
+                            continue
+                        if reference.startswith('MDR'):
+                            mdr = session.exec(select(MDR).where(MDR.code == reference)).first()
+                            try:
+                                kpimdr = KPIMDR(kpi_id=kpi.id, mdr_id=mdr.id)
+                                session.add(kpimdr)
+                            except Exception:
+                                print(f'Error adding MDR-reference {reference}')
+                        else:
+                            try:
+                                ar = session.exec(select(AR).where(AR.code == reference)).first()
+                                kpiar = KPIAR(kpi_id=kpi.id, ar_id=ar.id)
+                                session.add(kpiar)
+                            except Exception:
+                                print(f"Error adding {reference} KPIAR")
+                    session.commit()
+
+                    # map KPI to topics
+                    topics = row['Zuordnung Sub-Sub-Topics'].split(';')
+
+                    for topic in topics:
+                        topic = topic.strip().replace('\n', '')
+                        if topic == "Mindestanforderung":
+                            continue
+
+                        full_topic = session.execute(text(
+                            f"SELECT * "
+                            f"FROM fulltopic "
+                            f"FULL OUTER JOIN public.subtopic s on fulltopic.sub_topic_id = s.id "
+                            f"FULL OUTER JOIN public.subsubtopic s2 on fulltopic.sub_sub_topic_id = s2.id "
+                            f"WHERE s.name = '{topic}' or s2.name = '{topic}'"
+                        )).first()
+                        try:
+                            session.add(TopicKPI(topic_id=full_topic[0], kpi_id=kpi.id))
+                            session.commit()
+                        except Exception:
+                            print(f"Error adding {topic} KPI of {row['ID']}")
 
 
 if __name__ == '__main__':
