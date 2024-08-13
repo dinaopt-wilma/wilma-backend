@@ -41,6 +41,7 @@ def edit_rating(
         response.status_code = status.HTTP_404_NOT_FOUND
         return None
 
+    new_rating.type = rating.type
     new_rating.impact = rating.impact
     new_rating.fact = rating.fact
     new_rating.scale = rating.scale
@@ -48,6 +49,7 @@ def edit_rating(
     new_rating.changeability = rating.changeability
     new_rating.probability = rating.probability
     new_rating.strategies = rating.strategies
+    new_rating.place = rating.place
     new_rating.comment = rating.comment
 
     session.add(new_rating)
