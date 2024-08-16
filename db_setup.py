@@ -15,7 +15,7 @@ engine = create_engine(
 
 G_SHEETS = ['G1']
 S_SHEETS = ['S1', 'S2', 'S3', 'S4']
-E_SHEETS = []
+E_SHEETS = ['E1', 'E2', 'E3', 'E4', 'E5']
 
 
 def add_topics():
