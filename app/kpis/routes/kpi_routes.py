@@ -3,7 +3,7 @@ from sqlmodel import Session, select
 
 from app.answers.models.kpi import KPIRating
 from app.database import get_session
-from app.kpis.models.kpis import KPI, TopicKPI, KPIMDR, MDR, KPIAR, AR
+from app.kpis.models.kpis import KPI, TopicKPI, KPIMDR, MDR, KPIAR, AR, MDRAR
 from app.topics.models.topics import FullTopic
 
 router = APIRouter(prefix='/kpis', tags=['kpis'])
@@ -13,6 +13,12 @@ router = APIRouter(prefix='/kpis', tags=['kpis'])
 def get_all_kpis(session: Session = Depends(get_session)):
     kpis = session.exec(select(KPI)).all()
     return kpis
+
+
+@router.get("/mdr-ars", tags=['kpis'])
+def get_mdr_ars(session: Session = Depends(get_session)):
+    mdr_ars = session.exec(select(MDRAR)).all()
+    return mdr_ars
 
 
 @router.get("/base", tags=['kpis'])

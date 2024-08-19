@@ -19,6 +19,7 @@ class AR(SQLModel, table=True):
 
 class MDR(SQLModel, table=True):
     id: int = Field(primary_key=True)
+    mdr_code: str = Field(nullable=False)
     code: str = Field(nullable=True)
     area: str = Field(nullable=True)
     category: str = Field(nullable=True)
@@ -30,6 +31,7 @@ class MDR(SQLModel, table=True):
     type: Optional[DataPointType] = Field(nullable=True)
     optional: bool = Field(nullable=True, default=False)
     if_strategies: bool = Field(nullable=True, default=False)
+    reference: str = Field(nullable=True)
 
 
 class MDRAR(SQLModel, table=True):

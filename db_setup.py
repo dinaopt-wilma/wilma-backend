@@ -65,7 +65,7 @@ def add_topics():
 def add_kpis():
     with (Session(engine) as session):
         # MDRs
-        mdrs = pd.read_excel(f'./files/kpis/kpis_g.xlsx', 'MDRs', na_filter=False, skiprows=2)
+        mdrs = pd.read_excel(f'./files/kpis/mdrs_mdr-ars.xlsx', 'MDRs', na_filter=False, skiprows=2)
 
         for index, row in mdrs.iterrows():
             if row['Beschreibung'] == "":
@@ -78,6 +78,7 @@ def add_kpis():
                 point_type = None
             mdr = MDR(
                 code=row['Zuordnung'],
+                mdr_code=row['ID'],
                 area=row['Oberbereich'],
                 category=row['Kategorie'],
                 sub_category=row['Unterkategorie'],
@@ -87,7 +88,8 @@ def add_kpis():
                 data_type=row['Datentyp'],
                 type=point_type,
                 optional=True if row['Freiwillig (V)'] != "" else False,
-                if_strategies=True if row['Wenn Strategien/Maßnahmen'] == "Ja" else False
+                if_strategies=True if row['Wenn Strategien/Maßnahmen Ja/Nein?'] == "Ja" else False,
+                reference=row['Verwandte ARs']
             )
             try:
                 session.add(mdr)
@@ -96,13 +98,16 @@ def add_kpis():
                 print(f"Error adding {row['Zuordnung']} MDR")
 
         # MDR-ARs
-        mdrars = pd.read_excel(f'./files/kpis/kpis_g.xlsx', 'MDR_ARs', na_filter=False, skiprows=2)
+        mdrars = pd.read_excel(f'./files/kpis/mdrs_mdr-ars.xlsx', 'MDR_ARs', na_filter=False, skiprows=2)
         for index, row in mdrars.iterrows():
             mdrar = MDRAR(code=row['AR'], text=row['AR-Text'], link=row['Link'])
             session.add(mdrar)
         session.commit()
 
         for filename in os.listdir('./files/kpis'):
+            if filename == 'mdrs_mdr-ars.xlsx':
+                continue
+
             category_code = filename.split('.')[0][-1:]
             current_sheets = []
 
