@@ -15,15 +15,7 @@ build:
     paths:
       - wilma/backend
 
-test:
-  stage: test
-  script:
-    # Add your linting and testing commands here maybe by mail
 
-deploy:
-  stage: deploy
-  script:
-    #  TODO: deploy to server (best case: create the docker container with version number, stop the previous container and delete all except the last 3)
 
   only:
     - main
