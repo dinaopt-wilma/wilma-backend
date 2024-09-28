@@ -1,0 +1,25 @@
+stages:
+  - build
+  - test
+  - deploy
+
+build:
+  image: docker:cli
+  stage: build
+  script:
+    - echo "Building the project."
+    - docker run -d -it --name wilma_db -p 5432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres
+    - docker build -t wilma/backend .
+    - docker run -d -it --name wilma-backend -p 8000:8000 wilma/backend
+    #save Build as artifact
+
+test:
+  stage: test
+  #TODO: linter maybe send Mail
+
+deploy:
+  stage: deploy
+  #TODO: deploy to server (best case: erstellen des docker Container mit Versionsnummer, den vorherigen Container stoppen und alle außer die letztzen 3 löschen)
+
+  only:
+    - main
