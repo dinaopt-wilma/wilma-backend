@@ -1,3 +1,5 @@
+import sys
+
 from sqlalchemy import text
 from sqlmodel import create_engine, Session, select
 from dotenv import load_dotenv, find_dotenv
@@ -16,6 +18,13 @@ engine = create_engine(
 G_SHEETS = ['G1']
 S_SHEETS = ['S1', 'S2', 'S3', 'S4']
 E_SHEETS = ['E1', 'E2', 'E3', 'E4', 'E5']
+
+
+def topics_not_empty() -> bool:
+    with (Session(engine) as session):
+        if len(session.exec(select(Topic)).all()) != 0:
+            return True
+        return False
 
 
 def add_topics():
@@ -199,5 +208,8 @@ def add_kpis():
 
 
 if __name__ == '__main__':
+    if topics_not_empty():
+        print("Database not empty")
+        sys.exit()
     add_topics()
     add_kpis()
