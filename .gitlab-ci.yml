@@ -7,19 +7,23 @@ build:
   image: docker:cli
   stage: build
   script:
-    - echo "Building the project."
-    - docker run -d -it --name wilma_db -p 5432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres
     - docker build -t wilma/backend .
+    - docker push wilma/backend
+    - docker run -d -it --name wilma_db -p 5432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres
     - docker run -d -it --name wilma-backend -p 8000:8000 wilma/backend
-    #save Build as artifact
+  artifacts:
+    paths:
+      - wilma/backend
 
 test:
   stage: test
-  #TODO: linter maybe send Mail
+  script:
+    - # Add your linting and testing commands here maybe by mail
 
 deploy:
   stage: deploy
-  #TODO: deploy to server (best case: erstellen des docker Container mit Versionsnummer, den vorherigen Container stoppen und alle außer die letztzen 3 löschen)
+  script:
+    - #  TODO: deploy to server (best case: create the docker container with version number, stop the previous container and delete all except the last 3)
 
   only:
     - main
