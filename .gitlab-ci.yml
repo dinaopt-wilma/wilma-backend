@@ -1,7 +1,5 @@
 stages:
   - build
-  - test
-  - deploy
 
 build:
   image: docker:cli
@@ -17,5 +15,3 @@ build:
 
 
 
-  only:
-    - main
