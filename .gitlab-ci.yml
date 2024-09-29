@@ -1,7 +1,7 @@
 stages:
   - build
  # - test
-  - release
+  - deploy
  
 default:
   tags:
@@ -29,7 +29,7 @@ build:
  # stage: test
   #script:
     # Add your linting and testing commands here maybe by mail
-release:
+deploy:
   stage: deploy
   variables: 
     SERVER_USERNAME : db
