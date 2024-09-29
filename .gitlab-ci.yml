@@ -2,8 +2,10 @@ stages:
   - build
  # - test
  # - release
-
-default: 
+ 
+default:
+  tags:
+    - Shared-runner-2
   #before_script:
    # - docker info
   
