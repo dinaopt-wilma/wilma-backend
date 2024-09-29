@@ -1,7 +1,7 @@
 stages:
   - build
-  - test
-  - release
+ # - test
+ # - release
 
 default: 
   #before_script:
@@ -24,15 +24,15 @@ build:
     paths:
       - wilma/backend
 
-test:
-  stage: test
+#test:
+ # stage: test
   #script:
     # Add your linting and testing commands here maybe by mail
 
-release:
-  stage: deploy
-  dependencies:
-    - version
+#release:
+ # stage: deploy
+  #dependencies:
+  #  - version
   #script:
     #  TODO: deploy to server (best case: create the docker container with version number, stop the previous container and delete all except the last 3)
 
