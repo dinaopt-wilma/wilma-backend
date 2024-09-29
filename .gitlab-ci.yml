@@ -31,7 +31,7 @@ build:
     # Add your linting and testing commands here maybe by mail
 release:
   stage: deploy
-  env:
+  variables: 
     SERVER_USERNAME : db
   dependencies:
    - version
