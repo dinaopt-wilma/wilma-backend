@@ -5,9 +5,7 @@ stages:
  
 default:
   tags:
-    - Shared-runner-2
-  before_script:
-   - docker info
+    - wilma
   
   #rules:
   # - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
@@ -23,9 +21,9 @@ build:
     - docker run -d -it --name wilma-backend_build -p 8000:8000 wilma/backend
     - docker rm --force wilma_db_build
     - docker rm --force wilma-backend_build
-  artifacts:
-    paths:
-      - wilma/backend
+  #artifacts:
+   # paths:
+    #  - wilma/backend
 
 #test:
  # stage: test
