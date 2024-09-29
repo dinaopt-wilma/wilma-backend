@@ -6,8 +6,8 @@ stages:
 default:
   tags:
     - Shared-runner-2
-  #before_script:
-   # - docker info
+  before_script:
+   - docker info
   
   #rules:
   # - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
