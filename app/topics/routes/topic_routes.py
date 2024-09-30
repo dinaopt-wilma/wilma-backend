@@ -51,3 +51,41 @@ def change_topic_status_and_comment(
     session.refresh(updated_topic)
 
     return updated_topic
+
+
+@router.delete("/{full_topic_id}", tags=['topics'])
+def delete_topic(
+        full_topic_id: Annotated[int, Path(title="The ID of the Full Topic to delete")],
+        session: Session = Depends(get_session)
+):
+    full_topic: FullTopic = session.exec(select(FullTopic).where(FullTopic.id == full_topic_id)).first()
+    topic: Topic = session.exec(select(Topic).where(Topic.id == full_topic.topic_id)).first()
+
+    session.delete(full_topic)
+    session.delete(topic)
+    session.commit()
+
+    return
+
+@router.post("/", tags=['topics'])
+def add_topic(topic: Topic, session: Session = Depends(get_session)):
+    new_topic = topic
+    session.add(new_topic)
+    session.commit()
+    session.refresh(new_topic)
+
+    full_topic = FullTopic(topic_id=new_topic.id, status=1)
+    session.add(full_topic)
+    session.commit()
+    session.refresh(full_topic)
+
+    statement = (
+        select(FullTopic, Topic, SubTopic, SubSubTopic)
+        .outerjoin(Topic, Topic.id == FullTopic.topic_id)
+        .outerjoin(SubTopic, SubTopic.id == FullTopic.sub_topic_id)
+        .outerjoin(SubSubTopic, SubSubTopic.id == FullTopic.sub_sub_topic_id)
+        .where(FullTopic.id == full_topic.id)
+    )
+
+    return session.execute(statement).mappings().first()
+

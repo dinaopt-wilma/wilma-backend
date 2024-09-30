@@ -24,7 +24,7 @@ class SubSubTopic(SQLModel, table=True):
 class FullTopic(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     topic_id: int = Field(default=None, foreign_key='topic.id', nullable=False)
-    sub_topic_id: int = Field(default=None, foreign_key='subtopic.id', nullable=False)
+    sub_topic_id: Optional[int] = Field(default=None, foreign_key='subtopic.id', nullable=True)
     sub_sub_topic_id: Optional[int] = Field(default=None, foreign_key='subsubtopic.id', nullable=True)
     status: Optional[int] = Field(default=None, nullable=True)
     comment: Optional[str] = Field(default=None, nullable=True)
