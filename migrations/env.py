@@ -11,6 +11,7 @@ from app.topics.models.topics import *
 from app.answers.models.rating import *
 from app.answers.models.kpi import *
 from app.kpis.models.kpis import *
+from app.iros.models.iros import *
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
