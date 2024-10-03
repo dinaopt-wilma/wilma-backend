@@ -39,7 +39,7 @@ deploy:
   #  - version
   image: docker:latest
   script:
-    - echo $SERVER_PASSWORD | sudo -S apt-get install -y sshpass
+    - apt-get install -y sshpass
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "mkdir -p ~/build_context"
     - sshpass -p $SERVER_PASSWORD scp -o StrictHostKeyChecking=no -r ./* $SERVER_USERNAME@$SERVER_HOST:~/build_context/
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker build -t wilma/backend ~/build_context"
