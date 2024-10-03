@@ -48,7 +48,6 @@ deploy:
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker build -t wilma/backend ~/build_context"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --name wilma-backend -p 8000:8000 wilma/backend"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "rm -rf ~/build_context"
-    
      # TODO: deploy to server (best case: create the docker container with version number, stop the previous container and delete all except the last 3)
 
 
