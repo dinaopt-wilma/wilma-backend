@@ -24,7 +24,7 @@ build:
     - docker rmi wilma/backend
   #artifacts:
    # paths:
-   
+
     #  - wilma/backend
 
 #test:
@@ -41,7 +41,7 @@ deploy:
   image: docker:latest
   script:
     - apt-get install -y sshpass
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker ps -a | sudo -S grep -q wilma/backend && sudo -S docker rm --force wilma-backend"
+    #- sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker ps -a | sudo -S grep -q wilma/backend && sudo -S docker rm --force wilma-backend"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker volume prune"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker image prune -a"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "mkdir -p ~/build_context"
