@@ -24,6 +24,7 @@ build:
     - docker rmi wilma/backend
   #artifacts:
    # paths:
+   
     #  - wilma/backend
 
 #test:
