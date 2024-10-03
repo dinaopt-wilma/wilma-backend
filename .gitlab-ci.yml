@@ -38,6 +38,7 @@ deploy:
     SERVER_USERNAME : db
   # dependencies:
   #  - version
+  
   image: docker:latest
   script:
     - apt-get install -y sshpass
