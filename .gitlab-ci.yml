@@ -36,12 +36,13 @@ deploy:
   # dependencies:
   #  - version
   image: docker:latest
-  before_script:
-  - apt-get update && apt-get install sshpass
+  # before_script:
+  # - apt-get update && apt-get -y install sshpass
 
   # before_script:
   #   - apk add --no-cache openssh-client sshpass
   script:
+    - sudo apt-get install -y sshpass
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "docker build -t wilma/backend ."
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "docker run -d -it --name wilma-frontend -p 3000:3000 wilma/backend"
      # TODO: deploy to server (best case: create the docker container with version number, stop the previous container and delete all except the last 3)
