@@ -17,8 +17,8 @@ build:
     - docker:dind
   script:
     - docker build -t wilma/backend .
-    - docker run -d -it --name wilma_db_build -p 5432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres
-    - docker run -d -it --name wilma-backend_build -p 8000:8000 wilma/backend
+    - docker run -d -it --name wilma_db_build -p 5433:5433 -e POSTGRES_HOST_AUTH_METHOD=trust postgres
+    - docker run -d -it --name wilma-backend_build -p 8001:8001 wilma/backend
     - docker rm --force wilma_db_build
     - docker rm --force wilma-backend_build
   #artifacts:
