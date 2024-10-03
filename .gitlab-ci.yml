@@ -47,20 +47,9 @@ deploy:
   #   "echo $SERVER_PASSWORD | sudo -S docker build -t wilma/backend ."
 
   script:
-    - sudo apt-get install -y sshpass expect
-    - |
-      expect -c "
-      spawn sshpass -p \"$SERVER_PASSWORD\" ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST
-      expect \"*?assword:*\"
-      send \"$SERVER_PASSWORD\r\"
-      expect \"*?$\"
-      send \"echo '$SERVER_PASSWORD' | sudo -S docker build -t wilma/backend /path/to/project/directory\r\"
-      expect eof
-      "
-
-    # - sudo apt-get install -y sshpass
-    # - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S sh -c 'cd /path/to/project/directory && docker build -t wilma/backend .'"
-    # - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --name wilma-frontend -p 3000:3000 wilma/backend"
+    - sudo apt-get install -y sshpass
+    - sudo sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S sh -c 'cd /path/to/project/directory && docker build -t wilma/backend .'"
+    - sudo sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --name wilma-frontend -p 3000:3000 wilma/backend"
      # TODO: deploy to server (best case: create the docker container with version number, stop the previous container and delete all except the last 3)
 
 
