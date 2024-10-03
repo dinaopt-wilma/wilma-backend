@@ -6,9 +6,9 @@ stages:
 default:
   tags:
     - wilma
-  
   #rules:
   # - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+
 build:
   stage: build
   image:
@@ -29,6 +29,7 @@ build:
  # stage: test
   #script:
     # Add your linting and testing commands here maybe by mail
+
 deploy:
   stage: deploy
   variables: 
@@ -41,7 +42,7 @@ deploy:
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "mkdir -p ~/build_context"
     - sshpass -p $SERVER_PASSWORD scp -o StrictHostKeyChecking=no -r ./* $SERVER_USERNAME@$SERVER_HOST:~/build_context/
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker build -t wilma/backend ~/build_context"
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --name wilma-backend -p 3000:3000 wilma/backend"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --name wilma-backend -p 8000:8000 wilma/backend"
      # TODO: deploy to server (best case: create the docker container with version number, stop the previous container and delete all except the last 3)
 
 
