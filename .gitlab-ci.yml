@@ -36,8 +36,8 @@ deploy:
   # dependencies:
   #  - version
   image: docker:latest
-  before_script:
-    - apk add --no-cache openssh-client sshpass
+  # before_script:
+  #   - apk add --no-cache openssh-client sshpass
   script:
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "docker build -t wilma/backend ."
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "docker run -d -it --name wilma-frontend -p 3000:3000 wilma/backend"
