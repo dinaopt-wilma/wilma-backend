@@ -44,7 +44,7 @@ deploy:
   script:
   - |
     sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST \
-    "echo $SUDO_PASSWORD | sudo -S docker build -t wilma/backend ."
+    "echo $SERVER_PASSWORD | sudo -S docker build -t wilma/backend ."
 
   # script:
   #   - sudo apt-get install -y sshpass
