@@ -1,6 +1,6 @@
 FROM python:3.10-alpine
 
-ENV DB_URL='postgresql://postgres:postgres@193.175.196.251:5432'
+ENV DB_URL='postgresql://postgres:postgres@172.17.0.1:5432'
 
 # install dependencies
 COPY ./requirements.txt .
