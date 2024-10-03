@@ -37,7 +37,7 @@ deploy:
   #  - version
   image: docker:latest
   before_script:
-  - apt-get update && apt-get install -y sshpass
+  - apt-get update && apt-get install sshpass
 
   # before_script:
   #   - apk add --no-cache openssh-client sshpass
