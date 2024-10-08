@@ -1,3 +1,7 @@
+workflow:
+    rules:
+      - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+
 stages:
   - build
   - deploy
@@ -5,8 +9,6 @@ stages:
 default:
   tags:
     - wilma
-  rules:
-  - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
 build:
   stage: build
