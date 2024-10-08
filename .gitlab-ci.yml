@@ -5,8 +5,8 @@ stages:
 default:
   tags:
     - wilma
-  #rules:
-  # - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+  rules:
+  - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
 build:
   stage: build
@@ -29,7 +29,7 @@ deploy:
   image: docker:latest
   script:
     - apt-get install -y sshpass
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker stop wilma-backend_v$((CI_PIPELINE_IID - 1))"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker stop -t 0 wilma-backend*"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker system prune -f"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "mkdir -p ~/build_context"
     - sshpass -p $SERVER_PASSWORD scp -o StrictHostKeyChecking=no -r ./* $SERVER_USERNAME@$SERVER_HOST:~/build_context/
