@@ -12,9 +12,7 @@ default:
 
 build:
   stage: build
-  image: docker:git
-  services:
-    - docker:dind
+  image: docker:dind 
   script:
     - docker info
     #- docker run -d -it --name wilma_db_build -p 5433:5433 -e POSTGRES_HOST_AUTH_METHOD=trust postgres
