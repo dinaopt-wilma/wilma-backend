@@ -20,7 +20,7 @@ build:
     #- docker build -t wilma/backend .
     #- docker run -d -it --name wilma_db_build -p 5433:5433 -e POSTGRES_HOST_AUTH_METHOD=trust postgres
     #- docker run -d -it --name wilma-backend_build -p 8001:8001 wilma/backend
-    - docker build -t gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma .
+    - docker build -t gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma . -f
     - docker tag v$CI_PIPELINE_IID
     - docker tag latest
     - docker login gitlab.w-hs.de:5050
