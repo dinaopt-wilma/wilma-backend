@@ -1,3 +1,7 @@
+default:
+  tags:
+    - aws_instance
+
 # workflow:
 #     rules:
 #       - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
@@ -5,14 +9,18 @@
 stages:
   - build
  # - deploy
- 
-default:
-  tags:
-    - aws_instance
+
+variables:
+  DOCKER_HOST: tcp://docker:2375/
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+
 
 build:
   stage: build
-  image: docker:dind 
+  image: docker:latest
+  services: 
+    - docker:dind 
   script:
     - docker info
     #- docker run -d -it --name wilma_db_build -p 5433:5433 -e POSTGRES_HOST_AUTH_METHOD=trust postgres
