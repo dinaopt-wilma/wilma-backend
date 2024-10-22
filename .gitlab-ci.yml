@@ -14,8 +14,8 @@ build:
   stage: build
   image:
     name: docker:latest
-  # services:
-  #   - docker:dind
+  services:
+    - docker:dind
   script:
     #- docker build -t wilma/backend .
     #- docker run -d -it --name wilma_db_build -p 5433:5433 -e POSTGRES_HOST_AUTH_METHOD=trust postgres
