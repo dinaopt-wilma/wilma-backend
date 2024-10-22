@@ -1,14 +1,14 @@
-workflow:
-    rules:
-      - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+# workflow:
+#     rules:
+#       - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
 stages:
   - build
-  - deploy
+ # - deploy
  
 default:
   tags:
-    - wilma
+    - aws_instance
 
 build:
   stage: build
@@ -17,27 +17,37 @@ build:
   services:
     - docker:dind
   script:
-    - docker build -t wilma/backend .
-    - docker run -d -it --name wilma_db_build -p 5433:5433 -e POSTGRES_HOST_AUTH_METHOD=trust postgres
-    - docker run -d -it --name wilma-backend_build -p 8001:8001 wilma/backend
-    - docker rm --force wilma_db_build
-    - docker rm --force wilma-backend_build
-    - docker rmi wilma/backend
+    #- docker build -t wilma/backend .
+    #- docker run -d -it --name wilma_db_build -p 5433:5433 -e POSTGRES_HOST_AUTH_METHOD=trust postgres
+    #- docker run -d -it --name wilma-backend_build -p 8001:8001 wilma/backend
+    - docker build -t gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma .
+    - docker tag v$CI_PIPELINE_IID
+    - docker tag latest
+    - docker login gitlab.w-hs.de:5050
+    - docker push gitlab.w-hs.de:5050/wilma/backend:v$CI_PIPELINE_IID
+    
+    #- docker rm --force wilma_db_build
+    #- docker rm --force wilma-backend_build
+    # - docker rmi wilma/backend
 
-deploy:
-  stage: deploy
-  variables: 
-    SERVER_USERNAME : db
-  image: docker:latest
-  script:
-    - apt-get install -y sshpass
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker stop wilma-backend_v$((CI_PIPELINE_IID - 1))"
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker system prune -f"
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "mkdir -p ~/build_context"
-    - sshpass -p $SERVER_PASSWORD scp -o StrictHostKeyChecking=no -r ./* $SERVER_USERNAME@$SERVER_HOST:~/build_context/
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker build -t wilma/backend ~/build_context"
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --name wilma-backend_v$CI_PIPELINE_IID -p 8000:8000 wilma/backend"
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "rm -rf ~/build_context"
+# deploy:
+#   stage: deploy
+#   variables: 
+#     SERVER_USERNAME : db
+#   image: docker:latest
+#   script:
+#     - apt-get install -y sshpass
+#     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker stop wilma-backend_v$((CI_PIPELINE_IID - 1))"
+#     # - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker system prune -f"
+#     # - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "mkdir -p ~/build_context"
+#     # - sshpass -p $SERVER_PASSWORD scp -o StrictHostKeyChecking=no -r ./* $SERVER_USERNAME@$SERVER_HOST:~/build_context/
+#     # - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker build -t wilma/backend ~/build_context"
+#     # - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --name wilma-backend_v$CI_PIPELINE_IID -p 8000:8000 wilma/backend"
+#     # - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "rm -rf ~/build_context"
+#     - docker pull latest
+#     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --name wilma-backend_v$CI_PIPELINE_IID -p 8000:8000 wilma/backend"
+
+
 
 
 
