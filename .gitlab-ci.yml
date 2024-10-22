@@ -12,8 +12,8 @@ default:
 
 build:
   stage: build
-  # image:
-  #   name: docker:latest
+  image:
+    name: docker:latest
   # services:
   #   - docker:dind
   script:
