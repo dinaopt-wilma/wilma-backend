@@ -25,7 +25,6 @@ build:
     #- docker run -d -it --name wilma_db_build -p 5433:5433 -e POSTGRES_HOST_AUTH_METHOD=trust postgres
     - docker build -t gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma . -f Dockerfile 
     - docker tag gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma:<CI_PIPELINE_IID>
-    # - docker tag latest
     - docker login gitlab.w-hs.de:5050 -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
     - docker push gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma:<CI_PIPELINE_IID>
     #- docker rm --force wilma_db_build
