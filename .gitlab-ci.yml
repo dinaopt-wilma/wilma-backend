@@ -22,8 +22,8 @@ build:
   services: 
     - docker:dind
   script:
-    - docker build -t gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma . -f Dockerfile 
-    - docker tag gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma:latest
+    - docker build -t gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma-backend . -f Dockerfile 
+    - docker tag gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma-backend gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma-backend:latest
     - docker login gitlab.w-hs.de:5050 -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
     # - docker push gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma:v$CI_PIPELINE_IID
     - docker push gitlab.w-hs.de:5050/softwaretechnik/esg-reporting/wilma-backend
