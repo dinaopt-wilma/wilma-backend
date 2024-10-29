@@ -41,16 +41,19 @@ def edit_rating(
         response.status_code = status.HTTP_404_NOT_FOUND
         return None
 
-    new_rating.type = rating.type
-    new_rating.impact = rating.impact
-    new_rating.fact = rating.fact
-    new_rating.scale = rating.scale
-    new_rating.scope = rating.scope
-    new_rating.changeability = rating.changeability
-    new_rating.probability = rating.probability
-    new_rating.strategies = rating.strategies
-    new_rating.place = rating.place
-    new_rating.comment = rating.comment
+    new_rating.is_risk = rating.is_risk
+    new_rating.financial_impact = rating.financial_impact
+    new_rating.financial_probability = rating.financial_probability
+
+    new_rating.is_positive = rating.is_positive
+    new_rating.is_reality = rating.is_reality
+
+    new_rating.impact_probability = rating.impact_probability
+    new_rating.impact_extent = rating.impact_extent
+    new_rating.impact_scope = rating.impact_scope
+
+    new_rating.impact_severity = rating.impact_severity
+    new_rating.impact_immutability = rating.impact_immutability
 
     session.add(new_rating)
     session.commit()

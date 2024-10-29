@@ -26,7 +26,7 @@ def upgrade() -> None:
     sa.Column('fulltopic_id', sa.Integer(), nullable=False),
     sa.Column('type', sa.Enum('Chance', 'Risiko', 'Auswirkung', name='irotype'), nullable=False),
     sa.Column('text', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
-    sa.ForeignKeyConstraint(['fulltopic_id'], ['fulltopic.id'], ),
+    sa.ForeignKeyConstraint(['fulltopic_id'], ['fulltopic.id'], name="rating_iro_fkey"),
     sa.PrimaryKeyConstraint('id')
     )
     # ### end Alembic commands ###
