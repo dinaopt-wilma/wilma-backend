@@ -1,10 +1,10 @@
+workflow:
+    rules:
+      - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      
 default:
   tags:
     - aws_instance
-
-# workflow:
-#     rules:
-#       - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
  
 stages:
   - build
@@ -14,7 +14,6 @@ variables:
   DOCKER_HOST: tcp://docker:2375/
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: ""
-
 
 build:
   stage: build
@@ -28,7 +27,7 @@ build:
     - docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
     - docker push $CI_REGISTRY_IMAGE:v$CI_PIPELINE_IID
     - docker push $CI_REGISTRY_IMAGE:latest
-# TODO: use a diffenert deploy user, stop old container and clean up everything else
+
 deploy:
   stage: deploy
   variables: 
