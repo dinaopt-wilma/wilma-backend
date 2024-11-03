@@ -6,10 +6,12 @@ from app.iros.models.iros import IRO
 
 router = APIRouter(prefix='/iros', tags=['iros'])
 
+
 @router.get("/", tags=['iros'])
 def get_all_iros(session: Session = Depends(get_session)):
     iros = session.exec(select(IRO)).all()
     return iros
+
 
 @router.post("/", tags=['iros'])
 def add_iro(iro: IRO, session: Session = Depends(get_session)):
@@ -19,6 +21,7 @@ def add_iro(iro: IRO, session: Session = Depends(get_session)):
     session.refresh(new_iro)
 
     return new_iro
+
 
 @router.put("/{iro_id}", tags=['iros'])
 def edit_iro(
@@ -40,6 +43,7 @@ def edit_iro(
     session.refresh(new_iro)
 
     return new_iro
+
 
 @router.delete("/{iro_id}", tags=['iros'])
 def delete_iro(iro_id: int, response: Response, session: Session = Depends(get_session)):
