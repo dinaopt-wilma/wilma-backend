@@ -38,8 +38,8 @@ buildMulitUser:
     - docker tag $CI_REGISTRY_IMAGE $CI_REGISTRY_IMAGE:ALT_v$CI_PIPELINE_IID
     - docker tag $CI_REGISTRY_IMAGE $CI_REGISTRY_IMAGE:ALT_latest
     - docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
-    - docker push $CI_REGISTRY_IMAGE:v$CI_PIPELINE_IID
-    - docker push $CI_REGISTRY_IMAGE:latest
+    - docker push $CI_REGISTRY_IMAGE:ALT_v$CI_PIPELINE_IID
+    - docker push $CI_REGISTRY_IMAGE:ALT_latest
 
 deployMain:
   stage: deploy
@@ -65,7 +65,7 @@ deployMulitUser:
   script:
     - apk update && apk add openssh sshpass
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD"
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker pull $CI_REGISTRY_IMAGE:latest"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker pull $CI_REGISTRY_IMAGE:ALT_latest"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker rm wilma-backend_ALT_v$((CI_PIPELINE_IID - 1)) -f"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run --net wilma-network -d -it --restart=always --name wilma-backend_ALT_v$CI_PIPELINE_IID -p 8000:8000 -v /var/run/docker.sock:/var/run/docker.sock $CI_REGISTRY_IMAGE:ALT_latest"
 
