@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, Path 
 from sqlmodel import Session, select
 
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic
