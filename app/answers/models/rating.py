@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Optional
 from sqlmodel import SQLModel, Field
 
@@ -23,3 +24,5 @@ class Rating(SQLModel, table=True):
     # negative impacts
     impact_severity: Optional[float] = Field(default=None)
     impact_immutability: Optional[float] = Field(default=None)
+
+    last_modified: Optional[datetime] = Field(default=None, nullable=True)

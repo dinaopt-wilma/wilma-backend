@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Response, status
@@ -55,6 +56,8 @@ def edit_rating(
     new_rating.impact_severity = rating.impact_severity
     new_rating.impact_immutability = rating.impact_immutability
 
+    new_rating.last_modified = datetime.now()
+
     session.add(new_rating)
     session.commit()
     session.refresh(new_rating)
@@ -70,6 +73,8 @@ def add_rating(
     if rating.id is not None:
         response.status_code = status.HTTP_403_FORBIDDEN
         return {"error": "object already exists"}
+
+    rating.last_modified = datetime.now()
 
     session.add(rating)
     session.commit()

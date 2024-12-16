@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, Response, status
 from sqlmodel import Session, select
 
@@ -16,6 +18,9 @@ def get_all_iros(session: Session = Depends(get_session)):
 @router.post("/", tags=['iros'])
 def add_iro(iro: IRO, session: Session = Depends(get_session)):
     new_iro = iro
+
+    new_iro.last_modified = datetime.now()
+
     session.add(new_iro)
     session.commit()
     session.refresh(new_iro)
@@ -38,6 +43,9 @@ def edit_iro(
 
     new_iro.type = iro.type
     new_iro.text = iro.text
+
+    new_iro.last_modified = datetime.now()
+
     session.add(new_iro)
     session.commit()
     session.refresh(new_iro)
