@@ -1,4 +1,5 @@
 import enum
+from datetime import datetime
 from typing import Optional
 
 from sqlmodel import SQLModel, Field
@@ -14,3 +15,4 @@ class IRO(SQLModel, table=True):
     fulltopic_id: Optional[int] = Field(default=None, nullable=False, foreign_key="fulltopic.id")
     type: IROType = Field(default=IROType.Chance, nullable=False)
     text: str = Field(nullable=False)
+    last_modified: Optional[datetime] = Field(default=None, nullable=True)

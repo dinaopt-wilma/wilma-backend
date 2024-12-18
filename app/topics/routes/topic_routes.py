@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path 
@@ -45,6 +46,7 @@ def change_topic_status_and_comment(
     updated_topic = session.exec(select(FullTopic).where(FullTopic.id == full_topic_id)).first()
     updated_topic.status = full_topic.status
     updated_topic.comment = full_topic.comment
+    updated_topic.last_modified = datetime.now()
 
     session.add(updated_topic)
     session.commit()
@@ -74,7 +76,7 @@ def add_topic(topic: Topic, session: Session = Depends(get_session)):
     session.commit()
     session.refresh(new_topic)
 
-    full_topic = FullTopic(topic_id=new_topic.id, status=1)
+    full_topic = FullTopic(topic_id=new_topic.id, status=1, last_modified=datetime.now())
     session.add(full_topic)
     session.commit()
     session.refresh(full_topic)
