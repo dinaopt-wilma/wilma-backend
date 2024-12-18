@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.progress.routes import progress_routes
 from app.topics.routes import topic_routes
 from app.answers.routes import rating_routes
 from app.kpis.routes import kpi_routes
@@ -14,6 +15,7 @@ app.include_router(kpi_routes.router)
 app.include_router(kpi_rating_routes.router)
 app.include_router(iro_routes.router)
 app.include_router(mail_routes.router)
+app.include_router(progress_routes.router)
 
 
 @app.get("/")
