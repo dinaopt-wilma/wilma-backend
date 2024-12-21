@@ -16,6 +16,17 @@ def get_ratings(session: Session = Depends(get_session)):
     return ratings
 
 
+@router.delete("/", tags=['kpi-ratings'])
+def delete_all_ratings(session: Session = Depends(get_session)):
+    ratings = session.exec(select(KPIRating)).all()
+
+    for rating in ratings:
+        session.delete(rating)
+
+    session.commit()
+    return {}
+
+
 @router.post("/", tags=['kpi-ratings'])
 def add_rating(
         rating: KPIRating,
