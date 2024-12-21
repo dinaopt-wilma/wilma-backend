@@ -1,10 +1,10 @@
+import os
 import sys
 
+import pandas as pd
+from dotenv import load_dotenv, find_dotenv
 from sqlalchemy import text
 from sqlmodel import create_engine, Session, select
-from dotenv import load_dotenv, find_dotenv
-import pandas as pd
-import os
 
 from app.kpis.models.kpis import AR, MDRAR, KPI, DataPointType, KPIMDR, KPIAR, MDR, TopicKPI
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic
@@ -121,9 +121,12 @@ def add_kpis():
             current_sheets = []
 
             match category_code:
-                case 'g': current_sheets = G_SHEETS
-                case 'e': current_sheets = E_SHEETS
-                case 's': current_sheets = S_SHEETS
+                case 'g':
+                    current_sheets = G_SHEETS
+                case 'e':
+                    current_sheets = E_SHEETS
+                case 's':
+                    current_sheets = S_SHEETS
 
             for sheet in current_sheets:
                 # ARs

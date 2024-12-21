@@ -1,12 +1,12 @@
 from fastapi import FastAPI
 
+from app.answers.routes import kpi_rating_routes
+from app.answers.routes import rating_routes
+from app.iros.routes import iro_routes
+from app.kpis.routes import kpi_routes
+from app.mail.routes import mail_routes
 from app.progress.routes import progress_routes
 from app.topics.routes import topic_routes
-from app.answers.routes import rating_routes
-from app.kpis.routes import kpi_routes
-from app.answers.routes import kpi_rating_routes
-from app.iros.routes import iro_routes
-from app.mail.routes import mail_routes
 
 app = FastAPI()
 app.include_router(topic_routes.router)

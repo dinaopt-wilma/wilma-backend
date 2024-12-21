@@ -1,6 +1,7 @@
-from sqlmodel import create_engine, Session
-from dotenv import load_dotenv, find_dotenv
 import os
+
+from dotenv import load_dotenv, find_dotenv
+from sqlmodel import create_engine, Session
 
 load_dotenv(find_dotenv())
 

@@ -1,48 +1,46 @@
-from fastapi import APIRouter
-from pydantic import BaseModel
-
-from app.database import get_session
-from dotenv import load_dotenv, find_dotenv
+import logging
 import os
-
-from app.mail.models.mail import Mail
-
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
+from dotenv import load_dotenv, find_dotenv
+from fastapi import APIRouter
+
+from app.mail.models.mail import Mail
+
+load_dotenv(find_dotenv())
+
+SMTP_SERVER = os.environ.get("SMTP_SERVER")
+SMTP_PORT = os.environ.get("SMTP_PORT")
+SMTP_USER = os.environ.get("SMTP_USER")
+SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD")
+MAIL_TARGET_ADDRESS = os.environ.get("MAIL_TARGET_ADDRESS")
+
 router = APIRouter(prefix='/mail', tags=['mail'])
 
-@router.post("/send", tags=['mail'])
-def sendmail(mail: Mail):
-    global server
-    load_dotenv(find_dotenv())
-    smtp_server = os.environ.get("SMTP_SERVER")  
-    smtp_port = os.environ.get("SMTP_PORT")
-    smtp_user = os.environ.get("SMTP_USER") 
-    smtp_password = os.environ.get("SMTP_PASSWORD") 
-    mail_target_address= os.environ.get("MAIL_TARGET_ADDRESS")
 
-    # E-Mail-Objekt erstellen
+@router.post("/send", tags=['mail'])
+def send_email(mail: Mail):
+    server: smtplib.SMTP = None
+
+    # create email
     msg = MIMEMultipart()
     msg["From"] = mail.sender
     msg["To"] = os.environ.get("Mail_Traget_Address")
     msg["Subject"] = "[Wilma Webseiten Anfrage] " + mail.subject
-    #msg.add_header()
     msg.attach(MIMEText(mail.body, "plain"))
     try:
-        # Verbindung zum SMTP-Server herstellen und Authentifizieren
-        server = smtplib.SMTP(smtp_server, int(smtp_port))
-        server.starttls()  # TLS aktivieren
-        server.login(smtp_user, smtp_password)
+        # connect to SMTP-Server
+        server = smtplib.SMTP(SMTP_SERVER, int(SMTP_PORT))
+        server.starttls()
+        server.login(SMTP_USER, SMTP_PASSWORD)
 
-        # E-Mail senden
-        server.sendmail(mail.sender, mail_target_address, msg.as_string())
-        print("E-Mail wurde erfolgreich gesendet")
-        return{"message": "E-Mail wurde erfolgreich gesendet!"}
+        # send mail
+        server.sendmail(mail.sender, MAIL_TARGET_ADDRESS, msg.as_string())
+        return 200
     except Exception as e:
-        print(f"Fehler beim Senden der E-Mail: {e}")
-        return{"message": "Fehler beim Senden der E-Mail"}
+        logging.error(f"Error while trying to send an e-mail: {e}")
+        return 500
     finally:
-        # Verbindung beenden
         server.quit()

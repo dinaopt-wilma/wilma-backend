@@ -1,11 +1,11 @@
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path 
+from fastapi import APIRouter, Depends, Path
 from sqlmodel import Session, select
 
-from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic
 from app.database import get_session
+from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic
 
 router = APIRouter(prefix='/topics', tags=['topics'])
 
@@ -69,6 +69,7 @@ def delete_topic(
 
     return
 
+
 @router.post("/", tags=['topics'])
 def add_topic(topic: Topic, session: Session = Depends(get_session)):
     new_topic = topic
@@ -90,4 +91,3 @@ def add_topic(topic: Topic, session: Session = Depends(get_session)):
     )
 
     return session.execute(statement).mappings().first()
-

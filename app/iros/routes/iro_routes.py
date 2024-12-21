@@ -64,3 +64,11 @@ def delete_iro(iro_id: int, response: Response, session: Session = Depends(get_s
     session.delete(old_iro)
     session.commit()
     return {}
+
+
+@router.delete("/", tags=['iros'])
+def delete_all_iros(session: Session = Depends(get_session)):
+    iros = session.exec(select(IRO)).all()
+    session.delete(iros)
+    session.commit()
+    return {}

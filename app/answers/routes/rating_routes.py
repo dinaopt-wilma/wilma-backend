@@ -17,7 +17,8 @@ def get_ratings(session: Session = Depends(get_session)):
 
 
 @router.delete("/{rating_id}", tags=['ratings'])
-def delete_rating(rating_id: Annotated[int, Path(title="The ID of the Rating to remove")], response: Response, session: Session = Depends(get_session)):
+def delete_rating(rating_id: Annotated[int, Path(title="The ID of the Rating to remove")], response: Response,
+                  session: Session = Depends(get_session)):
     old_rating = session.exec(select(Rating).where(Rating.id == rating_id)).first()
 
     if old_rating is None:
@@ -81,4 +82,3 @@ def add_rating(
     session.refresh(rating)
 
     return rating
-

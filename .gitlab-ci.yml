@@ -1,7 +1,7 @@
 default:
   tags:
     - aws_instance
- 
+
 stages:
   - build
   - deploy
@@ -13,13 +13,13 @@ variables:
 
 buildMain:
   stage: build
-  only :
+  only:
     - main
   image: docker:latest
-  services: 
+  services:
     - docker:dind
   script:
-    - docker build -t $CI_REGISTRY_IMAGE . -f Dockerfile 
+    - docker build -t $CI_REGISTRY_IMAGE . -f Dockerfile
     - docker tag $CI_REGISTRY_IMAGE $CI_REGISTRY_IMAGE:v$CI_PIPELINE_IID
     - docker tag $CI_REGISTRY_IMAGE $CI_REGISTRY_IMAGE:latest
     - docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
@@ -28,13 +28,13 @@ buildMain:
 
 buildMulitUser:
   stage: build
-  only :
+  only:
     - alt/multi-user
   image: docker:latest
-  services: 
+  services:
     - docker:dind
   script:
-    - docker build -t $CI_REGISTRY_IMAGE . -f Dockerfile 
+    - docker build -t $CI_REGISTRY_IMAGE . -f Dockerfile
     - docker tag $CI_REGISTRY_IMAGE $CI_REGISTRY_IMAGE:ALT_v$CI_PIPELINE_IID
     - docker tag $CI_REGISTRY_IMAGE $CI_REGISTRY_IMAGE:ALT_latest
     - docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
@@ -43,10 +43,10 @@ buildMulitUser:
 
 deployMain:
   stage: deploy
-  only :
+  only:
     - main
-  variables: 
-    SERVER_USERNAME : ssh-runner
+  variables:
+    SERVER_USERNAME: ssh-runner
   image: alpine:latest
   script:
     - apk update && apk add openssh sshpass
@@ -55,12 +55,12 @@ deployMain:
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker rm wilma-backend_v$((CI_PIPELINE_IID - 1)) -f"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --restart=always --name wilma-backend_v$CI_PIPELINE_IID -p 8000:8000 $CI_REGISTRY_IMAGE:latest"
 
-deployMulitUser:
+deployMultiUser:
   stage: deploy
-  only :
+  only:
     - alt/multi-user
-  variables: 
-    SERVER_USERNAME : ssh-runner
+  variables:
+    SERVER_USERNAME: ssh-runner
   image: alpine:latest
   script:
     - apk update && apk add openssh sshpass
