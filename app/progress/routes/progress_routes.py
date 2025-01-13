@@ -64,7 +64,7 @@ def get_rating_progress(session: Session = Depends(get_session)):
 @router.get("/total")
 def get_total_progress(session: Session = Depends(get_session)):
     response_topic = get_topic_progress(session)
-    current_step = 0
+    current_step = 1
 
     if response_topic["current"] == response_topic["total"]:
         current_step = current_step + 1
@@ -77,4 +77,6 @@ def get_total_progress(session: Session = Depends(get_session)):
             if response_rating["current"] == response_rating["total"]:
                 current_step = current_step + 1
 
-    return {"current": current_step, "total": 5}
+    return {"current": current_step, "total": 6}
+
+
