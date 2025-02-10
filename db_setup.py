@@ -7,6 +7,7 @@ from sqlalchemy import text
 from sqlmodel import create_engine, Session, select
 
 from app.kpis.models.kpis import AR, MDRAR, KPI, DataPointType, KPIMDR, KPIAR, MDR, TopicKPI
+from app.matrix.models.matrix import Threshold
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic
 
 load_dotenv(find_dotenv())
@@ -209,8 +210,37 @@ def add_kpis():
                         except Exception:
                             print(f"Error adding {topic} KPI of {row['ID']}")
 
+def is_threshold_empty() -> bool:
+    with (Session(engine) as session):
+        if len(session.exec(select(Threshold)).all()) == 0:
+            return True
+        return False
+
+def prefill_threshold() -> None:
+    with (Session(engine) as session):
+        threshold = Threshold(
+            id=0,
+            inside_out_threshold=3,
+            outside_in_threshold=3,
+            inside_out_threshold_reason="",
+            outside_in_threshold_reason=""
+        )
+
+        threshold1 = Threshold(
+            id=1,
+            inside_out_threshold=3,
+            outside_in_threshold=3,
+            inside_out_threshold_reason="",
+            outside_in_threshold_reason=""
+        )
+        session.add_all([threshold, threshold1])
+        session.commit()
+
 
 if __name__ == '__main__':
+    if is_threshold_empty():
+        print("Filling Threshold table")
+        prefill_threshold()
     if topics_not_empty():
         print("Database not empty")
         sys.exit()
