@@ -5,6 +5,7 @@ from app.answers.routes import rating_routes
 from app.iros.routes import iro_routes
 from app.kpis.routes import kpi_routes
 from app.mail.routes import mail_routes
+from app.matrix.routes import matrix_routes
 from app.progress.routes import progress_routes
 from app.topics.routes import topic_routes
 
@@ -16,6 +17,7 @@ app.include_router(kpi_rating_routes.router)
 app.include_router(iro_routes.router)
 app.include_router(mail_routes.router)
 app.include_router(progress_routes.router)
+app.include_router(matrix_routes.router)
 
 
 @app.get("/")
