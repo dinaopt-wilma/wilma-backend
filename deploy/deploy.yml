@@ -26,7 +26,7 @@
             name: "{{ container_name }}_v{{ pipeline_id }}"
             image: "{{ ci_registry_image }}:{{ tag }}"
             state: started
-            restart_policy: always
+            restart_policy: unless-stopped
             networks:
               - name: "{{ ansible_network | default('') }}"
             published_ports:
