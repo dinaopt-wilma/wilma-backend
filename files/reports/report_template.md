@@ -1,0 +1,65 @@
+# Schritt 6: Zusammenfassung und Dokumentation
+
+## Allgemeine Angaben
+Unternehmensdarstellung (Umsatz, Bilanzsumme, MA):
+
+Welche Personen haben sich mit der Durchführung der Wesentlichkeitsanalyse beschäftigt?
+
+Wurden externe Stakeholder einbezogen? <br/>
+Versionsnummer: _____ <br/>
+Zeitstempel: _____ <br/>
+Dokumentation erstellt von: ____
+
+Nachfolgend finden Sie die Dokumentation der Prozessbeschreibung zur Durchführung einer Wesentlichkeitsanalyse mit WILMA. 
+Dieser Prozess ist in die folgenden Schritte unterteilt:
+
+## Schritt 1: Identifikation der wesentlichen Themen
+Teilnehmer: __________ <br/>
+Zeitrahmen: __________
+
+Als Grundlage für die Identifikation der wesentlichen Themen wurde die Tabelle ESRS 1 AR16 verwendet. 
+Von den 92 Themen wurden im ersten Schritt {num_selected_topics} Themen identifiziert. <br/>
+Diese teilen sich wie folgt auf:
+
+{table_selected_topics}
+
+{own_topics_text}
+
+Begründung, warum die anderen Themen aussortiert wurden: <br/>
+
+{table_rejected_topics}
+
+Nachfolgend erfolgt die Einblendung des Fokusergebnis: <br/>
+
+{image_focus}
+
+Zusätzliches Kommentar-/Begründungsfeld:
+
+## Schritt 2: Formulierung von IROs
+Auflistung der IROs zu den Themen in den Bereichen E / S / G
+
+{iro_table_e}
+{iro_table_s}
+{iro_table_g}
+
+## Schritt 3: Bewertung von IROs
+Für die Bewertung der IROs wird ein einfaches Bewertungsschema der Skalen 1 bis 5 verwendet. 
+1 = sehr hoch, 2 = hoch, 3 = mittel, 4 = niedrig, 5 = sehr niedrig. 
+Für Risiken, Chancen und Auswirkungen gibt es ein differenziertes Bewertungsschema.
+
+{iro_ratings_e}
+{iro_ratings_s}
+{iro_ratings_g}
+
+Wie wurde beurteilt? <br/>
+
+## Schritt 4: Anzeigen der Wesentlichkeitsmatrix
+
+{render_matrix}
+
+Begründung Schwellenwert Inside-Out:
+
+Begründung Schwellenwert Outside-In:
+
+## Schritt 5: Zusammenstellung wesentliche Themen und KPIs
+Coming at some point!
