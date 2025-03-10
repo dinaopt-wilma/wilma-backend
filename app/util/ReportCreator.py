@@ -5,6 +5,7 @@ import pypandoc
 from plotly.io import write_image
 from sqlmodel import Session
 
+from app.iros.routes.iro_routes import get_all_iros
 from app.topics.routes.topic_routes import get_chosen_topics, get_topics
 import plotly.graph_objects as go
 
@@ -173,7 +174,33 @@ class ReportCreator:
 
     @staticmethod
     def generate_iro_creation(session: Session):
-        return "test", "1", "2"
+        table_e = table_s = table_g = [
+            ["Thema", "Auwirkung/Risiko/Chance", "Text"]
+        ]
+
+        iros = get_all_iros(session)
+        topics = get_topics(session)
+
+        for iro in iros:
+            topic = [topic for topic in topics if topic.FullTopic.id == iro.fulltopic_id][0]
+            topic_string = topic.Topic.name
+
+            if topic.SubTopic is not None:
+                topic_string += f": {topic.SubTopic.name}"
+
+            if topic.SubSubTopic is not None:
+                topic_string += f": {topic.SubSubTopic.name}"
+
+            if topic.Topic.code.startswith("E"):
+                table_e.append([topic_string, iro.type.value, iro.text])
+            if topic.Topic.code.startswith("S"):
+                table_s.append([topic_string, iro.type.value, iro.text])
+            if topic.Topic.code.startswith("G"):
+                table_g.append([topic_string, iro.type.value, iro.text])
+
+        return (ReportCreator.create_markdown_table(table_e),
+                ReportCreator.create_markdown_table(table_s),
+                ReportCreator.create_markdown_table(table_g))
 
     @staticmethod
     def generate_iro_rating(session: Session):

@@ -39,7 +39,9 @@ Zusätzliches Kommentar-/Begründungsfeld:
 Auflistung der IROs zu den Themen in den Bereichen E / S / G
 
 {iro_table_e}
+
 {iro_table_s}
+
 {iro_table_g}
 
 ## Schritt 3: Bewertung von IROs
@@ -48,7 +50,9 @@ Für die Bewertung der IROs wird ein einfaches Bewertungsschema der Skalen 1 bis
 Für Risiken, Chancen und Auswirkungen gibt es ein differenziertes Bewertungsschema.
 
 {iro_ratings_e}
+
 {iro_ratings_s}
+
 {iro_ratings_g}
 
 Wie wurde beurteilt? <br/>
