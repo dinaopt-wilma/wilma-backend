@@ -9,3 +9,5 @@ pandas
 openpyxl
 fastapi[standard]
 pypandoc
+plotly
+kaleido

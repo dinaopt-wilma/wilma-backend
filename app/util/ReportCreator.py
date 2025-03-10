@@ -2,12 +2,17 @@ import os.path
 from itertools import zip_longest
 
 import pypandoc
+from plotly.io import write_image
 from sqlmodel import Session
 
 from app.topics.routes.topic_routes import get_chosen_topics, get_topics
+import plotly.graph_objects as go
 
 with open("files/reports/report_template.md", "r") as file:
     template = file.read()
+
+
+FOCUS_COLORS = ["#B01E45", "#71b127", "#3892B0"]
 
 
 class ReportCreator:
@@ -16,12 +21,17 @@ class ReportCreator:
         file_path = "files/reports/"
         md_path = os.path.join(file_path, "report.md")
         doc_path = os.path.join(file_path, "report.docx")
+        focus_image_path = os.path.join(file_path, "report.png")
 
         (num_selected_topics,
          table_selected_topics,
          own_topics_text,
          table_rejected_topics,
          image_focus) = ReportCreator.generate_topic_choice(session)
+
+        write_image(image_focus, focus_image_path)
+
+        image_focus = f"![]({focus_image_path})"
 
         (iro_table_e,
          iro_table_s,
@@ -123,11 +133,43 @@ class ReportCreator:
 
             table_rejected.append([full_topic, topic.FullTopic.comment if topic.FullTopic.comment is not None else ""])
 
+        # create focus bar chart
+        fig = go.Figure()
+
+        values = [
+            (len(chosen_e) + len([topic for topic in custom if topic.Topic.code.startswith("E")])) / (len([topic for topic in all_topics if topic.Topic.code.startswith("E")]) + len([topic for topic in custom if topic.Topic.code.startswith("E")])),
+            (len(chosen_s) + len([topic for topic in custom if topic.Topic.code.startswith("S")])) / (len([topic for topic in all_topics if topic.Topic.code.startswith("S")]) + len([topic for topic in custom if topic.Topic.code.startswith("S")])),
+            (len(chosen_g) + len([topic for topic in custom if topic.Topic.code.startswith("G")])) / (len([topic for topic in all_topics if topic.Topic.code.startswith("G")]) + len([topic for topic in custom if topic.Topic.code.startswith("G")])),
+        ]
+
+        fig.add_trace(go.Bar(
+            x=["E", "S", "G"],
+            y=values,
+            marker=dict(
+                color=FOCUS_COLORS
+            ),
+            textposition='auto'
+        ))
+
+        fig.update_layout(
+            title={
+                'text': 'Themenfokus',
+            },
+            xaxis=dict(
+                title='Bereich'
+            ),
+            yaxis=dict(
+                title='Anteil gewählter Themen',
+                range=[0, 1],
+                tickformat='.1f',
+            ),
+        )
+
         return (len(chosen),
                 ReportCreator.create_markdown_table(table_selected),
                 text_custom,
                 ReportCreator.create_markdown_table(table_rejected),
-                "Fokus Dingsie")
+                fig)
 
     @staticmethod
     def generate_iro_creation(session: Session):
