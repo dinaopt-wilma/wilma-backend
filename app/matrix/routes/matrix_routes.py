@@ -1,13 +1,15 @@
 from fastapi import APIRouter, Depends, Query, HTTPException
+from sqlalchemy import func, case
 from sqlmodel import Session, select
-from sqlalchemy import func, or_, text, case
-from app.database import get_session
-from app.topics.models.topics import FullTopic, Topic, SubTopic
+
 from app.answers.models.rating import Rating
-from app.iros.models.iros import IRO, IROType
-from  app.matrix.models.matrix import Threshold
-import pdb
+from app.database import get_session
+from app.iros.models.iros import IRO
+from app.matrix.models.matrix import Threshold
+from app.topics.models.topics import FullTopic, Topic, SubTopic
+
 router = APIRouter(prefix='/matrix', tags=['matrix'])
+
 
 @router.get("/threshold/{id}", tags=['matrix'])
 def get_threshold(id: int, session: Session = Depends(get_session)):
@@ -15,6 +17,7 @@ def get_threshold(id: int, session: Session = Depends(get_session)):
     if not threshold:
         raise HTTPException(status_code=404, detail="Threshold nicht gefunden")
     return threshold
+
 
 @router.put("/threshold/{id}", tags=['matrix'])
 def put_threshold(id: int, threshold: Threshold, session: Session = Depends(get_session)):
@@ -36,10 +39,11 @@ def put_threshold(id: int, threshold: Threshold, session: Session = Depends(get_
 
     return new_threshold
 
+
 @router.get("/", tags=['matrix'])
 def get_matrix(
-    session: Session = Depends(get_session),
-    category: str = Query(..., regex="^(topic|subtopic)$")
+        session: Session = Depends(get_session),
+        category: str = Query(..., regex="^(topic|subtopic)$")
 ):
     # Wenn die Kategorie "subtopic" ist, wird vorerst nichts verarbeitet
     if category == "subtopic":
