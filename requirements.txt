@@ -11,3 +11,4 @@ fastapi[standard]
 pypandoc
 plotly
 kaleido
+python-docx

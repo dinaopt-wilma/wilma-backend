@@ -1,22 +1,33 @@
 import os.path
 from itertools import zip_longest
 
+import docx
+import plotly.graph_objects as go
 import pypandoc
+from docx import Document
 from plotly.io import write_image
 from sqlmodel import Session
 
+from app.answers.routes.rating_routes import get_ratings
 from app.iros.routes.iro_routes import get_all_iros
 from app.topics.routes.topic_routes import get_chosen_topics, get_topics
-import plotly.graph_objects as go
 
 with open("files/reports/report_template.md", "r") as file:
     template = file.read()
-
 
 FOCUS_COLORS = ["#B01E45", "#71b127", "#3892B0"]
 
 
 class ReportCreator:
+    @staticmethod
+    def apply_table_borders(doc_path):
+        doc = Document(doc_path)
+
+        for table in doc.tables:
+            table.style = 'Table Grid'
+
+        doc.save(doc_path)
+
     @staticmethod
     def generate_report(session: Session):
         file_path = "files/reports/"
@@ -62,7 +73,10 @@ class ReportCreator:
         with open(md_path, 'w', encoding='utf-8') as md_file:
             md_file.write(report)
 
-        pypandoc.convert_file(md_path, 'docx', outputfile=doc_path)
+        pypandoc.convert_file(md_path, 'docx', outputfile=doc_path,
+                              extra_args=["--reference-doc=files/reports/reference.docx"])
+
+        ReportCreator.apply_table_borders(doc_path)
 
         with open(doc_path, 'rb') as docx_file:
             docx_content = docx_file.read()
@@ -138,9 +152,15 @@ class ReportCreator:
         fig = go.Figure()
 
         values = [
-            (len(chosen_e) + len([topic for topic in custom if topic.Topic.code.startswith("E")])) / (len([topic for topic in all_topics if topic.Topic.code.startswith("E")]) + len([topic for topic in custom if topic.Topic.code.startswith("E")])),
-            (len(chosen_s) + len([topic for topic in custom if topic.Topic.code.startswith("S")])) / (len([topic for topic in all_topics if topic.Topic.code.startswith("S")]) + len([topic for topic in custom if topic.Topic.code.startswith("S")])),
-            (len(chosen_g) + len([topic for topic in custom if topic.Topic.code.startswith("G")])) / (len([topic for topic in all_topics if topic.Topic.code.startswith("G")]) + len([topic for topic in custom if topic.Topic.code.startswith("G")])),
+            (len(chosen_e) + len([topic for topic in custom if topic.Topic.code.startswith("E")])) / (
+                        len([topic for topic in all_topics if topic.Topic.code.startswith("E")]) + len(
+                    [topic for topic in custom if topic.Topic.code.startswith("E")])),
+            (len(chosen_s) + len([topic for topic in custom if topic.Topic.code.startswith("S")])) / (
+                        len([topic for topic in all_topics if topic.Topic.code.startswith("S")]) + len(
+                    [topic for topic in custom if topic.Topic.code.startswith("S")])),
+            (len(chosen_g) + len([topic for topic in custom if topic.Topic.code.startswith("G")])) / (
+                        len([topic for topic in all_topics if topic.Topic.code.startswith("G")]) + len(
+                    [topic for topic in custom if topic.Topic.code.startswith("G")])),
         ]
 
         fig.add_trace(go.Bar(
@@ -204,6 +224,9 @@ class ReportCreator:
 
     @staticmethod
     def generate_iro_rating(session: Session):
+        iros = get_all_iros(session)
+        ratings = get_ratings(session)
+
         return "test", "1", "2"
 
     @staticmethod
