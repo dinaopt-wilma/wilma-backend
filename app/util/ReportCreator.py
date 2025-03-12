@@ -38,6 +38,7 @@ class ReportCreator:
         file_path = "files/reports/"
         md_path = os.path.join(file_path, "report.md")
         doc_path = os.path.join(file_path, "report.docx")
+        tex_path = os.path.join(file_path, "report.tex")
         focus_image_path = os.path.join(file_path, "report.png")
 
         (num_selected_topics,
@@ -81,12 +82,9 @@ class ReportCreator:
         pypandoc.convert_file(md_path, 'docx', outputfile=doc_path,
                               extra_args=["--reference-doc=files/reports/reference.docx"])
 
+        pypandoc.convert_file(doc_path, 'latex', outputfile=tex_path)
+
         ReportCreator.apply_table_borders(doc_path)
-
-        with open(doc_path, 'rb') as docx_file:
-            docx_content = docx_file.read()
-
-        return docx_content
 
     @staticmethod
     def generate_topic_choice(session: Session):
