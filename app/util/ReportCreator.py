@@ -1,14 +1,15 @@
 import os.path
 from itertools import zip_longest
 
-import docx
 import plotly.graph_objects as go
 import pypandoc
 from docx import Document
+from docx.enum.table import WD_TABLE_ALIGNMENT
 from plotly.io import write_image
 from sqlmodel import Session
 
 from app.answers.routes.rating_routes import get_ratings
+from app.iros.models.iros import IROType
 from app.iros.routes.iro_routes import get_all_iros
 from app.topics.routes.topic_routes import get_chosen_topics, get_topics
 
@@ -16,6 +17,9 @@ with open("files/reports/report_template.md", "r") as file:
     template = file.read()
 
 FOCUS_COLORS = ["#B01E45", "#71b127", "#3892B0"]
+
+# for sorting topics
+SORT_ORDER = {"E": 0, "S": 1, "G": 2}
 
 
 class ReportCreator:
@@ -25,6 +29,7 @@ class ReportCreator:
 
         for table in doc.tables:
             table.style = 'Table Grid'
+            table.alignment = WD_TABLE_ALIGNMENT.CENTER
 
         doc.save(doc_path)
 
@@ -153,14 +158,14 @@ class ReportCreator:
 
         values = [
             (len(chosen_e) + len([topic for topic in custom if topic.Topic.code.startswith("E")])) / (
-                        len([topic for topic in all_topics if topic.Topic.code.startswith("E")]) + len(
-                    [topic for topic in custom if topic.Topic.code.startswith("E")])),
+                    len([topic for topic in all_topics if topic.Topic.code.startswith("E")]) + len(
+                [topic for topic in custom if topic.Topic.code.startswith("E")])),
             (len(chosen_s) + len([topic for topic in custom if topic.Topic.code.startswith("S")])) / (
-                        len([topic for topic in all_topics if topic.Topic.code.startswith("S")]) + len(
-                    [topic for topic in custom if topic.Topic.code.startswith("S")])),
+                    len([topic for topic in all_topics if topic.Topic.code.startswith("S")]) + len(
+                [topic for topic in custom if topic.Topic.code.startswith("S")])),
             (len(chosen_g) + len([topic for topic in custom if topic.Topic.code.startswith("G")])) / (
-                        len([topic for topic in all_topics if topic.Topic.code.startswith("G")]) + len(
-                    [topic for topic in custom if topic.Topic.code.startswith("G")])),
+                    len([topic for topic in all_topics if topic.Topic.code.startswith("G")]) + len(
+                [topic for topic in custom if topic.Topic.code.startswith("G")])),
         ]
 
         fig.add_trace(go.Bar(
@@ -224,10 +229,70 @@ class ReportCreator:
 
     @staticmethod
     def generate_iro_rating(session: Session):
+        topics = get_topics(session)
+        topics = sorted(topics, key=lambda x: SORT_ORDER[x.Topic.code[0]])
+
         iros = get_all_iros(session)
         ratings = get_ratings(session)
 
-        return "test", "1", "2"
+        e = s = g = []
+
+        for topic in topics:
+            cur_topic_name = topic.Topic.name
+
+            if topic.SubTopic is not None:
+                cur_topic_name += f": {topic.SubTopic.name}"
+            if topic.SubSubTopic is not None:
+                cur_topic_name += f": {topic.SubSubTopic.name}"
+
+            cur_iros = [iro for iro in iros if iro.fulltopic_id == topic.FullTopic.id]
+
+            for iro in cur_iros:
+                rating = [rating for rating in ratings if iro.id == rating.iro_id]
+
+                if len(rating) == 0:
+                    continue
+
+                rating = rating[0]
+
+                cur_rating = []
+
+                if iro.type == IROType.Chance or iro.type == IROType.Risiko:
+                    cur_rating.append(["Potenzielles Ausmaß", "Eintrittswahrscheinlichkeit"])
+                    cur_rating.append([str(rating.financial_impact), str(rating.financial_probability)])
+                elif iro.type == IROType.Auswirkung:
+                    header = ["Positiv/Negativ", "Tatsächlich/Potenziell", "Ausmaß", "Umfang"]
+                    values = ["Positiv" if rating.is_positive else "Negativ",
+                              "Tatsächlich" if rating.is_reality else "Potenziell", str(rating.impact_extent),
+                              str(rating.impact_scope)]
+
+                    if not rating.is_positive:
+                        header.extend(["Schweregrad", "Unabänderlichkeit"])
+
+                        values.extend([str(rating.impact_severity), str(rating.impact_immutability)])
+
+                    if not rating.is_reality:
+                        header.append("Eintrittswahrscheinlichkeit")
+
+                        values.append(str(rating.impact_probability))
+
+                    cur_rating.append(header)
+                    cur_rating.append(values)
+
+                final_string: str = (
+                    f"#### {cur_topic_name}\n\n"
+                    f"{iro.type.value}: {iro.text}\n\n"
+                    f"{ReportCreator.create_markdown_table(cur_rating)}\n\n\n"
+                )
+
+                if topic.Topic.code.startswith("E"):
+                    e.append(final_string)
+                elif topic.Topic.code.startswith("S"):
+                    s.append(final_string)
+                elif topic.Topic.code.startswith("G"):
+                    g.append(final_string)
+
+        return "".join(e), "".join(s), "".join(g)
 
     @staticmethod
     def render_matrix(session: Session):

@@ -8,11 +8,7 @@ router = APIRouter(prefix='/report', tags=['report'])
 
 
 @router.get('/')
-async def get_report(session: Session = Depends(get_session)):
-    content: str = ReportCreator.generate_report(session)
+async def generate_report(session: Session = Depends(get_session)):
+    ReportCreator.generate_report(session)
 
-    return Response(
-        content=content,
-        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        headers={"Content-Disposition": f"attachment; filename=report.docx"}
-    )
+    return None
