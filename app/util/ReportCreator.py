@@ -59,7 +59,7 @@ class ReportCreator:
          iro_ratings_s,
          iro_ratings_g) = ReportCreator.generate_iro_rating(session)
 
-        matrix = ReportCreator.render_matrix(session)
+        matrix, explanation_inside_out, explanation_outside_in = ReportCreator.render_matrix(session)
 
         report = template.format(
             num_selected_topics=num_selected_topics,
@@ -74,6 +74,8 @@ class ReportCreator:
             iro_ratings_s=iro_ratings_s,
             iro_ratings_g=iro_ratings_g,
             render_matrix=matrix,
+            explanation_inside_out=explanation_inside_out,
+            explanation_outside_in=explanation_outside_in
         )
 
         with open(md_path, 'w', encoding='utf-8') as md_file:
@@ -294,7 +296,7 @@ class ReportCreator:
 
     @staticmethod
     def render_matrix(session: Session):
-        return "matrix"
+        return "matrix", "", ""
 
     @staticmethod
     def generate_kpi_section(session: Session):

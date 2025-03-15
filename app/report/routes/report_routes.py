@@ -7,7 +7,7 @@ from sqlmodel import Session
 from app.database import get_session
 from app.util.ReportCreator import ReportCreator
 
-router = APIRouter(prefix='/report', tags=['report'])
+router = APIRouter(prefix='/reports', tags=['reports'])
 
 BASE_REPORT_PATH = "files/reports/"
 
