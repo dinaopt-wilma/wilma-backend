@@ -8,6 +8,7 @@ from sqlmodel import create_engine, Session, select
 
 from app.kpis.models.kpis import AR, MDRAR, KPI, DataPointType, KPIMDR, KPIAR, MDR, TopicKPI
 from app.matrix.models.matrix import Threshold
+from app.preperation.models.preperation import CompanyProfile
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic
 
 load_dotenv(find_dotenv())
@@ -236,8 +237,28 @@ def prefill_threshold() -> None:
         session.add_all([threshold, threshold1])
         session.commit()
 
+def is_company_profile_empty() -> bool:
+    with (Session(engine) as session):
+        if len(session.exec(select(CompanyProfile)).all()) == 0:
+            return True
+        return False
+
+def prefill_company_profil() -> None:
+    with (Session(engine) as session):
+        company_profile = CompanyProfile(
+            id=1,
+            revenue=0,
+            balance_sum=0,
+            employee_count=0,
+        )
+        session.add(company_profile)
+        session.commit()
+
 
 if __name__ == '__main__':
+    if is_company_profile_empty():
+        print("Filling Company Profile table")
+        prefill_company_profil()
     if is_threshold_empty():
         print("Filling Threshold table")
         prefill_threshold()
