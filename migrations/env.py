@@ -13,6 +13,7 @@ from app.answers.models.kpi import *
 from app.kpis.models.kpis import *
 from app.iros.models.iros import *
 from app.matrix.models.matrix import *
+from  app.preperation.models.preperation import *
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
