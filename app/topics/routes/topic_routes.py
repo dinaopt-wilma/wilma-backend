@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime
 from typing import Annotated
 
@@ -46,6 +47,7 @@ def change_topic_status_and_comment(
     updated_topic = session.exec(select(FullTopic).where(FullTopic.id == full_topic_id)).first()
     updated_topic.status = full_topic.status
     updated_topic.comment = full_topic.comment
+    updated_topic.supply_chain = full_topic.supply_chain
     updated_topic.last_modified = datetime.now()
 
     session.add(updated_topic)
