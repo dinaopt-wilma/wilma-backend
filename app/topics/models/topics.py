@@ -30,3 +30,4 @@ class FullTopic(SQLModel, table=True):
     status: Optional[int] = Field(default=None, nullable=True)
     comment: Optional[str] = Field(default=None, nullable=True)
     last_modified: Optional[datetime] = Field(default=None, nullable=True)
+    supply_chain: Optional[str] = Field(default=None, nullable=True)
