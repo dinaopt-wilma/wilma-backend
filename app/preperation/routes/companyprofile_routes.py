@@ -16,25 +16,20 @@ def create_company_profile(company_profile: CompanyProfile, session: Session = D
     return company_profile
 
 
-@router.get("/{id}", response_model=CompanyProfile)
-def get_company_profile(id: int = Path(..., description="The ID of the company profile to get"),
-                        session: Session = Depends(get_session)):
-    statement = select(CompanyProfile).where(CompanyProfile.id == id)
-    result = session.exec(statement).first()
+@router.get("/", response_model=CompanyProfile)
+def get_company_profile(session: Session = Depends(get_session)):
+    result = session.exec(select(CompanyProfile)).first()
     if not result:
-        raise HTTPException(status_code=404, detail=f"Company profile with ID {id} not found")
+        raise HTTPException(status_code=404, detail=f"Company profile not found")
     return result
 
 
-@router.put("/{id}", response_model=CompanyProfile)
-def update_company_profile(company_profile: CompanyProfile,
-                           id: int = Path(..., description="The ID of the company profile to update"),
-                           session: Session = Depends(get_session)):
-    db_company_profile = session.get(CompanyProfile, id)
+@router.put("/", response_model=CompanyProfile)
+def update_company_profile(company_profile: CompanyProfile, session: Session = Depends(get_session)):
+    db_company_profile = session.exec(select(CompanyProfile)).first()
     if not db_company_profile:
-        raise HTTPException(status_code=404, detail=f"Company profile with ID {id} not found")
+        raise HTTPException(status_code=404, detail=f"Company profile not found")
 
-    # Update model attributes
     company_profile_data = company_profile.dict(exclude_unset=True)
     for key, value in company_profile_data.items():
         setattr(db_company_profile, key, value)
@@ -45,12 +40,12 @@ def update_company_profile(company_profile: CompanyProfile,
     return db_company_profile
 
 
-@router.delete("/{id}", response_model=dict)
-def delete_company_profile(id: int = Path(..., description="The ID of the company profile to delete"),
-                           session: Session = Depends(get_session)):
-    company_profile = session.get(CompanyProfile, id)
+@router.delete("/", response_model=dict)
+def delete_company_profile(session: Session = Depends(get_session)):
+
+    company_profile = session.exec(select(CompanyProfile)).first()
     if not company_profile:
-        raise HTTPException(status_code=404, detail=f"Company profile with ID {id} not found")
+        raise HTTPException(status_code=404, detail=f"Company profile not found")
 
     session.delete(company_profile)
     session.commit()
