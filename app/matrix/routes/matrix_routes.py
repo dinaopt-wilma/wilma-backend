@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query, HTTPException
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, case
 from sqlmodel import Session, select
 
@@ -15,7 +15,16 @@ router = APIRouter(prefix='/matrix', tags=['matrix'])
 def get_threshold(id: int, session: Session = Depends(get_session)):
     threshold = session.exec(select(Threshold).where(Threshold.id == id)).first()
     if not threshold:
-        raise HTTPException(status_code=404, detail="Threshold nicht gefunden")
+        threshold = Threshold(
+            id=id,
+            inside_out_threshold=3,
+            outside_in_threshold=3,
+            inside_out_threshold_reason="",
+            outside_in_threshold_reason=""
+        )
+        session.add(threshold)
+        session.commit()
+        session.refresh(threshold)
     return threshold
 
 
@@ -24,7 +33,7 @@ def put_threshold(id: int, threshold: Threshold, session: Session = Depends(get_
     # Hole das existierende Threshold-Objekt anhand der ID aus der Datenbank
     new_threshold = session.get(Threshold, id)
     if not new_threshold:
-        raise HTTPException(status_code=404, detail="Threshold nicht gefunden")
+        new_threshold = Threshold(id=id)
 
     # Aktualisiere die Felder des vorhandenen Eintrags
     new_threshold.inside_out_threshold = threshold.inside_out_threshold
