@@ -75,6 +75,18 @@ def migrate():
             # check and delete topics that are no longer needed
             for topic in sub_sub_topics:
                 if topic[0].name not in new_sub_sub_topics:
+                    # those two can just be re-named
+                    if topic[0].name == "Direkte Ausbeutung" or topic[0].name == "Schulungen und Kompetenzentwicklung":
+                        new_name = "Direkte Nutzung" if topic[0].name == "Direkte Ausbeutung" else "Weiterbildung und Kompetenzentwicklung"
+                        print(f"Renaming {topic[0].name} to {new_name}")
+                        new_topic = topic[0]
+                        new_topic.name = new_name
+
+                        session.add(new_topic)
+                        session.commit()
+                        continue
+
+                    # others have been merged or split, so we can reset them
                     print(f"Deleting old topic {topic[0].name} for sub_topic {topic[1].name}")
                     session.exec(delete(FullTopic).where(FullTopic.sub_sub_topic_id == topic[0].id))
                     session.exec(delete(SubSubTopic).where(SubSubTopic.id == topic[0].id))
@@ -82,6 +94,9 @@ def migrate():
             # add new sub_sub_topics and their full_topics entry
             for topic in new_sub_sub_topics:
                 if topic not in old_sub_sub_topics:
+                    # those were just renamed
+                    if topic == "Direkte Nutzung" or topic == "Weiterbildung und Kompetenzentwicklung":
+                        continue
                     print(f"Adding new topic: {topic} for sub_topic {row['name']} for area {row['topic_code']}")
                     # add SubSubTopic
                     new_topic = SubSubTopic(

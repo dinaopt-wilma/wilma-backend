@@ -266,4 +266,4 @@ if __name__ == '__main__':
         print("Database not empty")
         sys.exit()
     add_topics()
-    add_kpis()
+    # add_kpis()
