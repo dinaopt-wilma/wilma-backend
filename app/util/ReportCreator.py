@@ -11,6 +11,10 @@ from sqlmodel import Session
 from app.answers.routes.rating_routes import get_ratings
 from app.iros.models.iros import IROType
 from app.iros.routes.iro_routes import get_all_iros
+from app.preperation.models.preperation import CompanyProfile, WorkGroup, Stakeholder
+from app.preperation.routes.companyprofile_routes import get_company_profile
+from app.preperation.routes.stakeholder_routes import get_all_stakeholders
+from app.preperation.routes.workgroup_routes import get_all_work_groups
 from app.topics.routes.topic_routes import get_chosen_topics, get_topics
 
 with open("files/reports/report_template.md", "r") as file:
@@ -41,6 +45,8 @@ class ReportCreator:
         tex_path = os.path.join(file_path, "report.tex")
         focus_image_path = os.path.join(file_path, "report.png")
 
+        table_company_profile, table_work_group, table_stakeholder = ReportCreator.generate_prep_section(session)
+
         (num_selected_topics,
          table_selected_topics,
          own_topics_text,
@@ -62,6 +68,9 @@ class ReportCreator:
         matrix, explanation_inside_out, explanation_outside_in = ReportCreator.render_matrix(session)
 
         report = template.format(
+            table_company_profile=table_company_profile,
+            table_work_group=table_work_group,
+            table_stakeholder=table_stakeholder,
             num_selected_topics=num_selected_topics,
             table_selected_topics=table_selected_topics,
             own_topics_text=own_topics_text,
@@ -87,6 +96,66 @@ class ReportCreator:
         pypandoc.convert_file(doc_path, 'latex', outputfile=tex_path)
 
         ReportCreator.apply_table_borders(doc_path)
+
+    @staticmethod
+    def generate_prep_section(session: Session):
+        profile: CompanyProfile = get_company_profile(session)
+
+        profile_data: list = [
+            ["**Angaben**", "**Vom Unternehmen auszufüllen**"],
+            ["Unternehmensname", profile.company_name],
+            ["Rechtsform", profile.legal_form],
+            ["Mitarbeiterzahl", profile.employee_count],
+            ["Umsatzusumme", profile.revenue],
+            ["Bilanzsumme", profile.balance_sum],
+            ["Sitz der Firma bzw. Standorte", profile.sites],
+            ["Branche", profile.industry],
+            ["Produkte / Dienstleistungen", profile.products_services],
+            ["Lieferkette", profile.supply_chain],
+            ["Zertifizierungen", profile.certifications],
+            ["Auszeichnungen / Anerkennungen", profile.awards],
+            ["Kontaktinformationen", profile.contact_information]
+        ]
+
+        profile_table = ReportCreator.create_markdown_table(profile_data)
+
+        work_groups: list[WorkGroup] = get_all_work_groups(session)
+
+        work_group_data = [
+            ["**ID**", "**Name**", "**Funktion**", "**Abteilung**", "**Bemerkungen**"]
+        ]
+
+        for group in work_groups:
+            work_group_data.append([
+                group.id,
+                group.first_name + " " + group.last_name,
+                group.function,
+                group.department,
+                group.comment
+            ])
+
+        work_groups_table = ReportCreator.create_markdown_table(work_group_data)
+
+        stakeholders: list[Stakeholder] = get_all_stakeholders(session)
+
+        stakeholder_data = [
+            ["**ID**", "**Kategorie der Stakeholder**", "**Art der Stakeholder**", "**Einfluss**", "**Interesse**",
+             "**Begründung**"]
+        ]
+
+        for stakeholder in stakeholders:
+            stakeholder_data.append([
+                stakeholder.id,
+                stakeholder.category,
+                stakeholder.type,
+                stakeholder.impact,
+                stakeholder.interest,
+                stakeholder.reason
+            ])
+
+        stakeholder_table = ReportCreator.create_markdown_table(stakeholder_data)
+
+        return profile_table, work_groups_table, stakeholder_table
 
     @staticmethod
     def generate_topic_choice(session: Session):

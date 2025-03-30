@@ -1,8 +1,23 @@
 # Schritt 6: Zusammenfassung und Dokumentation
 
-## Allgemeine Angaben
-Unternehmensdarstellung (Umsatz, Bilanzsumme, MA):
+## Vorbereitungen für die Wesentlichkeitsanalyse
 
+| Beschreibung Unternehmensprofil | Definition Arbeitsgruppe | Identifikation Stakeholder |
+|--------------------------------|--------------------------|---------------------------|
+
+### Beschreibung Unternehmensprofil
+
+{table_company_profile}
+
+### Definition Arbeitsgruppe
+
+{table_work_group}
+
+### Identifikation Stakeholder
+
+{table_stakeholder}
+
+## Allgemeine Angaben
 Welche Personen haben sich mit der Durchführung der Wesentlichkeitsanalyse beschäftigt?
 
 Wurden externe Stakeholder einbezogen? <br/>
