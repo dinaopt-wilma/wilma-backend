@@ -1,5 +1,4 @@
-from typing import List
-from fastapi import APIRouter, Depends, HTTPException, Path
+from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
 from app.database import get_session
@@ -42,7 +41,6 @@ def update_company_profile(company_profile: CompanyProfile, session: Session = D
 
 @router.delete("/", response_model=dict)
 def delete_company_profile(session: Session = Depends(get_session)):
-
     company_profile = session.exec(select(CompanyProfile)).first()
     if not company_profile:
         raise HTTPException(status_code=404, detail=f"Company profile not found")
