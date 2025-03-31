@@ -85,6 +85,7 @@ Für Risiken, Chancen und Auswirkungen gibt es ein differenziertes Bewertungssch
 {iro_ratings_g}
 
 <br />
+<br />
 Wie wurde beurteilt? <br/>
 
 ## Schritt 4: Anzeigen der Wesentlichkeitsmatrix

@@ -105,16 +105,16 @@ class ReportCreator:
             ["**Angaben**", "**Vom Unternehmen auszufüllen**"],
             ["Unternehmensname", profile.company_name],
             ["Rechtsform", profile.legal_form],
-            ["Mitarbeiterzahl", profile.employee_count],
-            ["Umsatzusumme", profile.revenue],
-            ["Bilanzsumme", profile.balance_sum],
+            ["Mitarbeiterzahl", str(profile.employee_count)],
+            ["Umsatzusumme", str(profile.revenue)],
+            ["Bilanzsumme", str(profile.balance_sum)],
             ["Sitz der Firma bzw. Standorte", profile.sites],
             ["Branche", profile.industry],
             ["Produkte / Dienstleistungen", profile.products_services],
             ["Lieferkette", profile.supply_chain],
             ["Zertifizierungen", profile.certifications],
             ["Auszeichnungen / Anerkennungen", profile.awards],
-            ["Kontaktinformationen", profile.contact_information]
+            ["Kontaktinformationen", profile.contact_information.replace("\n", "   ")]
         ]
 
         profile_table = ReportCreator.create_markdown_table(profile_data)
@@ -127,7 +127,7 @@ class ReportCreator:
 
         for group in work_groups:
             work_group_data.append([
-                group.id,
+                str(group.id),
                 group.first_name + " " + group.last_name,
                 group.function,
                 group.department,
@@ -145,11 +145,11 @@ class ReportCreator:
 
         for stakeholder in stakeholders:
             stakeholder_data.append([
-                stakeholder.id,
-                stakeholder.category,
+                str(stakeholder.id),
+                stakeholder.category.value,
                 stakeholder.type,
-                stakeholder.impact,
-                stakeholder.interest,
+                str(stakeholder.impact),
+                str(stakeholder.interest),
                 stakeholder.reason
             ])
 
@@ -194,7 +194,7 @@ class ReportCreator:
 
             table_selected.append([e, s, g])
 
-        text_custom = "Eigene Themen wurden "
+        text_custom = "\nEigene Themen wurden "
 
         if len(custom) == 0:
             text_custom += "nicht hinzugefügt."
@@ -268,9 +268,12 @@ class ReportCreator:
 
     @staticmethod
     def generate_iro_creation(session: Session):
-        table_e = table_s = table_g = [
+        table_e = [
             ["Thema", "Auwirkung/Risiko/Chance", "Text"]
         ]
+
+        table_s = table_e.copy()
+        table_g = table_s.copy()
 
         iros = get_all_iros(session)
         topics = get_topics(session)
@@ -304,7 +307,9 @@ class ReportCreator:
         iros = get_all_iros(session)
         ratings = get_ratings(session)
 
-        e = s = g = []
+        e = []
+        s = []
+        g = []
 
         for topic in topics:
             cur_topic_name = topic.Topic.name
