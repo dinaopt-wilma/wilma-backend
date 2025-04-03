@@ -47,22 +47,7 @@ def migrate():
                 )
             )
 
-            # fetch current full_topics
-            full_topic_query = (
-                select(FullTopic, SubSubTopic)
-                .join(SubSubTopic, FullTopic.sub_sub_topic_id == SubSubTopic.id)
-                .join(SubTopic, SubSubTopic.sub_topic_id == SubTopic.id)
-                .join(Topic, SubTopic.topic_id == Topic.id)
-                .where(
-                    and_(
-                        Topic.code == row['topic_code'],
-                        SubTopic.name == row['name'].replace(u'\xa0', ' ')
-                    )
-                )
-            )
-
             sub_sub_topics = session.exec(query).all()
-            full_topics = session.exec(full_topic_query).all()
 
             # get new sub_sub_topics
             new_sub_sub_topics = row['sub_sub_topics'].split(';')
@@ -108,21 +93,11 @@ def migrate():
                     session.commit()
                     session.refresh(new_topic)
 
-                    # find old FullTopic
-                    for full_topic in full_topics:
-                        if full_topic[1].name == MAPPING[topic]:
-                            old_full_topic = full_topic[0]
-                            print(f"Found old mappings: {full_topic[0]} that will be used for {topic}")
-
                     # add FullTopic
                     new_full_topic = FullTopic(
                         topic_id=sub_sub_topics[0][2].id,
                         sub_topic_id=sub_sub_topics[0][1].id,
-                        sub_sub_topic_id=new_topic.id,
-                        status=old_full_topic.status,
-                        comment=old_full_topic.comment,
-                        last_modified=old_full_topic.last_modified,
-                        supply_chain=old_full_topic.supply_chain
+                        sub_sub_topic_id=new_topic.id
                     )
 
                     session.add(new_full_topic)
