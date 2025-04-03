@@ -9,6 +9,7 @@ from app.matrix.routes import matrix_routes
 from app.preperation.routes import stakeholder_routes, companyprofile_routes, workgroup_routes
 from app.progress.routes import progress_routes
 from app.topics.routes import topic_routes
+from app.report.routes import report_routes
 
 app = FastAPI()
 app.include_router(topic_routes.router)
@@ -19,6 +20,7 @@ app.include_router(iro_routes.router)
 app.include_router(mail_routes.router)
 app.include_router(progress_routes.router)
 app.include_router(matrix_routes.router)
+app.include_router(report_routes.router)
 
 app.include_router(workgroup_routes.router)
 app.include_router(companyprofile_routes.router)

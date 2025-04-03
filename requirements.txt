@@ -8,3 +8,7 @@ alembic
 pandas
 openpyxl
 fastapi[standard]
+pypandoc
+plotly
+kaleido
+python-docx
