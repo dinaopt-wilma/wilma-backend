@@ -11,6 +11,8 @@ from sqlmodel import Session
 from app.answers.routes.rating_routes import get_ratings
 from app.iros.models.iros import IROType
 from app.iros.routes.iro_routes import get_all_iros
+from app.matrix.models.matrix import Threshold
+from app.matrix.routes.matrix_routes import get_threshold
 from app.preperation.models.preperation import CompanyProfile, WorkGroup, Stakeholder
 from app.preperation.routes.companyprofile_routes import get_company_profile
 from app.preperation.routes.stakeholder_routes import get_all_stakeholders
@@ -370,7 +372,10 @@ class ReportCreator:
 
     @staticmethod
     def render_matrix(session: Session):
-        return "matrix", "", ""
+        # TODO: render actual matrix
+        threshold: Threshold = get_threshold(0, session)
+
+        return "matrix", threshold.inside_out_threshold_reason, threshold.outside_in_threshold_reason
 
     @staticmethod
     def generate_kpi_section(session: Session):
