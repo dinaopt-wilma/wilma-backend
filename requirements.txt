@@ -8,7 +8,9 @@ alembic
 pandas
 openpyxl
 fastapi[standard]
+docker
 pypandoc
 plotly
 kaleido
 python-docx
+pyjwt

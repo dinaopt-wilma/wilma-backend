@@ -32,6 +32,8 @@ buildMultiUser:
   only:
     - alt/multi-user
   image: docker:latest
+  tags:
+    - aws_instance
   services:
     - docker:dind
   script:
