@@ -19,7 +19,10 @@ def create_company_profile(company_profile: CompanyProfile, session: Session = D
 def get_company_profile(session: Session = Depends(get_session)):
     result = session.exec(select(CompanyProfile)).first()
     if not result:
-        raise HTTPException(status_code=404, detail=f"Company profile not found")
+        result = CompanyProfile()
+        session.add(result)
+        session.commit()
+        session.refresh(result)
     return result
 
 
