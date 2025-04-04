@@ -40,8 +40,9 @@ class ReportCreator:
         doc.save(doc_path)
 
     @staticmethod
-    def generate_report(session: Session):
-        file_path = "files/reports/"
+    def generate_report(session: Session, file_path: os.path = "files/reports"):
+        if not os.path.exists(file_path):
+            os.makedirs(file_path)
         md_path = os.path.join(file_path, "report.md")
         doc_path = os.path.join(file_path, "report.docx")
         tex_path = os.path.join(file_path, "report.tex")
@@ -105,18 +106,19 @@ class ReportCreator:
 
         profile_data: list = [
             ["**Angaben**", "**Vom Unternehmen auszufüllen**"],
-            ["Unternehmensname", profile.company_name],
-            ["Rechtsform", profile.legal_form],
-            ["Mitarbeiterzahl", str(profile.employee_count)],
-            ["Umsatzusumme", str(profile.revenue)],
-            ["Bilanzsumme", str(profile.balance_sum)],
-            ["Sitz der Firma bzw. Standorte", profile.sites],
-            ["Branche", profile.industry],
-            ["Produkte / Dienstleistungen", profile.products_services],
-            ["Lieferkette", profile.supply_chain],
-            ["Zertifizierungen", profile.certifications],
-            ["Auszeichnungen / Anerkennungen", profile.awards],
-            ["Kontaktinformationen", profile.contact_information.replace("\n", "   ")]
+            ["Unternehmensname", profile.company_name if profile.company_name else ""],
+            ["Rechtsform", profile.legal_form if profile.legal_form else ""],
+            ["Mitarbeiterzahl", str(profile.employee_count) if profile.employee_count else ""],
+            ["Umsatzusumme", str(profile.revenue) if profile.revenue else ""],
+            ["Bilanzsumme", str(profile.balance_sum) if profile.balance_sum else ""],
+            ["Sitz der Firma bzw. Standorte", profile.sites if profile.sites else ""],
+            ["Branche", profile.industry if profile.industry else ""],
+            ["Produkte / Dienstleistungen", profile.products_services if profile.products_services else ''],
+            ["Lieferkette", profile.supply_chain if profile.supply_chain else ""],
+            ["Zertifizierungen", profile.certifications if profile.certifications else ""],
+            ["Auszeichnungen / Anerkennungen", profile.awards if profile.awards else ""],
+            ["Kontaktinformationen",
+             profile.contact_information.replace("\n", "   ") if profile.contact_information else ""]
         ]
 
         profile_table = ReportCreator.create_markdown_table(profile_data)
@@ -383,7 +385,7 @@ class ReportCreator:
 
     @staticmethod
     def create_markdown_table(data):
-        if not data:
+        if not data or len(data) < 2:
             return ""
 
         md_table = "| " + " | ".join(data[0]) + " |\n"

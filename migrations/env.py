@@ -1,11 +1,9 @@
-from logging.config import fileConfig
-
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
+import logging
+import os
 
 from alembic import context
-
-import os
+from sqlalchemy import engine_from_config
+from sqlalchemy import pool
 
 from app.topics.models.topics import *
 from app.answers.models.rating import *
@@ -13,19 +11,18 @@ from app.answers.models.kpi import *
 from app.kpis.models.kpis import *
 from app.iros.models.iros import *
 from app.matrix.models.matrix import *
-from  app.preperation.models.preperation import *
+from app.preperation.models.preperation import *
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
 
-if 'DB_URL' in os.environ:
-    config.set_main_option('sqlalchemy.url', os.environ['DB_URL'])
 
-# Interpret the config file for Python logging.
-# This line sets up loggers basically.
-if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+def get_url():
+    return config.get_main_option("sqlalchemy.url") or os.getenv("DB_URL")
+
+
+logger = logging.getLogger('alembic.runtime.migration')
 
 # add your model's MetaData object here
 # for 'autogenerate' support
@@ -53,7 +50,7 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = config.get_main_option("sqlalchemy.url")
+    url = get_url()
     context.configure(
         url=url,
         target_metadata=target_metadata,
