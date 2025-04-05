@@ -6,6 +6,8 @@ ENV SMTP_PORT='587'
 ENV SMTP_USER=''
 ENV SMTP_PASSWORD=''
 ENV MAIL_TARGET_ADDRESS=''
+ENV AUTH_CHECK='true'
+ENV MULTIUSER='true'
 
 # install dependencies
 COPY ./requirements.txt .
