@@ -8,7 +8,6 @@ from docker.errors import NotFound
 from sqlalchemy import create_engine
 
 from app.util.db_setup import add_topics, prefill_company_profile, prefill_threshold
-from app.util.migrate_topics import migrate
 
 PORT_RANGE: list = [5400, 5500]
 
@@ -67,7 +66,7 @@ class DockerHandler:
 
                     try:
                         command.upgrade(alembic_cfg, "head")
-                        migrate(f"postgresql://postgres:postgres@{container.name}:5432")
+                        # migrate(f"postgresql://postgres:postgres@{container.name}:5432")
                         logging.info(f"Migrations applied to the database for user_id {user_id} on port {host_port}")
                     except Exception as e:
                         logging.error(f"Failed to apply migrations for user_id {user_id} on port {host_port}: {e}")
