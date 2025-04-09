@@ -168,7 +168,7 @@ class ReportCreator:
         rejected = [topic for topic in all_topics if topic not in chosen]
         custom = [topic for topic in all_topics if topic.SubTopic is None]
 
-        chosen = [topic for topic in chosen if chosen not in custom]
+        chosen = [topic for topic in chosen if topic not in custom]
 
         table_selected = [
             ["Environment (E)", "Social (S)", "Governance (G)"]
@@ -203,14 +203,14 @@ class ReportCreator:
         if len(custom) == 0:
             text_custom += "nicht hinzugefügt."
         else:
-            text_custom += "hinzugefügt: <br />"
+            text_custom += "hinzugefügt: \n\n"
 
             table_custom = [
-                ["Eigenes Thema", "Kommentar"]
+                ["Eigenes Thema"]
             ]
 
             for topic in custom:
-                table_custom.append([topic.Topic.name, topic.comment])
+                table_custom.append([topic.Topic.name])
 
             text_custom += ReportCreator.create_markdown_table(table_custom)
 
@@ -219,7 +219,10 @@ class ReportCreator:
         ]
 
         for topic in rejected:
-            full_topic = topic.Topic.name + ": " + topic.SubTopic.name
+            full_topic = topic.Topic.name
+
+            if topic.SubTopic is not None:
+                full_topic += f": {topic.SubTopic.name}"
 
             if topic.SubSubTopic is not None:
                 full_topic += f": {topic.SubSubTopic.name}"
