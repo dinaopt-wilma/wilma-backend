@@ -18,14 +18,14 @@
 {table_stakeholder}
 
 ## Allgemeine Angaben
-Welche Personen haben sich mit der Durchführung der Wesentlichkeitsanalyse beschäftigt?
+Nachfolgend finden Sie die Dokumentation der Prozessbeschreibung zur Durchführung einer Wesentlichkeitsanalyse mit WILMA. 
 
-Wurden externe Stakeholder einbezogen? <br/>
-Versionsnummer: _____ <br/>
-Zeitstempel: _____ <br/>
+Versionsnummer: _____
+
+Zeitstempel: _____
+
 Dokumentation erstellt von: ____
 
-Nachfolgend finden Sie die Dokumentation der Prozessbeschreibung zur Durchführung einer Wesentlichkeitsanalyse mit WILMA. 
 Dieser Prozess ist in die folgenden Schritte unterteilt:
 
 ## Schritt 1: Identifikation der wesentlichen Themen
