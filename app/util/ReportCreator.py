@@ -165,13 +165,16 @@ class ReportCreator:
     def generate_topic_choice(session: Session):
         all_topics = get_topics(session)
         chosen = get_chosen_topics(session)
+
+        all_topics = ReportCreator.sort_by_topic_code(all_topics)
+
         rejected = [topic for topic in all_topics if topic not in chosen]
         custom = [topic for topic in all_topics if topic.SubTopic is None]
 
         chosen = [topic for topic in chosen if topic not in custom]
 
         table_selected = [
-            ["Environment (E)", "Social (S)", "Governance (G)"]
+            ["**Environment (E)**", "**Social (S)**", "**Governance (G)**"]
         ]
 
         chosen_e = [topic for topic in chosen if topic.Topic.code.startswith("E")]
@@ -181,17 +184,17 @@ class ReportCreator:
         for topic_e, topic_s, topic_g in zip_longest(chosen_e, chosen_s, chosen_g, fillvalue=""):
             e = s = g = ""
             if topic_e != "":
-                e = topic_e.Topic.name + ": " + topic_e.SubTopic.name
+                e = f"(**{topic_e.Topic.code}**) " + topic_e.Topic.name + ": " + topic_e.SubTopic.name
 
                 if topic_e.SubSubTopic is not None:
                     e += f": {topic_e.SubSubTopic.name}"
             if topic_s != "":
-                s = topic_s.Topic.name + ": " + topic_s.SubTopic.name
+                s = f"(**{topic_s.Topic.code}**) " + topic_s.Topic.name + ": " + topic_s.SubTopic.name
 
                 if topic_s.SubSubTopic is not None:
                     s += f": {topic_s.SubSubTopic.name}"
             if topic_g != "":
-                g = topic_g.Topic.name + ": " + topic_g.SubTopic.name
+                g = f"(**{topic_g.Topic.code}**) " + topic_g.Topic.name + ": " + topic_g.SubTopic.name
 
                 if topic_g.SubSubTopic is not None:
                     g += f": {topic_g.SubSubTopic.name}"
@@ -206,11 +209,11 @@ class ReportCreator:
             text_custom += "hinzugefügt: \n\n"
 
             table_custom = [
-                ["Eigenes Thema"]
+                ["**Eigenes Thema**"]
             ]
 
             for topic in custom:
-                table_custom.append([topic.Topic.name])
+                table_custom.append([f"(**{topic.Topic.code}**) {topic.Topic.name}"])
 
             text_custom += ReportCreator.create_markdown_table(table_custom)
 
@@ -219,7 +222,7 @@ class ReportCreator:
         ]
 
         for topic in rejected:
-            full_topic = topic.Topic.name
+            full_topic = f"(**{topic.Topic.code}**) " + topic.Topic.name
 
             if topic.SubTopic is not None:
                 full_topic += f": {topic.SubTopic.name}"
@@ -276,7 +279,7 @@ class ReportCreator:
     @staticmethod
     def generate_iro_creation(session: Session):
         table_e = [
-            ["Thema", "Auwirkung/Risiko/Chance", "Text"]
+            ["**Thema**", "**Auwirkung/Risiko/Chance**", "**Text**"]
         ]
 
         table_s = table_e.copy()
@@ -287,7 +290,7 @@ class ReportCreator:
 
         for iro in iros:
             topic = [topic for topic in topics if topic.FullTopic.id == iro.fulltopic_id][0]
-            topic_string = topic.Topic.name
+            topic_string = f"(**{topic.Topic.code}**) " + topic.Topic.name
 
             if topic.SubTopic is not None:
                 topic_string += f": {topic.SubTopic.name}"
@@ -319,7 +322,7 @@ class ReportCreator:
         g = []
 
         for topic in topics:
-            cur_topic_name = topic.Topic.name
+            cur_topic_name = f"(**{topic.Topic.code}**) " + topic.Topic.name
 
             if topic.SubTopic is not None:
                 cur_topic_name += f": {topic.SubTopic.name}"
@@ -385,6 +388,20 @@ class ReportCreator:
     @staticmethod
     def generate_kpi_section(session: Session):
         return ""
+
+    @staticmethod
+    def sort_by_topic_code(objects):
+        def get_sort_key(obj):
+            code = obj.Topic.code
+
+            letter = code[0] if code else ""
+            number = int(code[1:]) if len(code) > 1 and code[1:].isdigit() else 0
+
+            letter_priority = {"E": 0, "S": 1, "G": 2}.get(letter, 3)
+
+            return letter_priority, number
+
+        return sorted(objects, key=get_sort_key)
 
     @staticmethod
     def create_markdown_table(data):
