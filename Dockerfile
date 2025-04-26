@@ -1,4 +1,4 @@
-FROM python:3.10-alpine
+FROM python:3.10-slim
 
 ENV DB_URL='postgresql://postgres:postgres@172.17.0.1:5432'
 ENV SMTP_SERVER='smtpx.w-hs.de'
@@ -6,10 +6,17 @@ ENV SMTP_PORT='587'
 ENV SMTP_USER=''
 ENV SMTP_PASSWORD=''
 ENV MAIL_TARGET_ADDRESS=''
+ENV AUTH_CHECK='true'
+ENV MULTIUSER='true'
 
 # install dependencies
 COPY ./requirements.txt .
 RUN pip install --no-cache-dir --upgrade -r ./requirements.txt
+
+# install docker stuff
+RUN apt update && apt install -y \
+    docker.io pandoc \
+    && rm -rf /var/lib/apt/lists/*
 
 # copy files
 COPY . .

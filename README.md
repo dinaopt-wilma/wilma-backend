@@ -1,5 +1,29 @@
 # wilma-backend
 
+## This project can be used in two distinct modes
+
+The default way foresees all users working on a single database. For this mode, refer to [Usage](#Usage) for local 
+and [Docker](#Docker) for containerized deployment.<br/>
+The second one - called "multiuser" - creates a new database per user. The multiuser mode
+is meant to be used in a Docker environment only.
+
+In multiuser mode, the container needs access to the system's Docker socket and be run in an own network.
+
+First, create a network:
+```bash
+docker network create wilma-network
+```
+
+Build the image:
+```bash
+docker build . -t wilma/backend
+```
+
+Then run inside this network while exposing the host's docker socket:
+```bash
+docker run --net wilma-network -d -it --name wilma-backend -p 8000:8000 -v /var/run/docker.sock:/var/run/docker.sock wilma/backend
+```
+
 ## Usage
 
 This project was built with and thus requires Python 3.10.

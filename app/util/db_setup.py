@@ -13,23 +13,19 @@ from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic
 
 load_dotenv(find_dotenv())
 
-engine = create_engine(
-    os.environ.get("DB_URL")
-)
-
 G_SHEETS = ['G1']
 S_SHEETS = ['S1', 'S2', 'S3', 'S4']
 E_SHEETS = ['E1', 'E2', 'E3', 'E4', 'E5']
 
 
-def topics_not_empty() -> bool:
+def topics_not_empty(engine) -> bool:
     with (Session(engine) as session):
         if len(session.exec(select(Topic)).all()) != 0:
             return True
         return False
 
 
-def add_topics():
+def add_topics(engine):
     with (Session(engine) as session):
         topics = pd.read_excel('./files/topics.xlsx', 'topics', na_filter=False)
         sub_topics = pd.read_excel('./files/topics.xlsx', 'sub_topics', na_filter=False)
@@ -73,7 +69,7 @@ def add_topics():
                 session.commit()
 
 
-def add_kpis():
+def add_kpis(engine):
     with (Session(engine) as session):
         # MDRs
         mdrs = pd.read_excel(f'./files/kpis/mdrs_mdr-ars.xlsx', 'MDRs', na_filter=False, skiprows=2)
@@ -211,13 +207,15 @@ def add_kpis():
                         except Exception:
                             print(f"Error adding {topic} KPI of {row['ID']}")
 
-def is_threshold_empty() -> bool:
+
+def is_threshold_empty(engine) -> bool:
     with (Session(engine) as session):
         if len(session.exec(select(Threshold)).all()) == 0:
             return True
         return False
 
-def prefill_threshold() -> None:
+
+def prefill_threshold(engine) -> None:
     with (Session(engine) as session):
         threshold = Threshold(
             id=0,
@@ -237,13 +235,15 @@ def prefill_threshold() -> None:
         session.add_all([threshold, threshold1])
         session.commit()
 
-def is_company_profile_empty() -> bool:
+
+def is_company_profile_empty(engine) -> bool:
     with (Session(engine) as session):
         if len(session.exec(select(CompanyProfile)).all()) == 0:
             return True
         return False
 
-def prefill_company_profil() -> None:
+
+def prefill_company_profile(engine) -> None:
     with (Session(engine) as session):
         company_profile = CompanyProfile(
             id=1,
@@ -256,14 +256,18 @@ def prefill_company_profil() -> None:
 
 
 if __name__ == '__main__':
-    if is_company_profile_empty():
+    engine = create_engine(
+        os.environ.get("DB_URL")
+    )
+
+    if is_company_profile_empty(engine):
         print("Filling Company Profile table")
-        prefill_company_profil()
-    if is_threshold_empty():
+        prefill_company_profile(engine)
+    if is_threshold_empty(engine):
         print("Filling Threshold table")
-        prefill_threshold()
-    if topics_not_empty():
+        prefill_threshold(engine)
+    if topics_not_empty(engine):
         print("Database not empty")
         sys.exit()
-    add_topics()
+    add_topics(engine)
     # add_kpis()

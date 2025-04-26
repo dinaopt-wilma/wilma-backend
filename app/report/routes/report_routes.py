@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import FileResponse
 from sqlmodel import Session
 
-from app.database import get_session
+from app.database import get_session, user_id_context
 from app.util.ReportCreator import ReportCreator
 
 router = APIRouter(prefix='/reports', tags=['reports'])
@@ -20,7 +20,7 @@ FORMAT_INFO = {
 
 @router.get('/generate')
 async def generate_report(session: Session = Depends(get_session)):
-    ReportCreator.generate_report(session)
+    ReportCreator.generate_report(session, f"files/reports/{user_id_context.get()}")
 
     return None
 
@@ -31,10 +31,10 @@ async def get_report(file_format: str = Query(
     description="Report format",
     regex="^(docx|tex|md)$"
 ), session: Session = Depends(get_session)):
-    report_path = os.path.join(BASE_REPORT_PATH, f'report.{file_format}')
+    report_path = os.path.join(BASE_REPORT_PATH, f'{user_id_context.get()}/report.{file_format}')
 
     if not os.path.isfile(report_path):
-        ReportCreator.generate_report(session)
+        ReportCreator.generate_report(session, f"files/reports/{user_id_context.get()}")
 
     return FileResponse(
         path=report_path,

@@ -3,16 +3,12 @@ import os
 import pandas as pd
 from dotenv import load_dotenv, find_dotenv
 from sqlalchemy import delete
-from sqlmodel import create_engine, Session, select, and_
+from sqlmodel import create_engine, Session, select, and_, or_
 
 from app.kpis.models.kpis import KPIAR, KPIMDR, TopicKPI
 from app.topics.models.topics import SubSubTopic, FullTopic, SubTopic, Topic
 
 load_dotenv(find_dotenv())
-
-engine = create_engine(
-    os.environ.get("DB_URL")
-)
 
 MAPPING = {
     "Direkte Nutzung": "Direkte Ausbeutung",
@@ -23,14 +19,15 @@ MAPPING = {
 }
 
 
-def migrate():
+def migrate(db_url: str):
+    engine = create_engine(db_url)
     with (Session(engine) as session):
         # clear kpis and everything around them... they cause issues now
         session.exec(delete(KPIAR))
         session.exec(delete(KPIMDR))
         session.exec(delete(TopicKPI))
 
-        sub_topics = pd.read_excel('../../files/topics.xlsx', 'sub_topics', na_filter=False)
+        sub_topics = pd.read_excel('../files/topics.xlsx', 'sub_topics', na_filter=False)
 
         # iterate through all sub_topics
         for index, row in sub_topics.iterrows():
@@ -42,7 +39,10 @@ def migrate():
                 .where(
                     and_(
                         Topic.code == row['topic_code'],
-                        SubTopic.name == row['name'].replace(u'\xa0', ' ')
+                        or_(
+                            SubTopic.name == row['name'].replace(u'\xa0', ' '),
+                            SubTopic.name == row['name']
+                        )
                     )
                 )
             )
@@ -52,7 +52,7 @@ def migrate():
             # get new sub_sub_topics
             new_sub_sub_topics = row['sub_sub_topics'].split(';')
             new_sub_sub_topics = [topic.strip() for topic in new_sub_sub_topics if topic.strip() != ""]
-            if len(new_sub_sub_topics) == 0:
+            if len(new_sub_sub_topics) == 0 or "Landdegradation" in new_sub_sub_topics:
                 continue
 
             old_sub_sub_topics = [topic[0].name.strip() for topic in sub_sub_topics]
@@ -105,4 +105,4 @@ def migrate():
 
 
 if __name__ == '__main__':
-    migrate()
+    migrate(os.environ.get("DB_URL"))
