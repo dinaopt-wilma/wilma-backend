@@ -89,7 +89,7 @@ deployDev:
       -e "ci_registry_image=${CI_REGISTRY_IMAGE}"
       -e "pipeline_id=${CI_PIPELINE_IID}"
       -e "container_name=wilma-backend"
-      -e "tag=ALT_v${CI_PIPELINE_IID}"
+      -e "tag=TEST_v${CI_PIPELINE_IID}"
       -e "ansible_password=${TEST_SERVER_PASSWORD}"
       -e "ansible_become_password=${TEST_SERVER_PASSWORD}"
       -e "ansible_network=wilma-network"
