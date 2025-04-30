@@ -75,6 +75,11 @@ def add_rating(
         response.status_code = status.HTTP_403_FORBIDDEN
         return {"error": "object already exists"}
 
+    existing_rating = session.exec(select(Rating).where(Rating.iro_id == rating.iro_id)).first()
+
+    if existing_rating is not None:
+        return edit_rating(existing_rating.id, rating, response, session)
+
     rating.last_modified = datetime.now()
 
     session.add(rating)
