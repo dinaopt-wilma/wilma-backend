@@ -54,6 +54,7 @@ def get_matrix(
         session: Session = Depends(get_session),
         category: str = Query(..., regex="^(topic|subtopic)$")
 ):
+    # financial ist outside in(chance risiko) und external ist inside out (auswirkung)
     # Wenn die Kategorie "subtopic" ist, wird vorerst nichts verarbeitet
     if category == "subtopic":
         return []
@@ -95,8 +96,14 @@ def get_matrix(
             session.query(
                 Topic.name,
                 Topic.code,
-                func.max(financial_expr).label("financial_impact"),
-                func.avg(external_expr).label("external_impact")
+                func.max(case(
+                    (IRO.type.in_(["Chance", "Risiko"]), financial_expr),
+                    else_=None
+                )).label("financial_impact"),
+                func.avg(case(
+                    (IRO.type == "Auswirkung", external_expr),
+                    else_=None
+                )).label("external_impact")
             )
             .join(FullTopic, FullTopic.topic_id == Topic.id)
             .join(IRO, IRO.fulltopic_id == FullTopic.id)
@@ -112,6 +119,45 @@ def get_matrix(
             "code": row.code,
             "financial_impact": row.financial_impact,
             "external_impact": row.external_impact,
+        }
+        for row in results
+    ]
+
+
+@router.get("/external-expressions", tags=['matrix'])
+def get_external_expressions(session: Session = Depends(get_session)):
+    # Externe Auswirkung berechnen: (impact_probability / 100) * ((impact_extent + impact_scope + impact_severity) / 3)
+    external_expr = case(
+        (IRO.type == "Auswirkung",
+         (Rating.impact_probability / 100) * (
+                 (Rating.impact_extent + Rating.impact_scope + Rating.impact_severity) / 3)),
+        else_=0
+    ).label("external_expression")
+
+    query = (
+        session.query(
+            IRO.id,
+            IRO.type,
+            Rating.impact_probability,
+            Rating.impact_extent,
+            Rating.impact_scope,
+            Rating.impact_severity,
+            external_expr
+        )
+        .join(Rating, Rating.iro_id == IRO.id)
+    )
+
+    results = query.all()
+
+    return [
+        {
+            "iro_id": row.id,
+            "type": row.type,
+            "impact_probability": row.impact_probability,
+            "impact_extent": row.impact_extent,
+            "impact_scope": row.impact_scope,
+            "impact_severity": row.impact_severity,
+            "external_expression": row.external_expression
         }
         for row in results
     ]
