@@ -59,11 +59,11 @@ def get_matrix(session: Session = Depends(get_session)):
             Topic.code,
             func.max(case(
                 (IRO.type.in_(["Chance", "Risiko"]), financial_expr),
-                else_=None
+                else_=0
             )).label("financial_impact"),
             func.avg(case(
                 (IRO.type == "Auswirkung", external_expr),
-                else_=None
+                else_=0
             )).label("external_impact")
         )
                      .join(FullTopic, FullTopic.topic_id == Topic.id)
