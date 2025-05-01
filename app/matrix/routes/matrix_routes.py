@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, case
+from sqlalchemy import func, case, Select
 from sqlmodel import Session, select
 
 from app.answers.models.rating import Rating
@@ -30,18 +30,15 @@ def get_threshold(id: int, session: Session = Depends(get_session)):
 
 @router.put("/threshold/{id}", tags=['matrix'])
 def put_threshold(id: int, threshold: Threshold, session: Session = Depends(get_session)):
-    # Hole das existierende Threshold-Objekt anhand der ID aus der Datenbank
     new_threshold = session.get(Threshold, id)
     if not new_threshold:
         new_threshold = Threshold(id=id)
 
-    # Aktualisiere die Felder des vorhandenen Eintrags
     new_threshold.inside_out_threshold = threshold.inside_out_threshold
     new_threshold.outside_in_threshold = threshold.outside_in_threshold
     new_threshold.inside_out_threshold_reason = threshold.inside_out_threshold_reason
     new_threshold.outside_in_threshold_reason = threshold.outside_in_threshold_reason
 
-    # Füge das aktualisierte Objekt der Session hinzu, committe und refresh es
     session.add(new_threshold)
     session.commit()
     session.refresh(new_threshold)
@@ -50,59 +47,30 @@ def put_threshold(id: int, threshold: Threshold, session: Session = Depends(get_
 
 
 @router.get("/", tags=['matrix'])
-def get_matrix(
-        session: Session = Depends(get_session),
-        category: str = Query(..., regex="^(topic|subtopic)$")
-):
-    # Wenn die Kategorie "subtopic" ist, wird vorerst nichts verarbeitet
-    if category == "subtopic":
-        return []
+def get_matrix(session: Session = Depends(get_session)):
+    financial_expr = (Rating.financial_impact * Rating.financial_probability) / 100
 
-    # Finanzielle Auswirkung: Für Typen "Chance" oder "Risiko" berechne:
-    # (financial_impact * financial_probability) / 100
-    financial_expr = case(
-        (IRO.type.in_(["Chance", "Risiko"]),
-         (Rating.financial_impact * Rating.financial_probability) / 100),
-        else_=0
-    )
+    external_expr = (Rating.impact_probability / 100) * (
+            (Rating.impact_extent + Rating.impact_scope + Rating.impact_severity) / 3)
 
-    # Externe Auswirkung: Für Typ "Auswirkung" berechne:
-    # (impact_probability / 100) * ((impact_extent + impact_scope + impact_severity) / 3)
-    external_expr = case(
-        (IRO.type == "Auswirkung",
-         (Rating.impact_probability / 100) * (
-                 (Rating.impact_extent + Rating.impact_scope + Rating.impact_severity) / 3)),
-        else_=0
-    )
-
-    # Query für Topic Matrix
-    if category == "subtopic":
-        query = (
-            session.query(
-                SubTopic.name,
-                Topic.code,
-                func.max(financial_expr).label("financial_impact"),
-                func.avg(external_expr).label("external_impact")
-            )
-            .join(FullTopic, FullTopic.sub_topic_id == SubTopic.id)
-            .join(Topic, Topic.id == FullTopic.topic_id)
-            .join(IRO, IRO.fulltopic_id == FullTopic.id)
-            .join(Rating, Rating.iro_id == IRO.id)
-            .group_by(SubTopic.id, Topic.code)
+    query = (
+        session.exec(Select(
+            Topic.name,
+            Topic.code,
+            func.max(case(
+                (IRO.type.in_(["Chance", "Risiko"]), financial_expr),
+                else_=0
+            )).label("financial_impact"),
+            func.avg(case(
+                (IRO.type == "Auswirkung", external_expr),
+                else_=0
+            )).label("external_impact")
         )
-    else:
-        query = (
-            session.query(
-                Topic.name,
-                Topic.code,
-                func.max(financial_expr).label("financial_impact"),
-                func.avg(external_expr).label("external_impact")
-            )
-            .join(FullTopic, FullTopic.topic_id == Topic.id)
-            .join(IRO, IRO.fulltopic_id == FullTopic.id)
-            .join(Rating, Rating.iro_id == IRO.id)
-            .group_by(Topic.id)
-        )
+                     .join(FullTopic, FullTopic.topic_id == Topic.id)
+                     .join(IRO, IRO.fulltopic_id == FullTopic.id)
+                     .join(Rating, Rating.iro_id == IRO.id)
+                     .group_by(Topic.id)
+                     ))
 
     results = query.all()
 
