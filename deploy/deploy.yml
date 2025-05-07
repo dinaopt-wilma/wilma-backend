@@ -4,24 +4,25 @@
   gather_facts: no
 
   tasks:
-    - name: Login in Docker Registry
+    - name: Login Docker Registry
       community.docker.docker_login:
         registry_url: "{{ ci_registry }}"
         username: "{{ ci_registry_user }}"
         password: "{{ ci_registry_password }}"
 
-    - name: Image pullen
+    - name: Image pull
       community.docker.docker_image:
         name: "{{ ci_registry_image }}"
         tag: "{{ tag }}"
         source: pull
+        force_source: yes
 
-    - name: Alle vorherigen Container stoppen
+    - name: Stop previous Containers
       shell: docker ps -q --filter "name={{ container_name }}_*" | xargs -r docker stop
       ignore_errors: yes
 
     - block:
-        - name: Neuen Container starten
+        - name: Start new Container
           community.docker.docker_container:
             name: "{{ container_name }}_v{{ pipeline_id }}"
             image: "{{ ci_registry_image }}:{{ tag }}"
