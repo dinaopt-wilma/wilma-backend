@@ -95,6 +95,3 @@ Wie wurde beurteilt? <br/>
 Begründung Schwellenwert Inside-Out: {explanation_inside_out}
 
 Begründung Schwellenwert Outside-In: {explanation_outside_in}
-
-## Schritt 5: Zusammenstellung wesentliche Themen und KPIs
-Coming at some point!

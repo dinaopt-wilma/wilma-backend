@@ -386,10 +386,6 @@ class ReportCreator:
         return "matrix", threshold.inside_out_threshold_reason, threshold.outside_in_threshold_reason
 
     @staticmethod
-    def generate_kpi_section(session: Session):
-        return ""
-
-    @staticmethod
     def sort_by_topic_code(objects):
         def get_sort_key(obj):
             code = obj.Topic.code
