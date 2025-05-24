@@ -7,6 +7,7 @@ from sqlmodel import Session, select
 
 from app.database import get_session
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic
+from app.iros.models.iros import IRO
 
 router = APIRouter(prefix='/topics', tags=['topics'])
 
@@ -45,6 +46,13 @@ def change_topic_status_and_comment(
         session: Session = Depends(get_session)
 ):
     updated_topic = session.exec(select(FullTopic).where(FullTopic.id == full_topic_id)).first()
+
+    if full_topic.status != 1 and updated_topic.status == 1:
+        statement = select(IRO).where(IRO.fulltopic_id == full_topic_id)
+        iros = session.exec(statement).all()
+        for iro in iros:
+            session.delete(iro)
+
     updated_topic.status = full_topic.status
     updated_topic.comment = full_topic.comment
     updated_topic.supply_chain = full_topic.supply_chain
