@@ -27,3 +27,5 @@ class Rating(SQLModel, table=True):
     impact_immutability: Optional[float] = Field(default=None)
 
     last_modified: Optional[datetime] = Field(default=None, nullable=True)
+
+    comment: Optional[str] = Field(default=None, nullable=True)

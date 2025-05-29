@@ -57,6 +57,8 @@ def edit_rating(
     new_rating.impact_severity = rating.impact_severity
     new_rating.impact_immutability = rating.impact_immutability
 
+    new_rating.comment = rating.comment
+
     new_rating.last_modified = datetime.now()
 
     session.add(new_rating)
