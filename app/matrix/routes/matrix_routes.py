@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, case, Select
+from sqlalchemy import func, case, Select, text, Nullable
 from sqlmodel import Session, select
 
 from app.answers.models.rating import Rating
@@ -48,30 +48,37 @@ def put_threshold(id: int, threshold: Threshold, session: Session = Depends(get_
 
 @router.get("/", tags=['matrix'])
 def get_matrix(session: Session = Depends(get_session)):
-    financial_expr = (Rating.financial_impact * Rating.financial_probability) / 100
-
-    external_expr = (Rating.impact_probability / 100) * (
-            (Rating.impact_extent + Rating.impact_scope + Rating.impact_severity) / 3)
-
-    query = (
-        session.exec(Select(
-            Topic.name,
-            Topic.code,
-            func.max(case(
-                (IRO.type.in_(["Chance", "Risiko"]), financial_expr),
-                else_=0
-            )).label("financial_impact"),
-            func.avg(case(
-                (IRO.type == "Auswirkung", external_expr),
-                else_=0
-            )).label("external_impact")
-        )
-                     .join(FullTopic, FullTopic.topic_id == Topic.id)
-                     .join(IRO, IRO.fulltopic_id == FullTopic.id)
-                     .join(Rating, Rating.iro_id == IRO.id)
-                     .group_by(Topic.id)
-                     ))
-
+    query = (session.exec(text(
+        """
+        SELECT t.name, t.code, 
+            CASE 
+                WHEN MAX((COALESCE(r.financial_impact, 0) * COALESCE(r.financial_probability, 0)) / 100) 
+                    FILTER (WHERE iro.type IN ('Chance', 'Risiko')) IS NULL 
+                THEN 0
+                ELSE MAX((COALESCE(r.financial_impact, 0) * COALESCE(r.financial_probability, 0)) / 100) 
+                    FILTER (WHERE iro.type IN ('Chance', 'Risiko')) 
+            END AS financial_impact, 
+            CASE 
+                WHEN AVG((COALESCE(r.impact_probability, 100) / 100.0) * 
+                    (CASE 
+                        WHEN r.impact_severity IS NULL THEN (COALESCE(r.impact_extent, 0) + COALESCE(r.impact_scope, 0)) / 2
+                        ELSE (COALESCE(r.impact_extent, 0) + COALESCE(r.impact_scope, 0) + COALESCE(r.impact_severity, 0)) / 3
+                    END)) 
+                    FILTER (WHERE iro.type = 'Auswirkung') IS NULL 
+                THEN 0
+                ELSE AVG((COALESCE(r.impact_probability, 100) / 100.0) * 
+                    (CASE 
+                        WHEN r.impact_severity IS NULL THEN (COALESCE(r.impact_extent, 0) + COALESCE(r.impact_scope, 0)) / 2
+                        ELSE (COALESCE(r.impact_extent, 0) + COALESCE(r.impact_scope, 0) + COALESCE(r.impact_severity, 0)) / 3
+                    END)) 
+                    FILTER (WHERE iro.type = 'Auswirkung') 
+            END AS external_impact
+        FROM topic t 
+        JOIN fulltopic ft ON ft.topic_id = t.id 
+        JOIN iro ON iro.fulltopic_id = ft.id 
+        JOIN rating r ON r.iro_id = iro.id 
+        GROUP BY t.id, t.name, t.code
+        """)))
     results = query.all()
 
     return [
