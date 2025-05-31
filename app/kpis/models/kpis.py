@@ -2,7 +2,6 @@ import enum
 from typing import Optional
 
 from sqlmodel import SQLModel, Field
-from app.topics.models.topics import FullTopic
 
 
 class DataPointType(enum.Enum):

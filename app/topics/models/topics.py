@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Optional
 
 from sqlmodel import SQLModel, Field
@@ -28,3 +29,5 @@ class FullTopic(SQLModel, table=True):
     sub_sub_topic_id: Optional[int] = Field(default=None, foreign_key='subsubtopic.id', nullable=True)
     status: Optional[int] = Field(default=None, nullable=True)
     comment: Optional[str] = Field(default=None, nullable=True)
+    last_modified: Optional[datetime] = Field(default=None, nullable=True)
+    supply_chain: Optional[str] = Field(default=None, nullable=True)

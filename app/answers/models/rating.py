@@ -1,10 +1,12 @@
+from datetime import datetime
 from typing import Optional
+
 from sqlmodel import SQLModel, Field
 
 
 class Rating(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    iro_id: Optional[int] = Field(default=None, foreign_key="iro.id")
+    iro_id: Optional[int] = Field(default=None, foreign_key="iro.id", ondelete="CASCADE")
 
     # financial materiality
     is_risk: Optional[bool] = Field(default=None)
@@ -23,3 +25,7 @@ class Rating(SQLModel, table=True):
     # negative impacts
     impact_severity: Optional[float] = Field(default=None)
     impact_immutability: Optional[float] = Field(default=None)
+
+    last_modified: Optional[datetime] = Field(default=None, nullable=True)
+
+    comment: Optional[str] = Field(default=None, nullable=True)

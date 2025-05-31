@@ -1,10 +1,13 @@
+import logging
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path
 from sqlmodel import Session, select
 
-from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic
 from app.database import get_session
+from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic
+from app.iros.models.iros import IRO
 
 router = APIRouter(prefix='/topics', tags=['topics'])
 
@@ -43,8 +46,17 @@ def change_topic_status_and_comment(
         session: Session = Depends(get_session)
 ):
     updated_topic = session.exec(select(FullTopic).where(FullTopic.id == full_topic_id)).first()
+
+    if full_topic.status != 1 and updated_topic.status == 1:
+        statement = select(IRO).where(IRO.fulltopic_id == full_topic_id)
+        iros = session.exec(statement).all()
+        for iro in iros:
+            session.delete(iro)
+
     updated_topic.status = full_topic.status
     updated_topic.comment = full_topic.comment
+    updated_topic.supply_chain = full_topic.supply_chain
+    updated_topic.last_modified = datetime.now()
 
     session.add(updated_topic)
     session.commit()
@@ -67,6 +79,7 @@ def delete_topic(
 
     return
 
+
 @router.post("/", tags=['topics'])
 def add_topic(topic: Topic, session: Session = Depends(get_session)):
     new_topic = topic
@@ -74,7 +87,7 @@ def add_topic(topic: Topic, session: Session = Depends(get_session)):
     session.commit()
     session.refresh(new_topic)
 
-    full_topic = FullTopic(topic_id=new_topic.id, status=1)
+    full_topic = FullTopic(topic_id=new_topic.id, status=1, last_modified=datetime.now())
     session.add(full_topic)
     session.commit()
     session.refresh(full_topic)
@@ -88,4 +101,3 @@ def add_topic(topic: Topic, session: Session = Depends(get_session)):
     )
 
     return session.execute(statement).mappings().first()
-

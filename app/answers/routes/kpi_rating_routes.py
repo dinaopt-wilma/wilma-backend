@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Response, status
@@ -15,6 +16,17 @@ def get_ratings(session: Session = Depends(get_session)):
     return ratings
 
 
+@router.delete("/", tags=['kpi-ratings'])
+def delete_all_ratings(session: Session = Depends(get_session)):
+    ratings = session.exec(select(KPIRating)).all()
+
+    for rating in ratings:
+        session.delete(rating)
+
+    session.commit()
+    return {}
+
+
 @router.post("/", tags=['kpi-ratings'])
 def add_rating(
         rating: KPIRating,
@@ -24,6 +36,8 @@ def add_rating(
     if rating.id is not None:
         response.status_code = status.HTTP_403_FORBIDDEN
         return {"error": "object already exists"}
+
+    rating.last_modified = datetime.now()
 
     session.add(rating)
     session.commit()
@@ -46,6 +60,8 @@ def edit_rating(
         return None
 
     new_rating.answer = rating.answer
+
+    new_rating.last_modified = datetime.now()
 
     session.add(new_rating)
     session.commit()
