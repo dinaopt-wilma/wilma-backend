@@ -117,4 +117,4 @@ def get_total_progress(session: Session = Depends(get_session)):
             if response_rating["current"] == response_rating["total"]:
                 current_step = current_step + 1
 
-    return {"current": current_step, "total": 5}
+    return {"current": current_step, "total": 4}
