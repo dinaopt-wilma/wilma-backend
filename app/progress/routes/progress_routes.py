@@ -72,8 +72,6 @@ def get_rating_progress(session: Session = Depends(get_session)):
             *conditions
         )
 
-    comment_is_present = and_(Rating.comment.isnot(None), Rating.comment != "")
-
     cases = [
         # chance/risk
         and_(
@@ -94,7 +92,7 @@ def get_rating_progress(session: Session = Depends(get_session)):
     current = session.exec(
         select(func.count(Rating.id))
         .join(IRO, Rating.iro_id == IRO.id)
-        .filter(comment_is_present, or_(*cases))
+        .filter(or_(*cases))
     ).first()
     total = session.exec(total_statement).first()
 
@@ -117,4 +115,4 @@ def get_total_progress(session: Session = Depends(get_session)):
             if response_rating["current"] == response_rating["total"]:
                 current_step = current_step + 1
 
-    return {"current": current_step, "total": 5}
+    return {"current": current_step, "total": 4}
