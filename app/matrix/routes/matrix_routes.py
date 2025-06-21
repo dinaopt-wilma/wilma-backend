@@ -1,14 +1,21 @@
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, case, Select, text, Nullable
+from fastapi import APIRouter, Depends
+from sqlalchemy import text
 from sqlmodel import Session, select
 
-from app.answers.models.rating import Rating
 from app.database import get_session
-from app.iros.models.iros import IRO
 from app.matrix.models.matrix import Threshold
-from app.topics.models.topics import FullTopic, Topic, SubTopic
 
 router = APIRouter(prefix='/matrix', tags=['matrix'])
+
+
+@router.delete("/threshold/{id}")
+def delete_threshold(threshold_id: int, session: Session = Depends(get_session)):
+    threshold = session.exec(select(Threshold).where(Threshold.id == threshold_id)).first()
+
+    session.delete(threshold)
+    session.commit()
+
+    return
 
 
 @router.get("/threshold/{id}", tags=['matrix'])
