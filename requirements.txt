@@ -11,6 +11,6 @@ fastapi[standard]
 docker
 pypandoc
 plotly
-kaleido
+kaleido==0.2.1
 python-docx
 pyjwt
