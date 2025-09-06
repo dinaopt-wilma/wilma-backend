@@ -1,14 +1,21 @@
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, case, Select, text, Nullable
+from fastapi import APIRouter, Depends
+from sqlalchemy import text
 from sqlmodel import Session, select
 
-from app.answers.models.rating import Rating
 from app.database import get_session
-from app.iros.models.iros import IRO
 from app.matrix.models.matrix import Threshold
-from app.topics.models.topics import FullTopic, Topic, SubTopic
 
 router = APIRouter(prefix='/matrix', tags=['matrix'])
+
+
+@router.delete("/threshold/{id}")
+def delete_threshold(threshold_id: int, session: Session = Depends(get_session)):
+    threshold = session.exec(select(Threshold).where(Threshold.id == threshold_id)).first()
+
+    session.delete(threshold)
+    session.commit()
+
+    return
 
 
 @router.get("/threshold/{id}", tags=['matrix'])
@@ -59,14 +66,14 @@ def get_matrix(session: Session = Depends(get_session)):
                     FILTER (WHERE iro.type IN ('Chance', 'Risiko')) 
             END AS financial_impact, 
             CASE 
-                WHEN AVG((COALESCE(r.impact_probability, 100) / 100.0) * 
+                WHEN AVG((CASE WHEN r.is_reality = false THEN COALESCE(r.impact_probability, 100) / 100.0 ELSE 1.0 END) * 
                     (CASE 
                         WHEN r.impact_severity IS NULL THEN (COALESCE(r.impact_extent, 0) + COALESCE(r.impact_scope, 0)) / 2
                         ELSE (COALESCE(r.impact_extent, 0) + COALESCE(r.impact_scope, 0) + COALESCE(r.impact_severity, 0)) / 3
                     END)) 
                     FILTER (WHERE iro.type = 'Auswirkung') IS NULL 
                 THEN 0
-                ELSE AVG((COALESCE(r.impact_probability, 100) / 100.0) * 
+                ELSE AVG((CASE WHEN r.is_reality = false THEN COALESCE(r.impact_probability, 100) / 100.0 ELSE 1.0 END) * 
                     (CASE 
                         WHEN r.impact_severity IS NULL THEN (COALESCE(r.impact_extent, 0) + COALESCE(r.impact_scope, 0)) / 2
                         ELSE (COALESCE(r.impact_extent, 0) + COALESCE(r.impact_scope, 0) + COALESCE(r.impact_severity, 0)) / 3
