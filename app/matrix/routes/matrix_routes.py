@@ -3,23 +3,14 @@ from sqlalchemy import text
 from sqlmodel import Session, select
 
 from app.database import get_session
-from app.matrix.models.matrix import Threshold
+from app.matrix.models.matrix import Threshold, ThresholdDTO
 
 router = APIRouter(prefix='/matrix', tags=['matrix'])
 
 
-@router.delete("/threshold/{id}")
-def delete_threshold(threshold_id: int, session: Session = Depends(get_session)):
-    threshold = session.exec(select(Threshold).where(Threshold.id == threshold_id)).first()
-
-    session.delete(threshold)
-    session.commit()
-
-    return
-
-
-@router.get("/threshold/{id}", tags=['matrix'])
-def get_threshold(id: int, session: Session = Depends(get_session)):
+@router.get("/threshold", tags=['matrix'])
+def get_threshold(session: Session = Depends(get_session)):
+    id = 0
     threshold = session.exec(select(Threshold).where(Threshold.id == id)).first()
     if not threshold:
         threshold = Threshold(
@@ -35,8 +26,9 @@ def get_threshold(id: int, session: Session = Depends(get_session)):
     return threshold
 
 
-@router.put("/threshold/{id}", tags=['matrix'])
-def put_threshold(id: int, threshold: Threshold, session: Session = Depends(get_session)):
+@router.put("/threshold", tags=['matrix'])
+def put_threshold(threshold: ThresholdDTO, session: Session = Depends(get_session)):
+    id = 0
     new_threshold = session.get(Threshold, id)
     if not new_threshold:
         new_threshold = Threshold(id=id)
