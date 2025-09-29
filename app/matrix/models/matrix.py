@@ -1,5 +1,5 @@
-from sqlmodel import SQLModel, Field
 from pydantic import BaseModel
+from sqlmodel import SQLModel, Field
 
 
 class Threshold(SQLModel, table=True):
