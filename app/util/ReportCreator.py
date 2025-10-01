@@ -381,7 +381,7 @@ class ReportCreator:
     @staticmethod
     def render_matrix(session: Session):
         # TODO: render actual matrix
-        threshold: Threshold = get_threshold(0, session)
+        threshold: Threshold = get_threshold(session)
 
         return "matrix", threshold.inside_out_threshold_reason, threshold.outside_in_threshold_reason
 
