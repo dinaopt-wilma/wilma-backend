@@ -8,7 +8,7 @@ from sqlmodel import create_engine, Session, select
 
 from app.kpis.models.kpis import AR, MDRAR, KPI, DataPointType, KPIMDR, KPIAR, MDR, TopicKPI
 from app.matrix.models.matrix import Threshold
-from app.preperation.models.preperation import CompanyProfile
+from app.preperation.models.preperation import CompanyProfile, StrategyCategory, StrategyPoint
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic
 
 load_dotenv(find_dotenv())
@@ -255,6 +255,182 @@ def prefill_company_profile(engine) -> None:
         session.commit()
 
 
+def is_strategy_category_empty(engine) -> bool:
+    with (Session(engine) as session):
+        if len(session.exec(select(StrategyCategory)).all()) == 0:
+            return True
+        return False
+
+
+def prefill_strategy_category(engine) -> None:
+    with (Session(engine) as session):
+        strategy_category = StrategyCategory(
+            id=1,
+            name="Bestandsaufnahme und Analyse"
+        )
+        strategy_category1 = StrategyCategory(
+            id=2,
+            name="Strategische Ausrichtung"
+        )
+        strategy_category2 = StrategyCategory(
+            id=3,
+            name="Umsetzung und Reporting"
+        )
+        strategy_category3 = StrategyCategory(
+            id=4,
+            name="Monitoring und Weiterentwicklung"
+        )
+
+        session.add_all([strategy_category, strategy_category1, strategy_category2, strategy_category3])
+        session.commit()
+
+
+def is_strategy_point_empty(engine) -> bool:
+    with (Session(engine) as session):
+        if len(session.exec(select(StrategyPoint)).all()) == 0:
+            return True
+        return False
+
+
+def prefill_strategy_point(engine) -> None:
+    with (Session(engine) as session):
+        strategy_point = StrategyPoint(
+            id=1,
+            name="Projektleitung definieren",
+            description="Benennung verantwortliche Person für Koordinierung, Fortschrittsüberwachung etc.",
+            is_done=False,
+            category_id=1
+        )
+
+        strategy_point1 = StrategyPoint(
+            id=2,
+            name="Ist-Analyse",
+            description="Erfassung aktuelle Situation beziehungsweise Status-Quo aller Nachhaltigkeitsaktivitäten im Unternehmen",
+            is_done=False,
+            category_id=1
+        )
+
+        strategy_point2 = StrategyPoint(
+            id=3,
+            name="Stakeholder",
+            description="Frühzeitige Identifizierung und Analyse beziehungsweise Einbindung von diversen Stakeholder-Interessen und -Erwartungen",
+            is_done=False,
+            category_id=1
+        )
+
+        strategy_point3 = StrategyPoint(
+            id=4,
+            name="Themenanalyse",
+            description="Berücksichtigung unternehmensrelevanter Themen, wie branchenspezifische, gesellschaftliche und politische Entwicklungen",
+            is_done=False,
+            category_id=1
+        )
+
+        strategy_point4 = StrategyPoint(
+            id=5,
+            name="Wesentlichkeitsanalyse",
+            description="Bestimmung der wesentlichen Nachhaltigkeitsthemen für das Unternehmen und deren Stakeholder",
+            is_done=False,
+            category_id=1
+        )
+
+        strategy_point5 = StrategyPoint(
+            id=6,
+            name="Vision und Mission",
+            description="Formulierung einer Vision und Mission für das Unternehmen in Bezug auf Nachhaltigkeit",
+            is_done=False,
+            category_id=2
+        )
+
+        strategy_point6 = StrategyPoint(
+            id=7,
+            name="Handlungsfelder",
+            description="Festlegung konkreter Themenschwerpunkte auf Basis der drei Säulen der Nachhaltigkeit (ESG = Environment, Social und Governance)",
+            is_done=False,
+            category_id=2
+        )
+
+        strategy_point7 = StrategyPoint(
+            id=8,
+            name="Ziele und Kennzahlen",
+            description="Entwicklung von Zielen (z.B.: SMART, kurz-, mittel und langfristig) und Kennzahlen für die zuvor festgelegten Handlungsfelder",
+            is_done=False,
+            category_id=2
+        )
+
+        strategy_point8 = StrategyPoint(
+            id=9,
+            name="Konkrete Maßnahmen",
+            description="Planung und Konzeption von konkreten Maßnahmen zur Erreichung der oben definierten Nachhaltigkeitsziele",
+            is_done=False,
+            category_id=2
+        )
+
+        strategy_point9 = StrategyPoint(
+            id=11,
+            name="Nachhaltigkeitsstrategie ausformulieren",
+            description="Erarbeitete Visionen, Ziele und Maßnahmen zu einer klaren, verständlichen Strategie zusammenfassen, die als Leitfaden intern und extern dient",
+            is_done=False,
+            category_id=3
+        )
+
+        strategy_point10 = StrategyPoint(
+            id=12,
+            name="Einleitung",
+            description="Definition Zielsetzung, Motivation, Unternehmensinteresse",
+            is_done=False,
+            category_id=3,
+            parent_id=11
+        )
+
+        strategy_point11 = StrategyPoint(
+            id=13,
+            name="Fazit",
+            description="Kurze Zusammenfassung sowie Bedeutung Strategie für Unternehmenszukunft, eventuell Anhang einfügen",
+            is_done=False,
+            category_id=3,
+            parent_id=11
+        )
+
+        strategy_point12 = StrategyPoint(
+            id=14,
+            name="Verantwortlichkeiten, Organisation, Kommunikation",
+            description="Zuweisung von Verantwortlichkeiten und Ressourcen, Einbindung der Mitarbeitenden, Transparente Kommunikation",
+            is_done=False,
+            category_id=3
+        )
+
+        strategy_point13 = StrategyPoint(
+            id=15,
+            name="Überprüfung und Anpassung",
+            description="Kontinuierliche Überprüfung der erreichten Fortschritte und bei Bedarf Anpassung an neue Entwicklungen oder auch Ergänzungen",
+            is_done=False,
+            category_id=4
+        )
+
+        strategy_point14 = StrategyPoint(
+            id=16,
+            name="Verankerung",
+            description="Wichtig ist, eine dauerhafte Integration der Nachhaltigkeit in das Unternehmen beispielsweise Unternehmenskultur, Steuerungssysteme etc.",
+            is_done=False,
+            category_id=4
+        )
+
+        strategy_point15 = StrategyPoint(
+            id=17,
+            name="Sensibilisierungen und Schulungen",
+            description="Stärkung Bewusstsein, Wissen und gemeinsames Verständnis zur Förderung von nachhaltigem Handeln",
+            is_done=False,
+            category_id=4
+        )
+
+        session.add_all(
+            [strategy_point, strategy_point1, strategy_point2, strategy_point3, strategy_point4, strategy_point5,
+             strategy_point6, strategy_point7, strategy_point8, strategy_point9, strategy_point10, strategy_point11,
+             strategy_point12, strategy_point13, strategy_point14, strategy_point15])
+        session.commit()
+
+
 if __name__ == '__main__':
     engine = create_engine(
         os.environ.get("DB_URL")
@@ -268,6 +444,12 @@ if __name__ == '__main__':
         prefill_threshold(engine)
     if topics_not_empty(engine):
         print("Database not empty")
+    if is_strategy_category_empty(engine):
+        print("Filling Strategy Category table")
+        prefill_strategy_category(engine)
+    if is_strategy_point_empty(engine):
+        print("Filling Strategy Point table")
+        prefill_strategy_point(engine)
         sys.exit()
     add_topics(engine)
     # add_kpis()
