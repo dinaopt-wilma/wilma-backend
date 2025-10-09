@@ -13,7 +13,9 @@ from app.iros.routes import iro_routes
 from app.kpis.routes import kpi_routes
 from app.mail.routes import mail_routes
 from app.matrix.routes import matrix_routes
-from app.preperation.routes import stakeholder_routes, companyprofile_routes, workgroup_routes
+from app.preperation.routes import stakeholder_routes, companyprofile_routes, workgroup_routes, \
+    communicationplan_routes, corporate_analysis_routes, environmental_analysis_routes, swot_analysis_routes, \
+    strategy_routes
 from app.progress.routes import progress_routes
 from app.report.routes import report_routes
 from app.topics.routes import topic_routes
@@ -35,6 +37,11 @@ app.include_router(report_routes.router)
 app.include_router(workgroup_routes.router)
 app.include_router(companyprofile_routes.router)
 app.include_router(stakeholder_routes.router)
+app.include_router(communicationplan_routes.router)
+app.include_router(corporate_analysis_routes.router)
+app.include_router(environmental_analysis_routes.router)
+app.include_router(swot_analysis_routes.router)
+app.include_router(strategy_routes.router)
 
 handler: DockerHandler | None = DockerHandler() if os.environ.get("MULTIUSER") == "true" else None
 
