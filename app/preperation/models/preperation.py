@@ -24,6 +24,7 @@ class CompanyProfile(SQLModel, table=True):
     certifications: str = Field(default=None, nullable=True)
     awards: str = Field(default=None, nullable=True)
     contact_information: str = Field(default=None, nullable=True)
+    additional_info: str = Field(default=None, nullable=True)
 
 
 class WorkGroup(SQLModel, table=True):
