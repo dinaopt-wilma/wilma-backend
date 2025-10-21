@@ -8,7 +8,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from plotly.io import write_image
 from sqlmodel import Session
 
-from app.answers.routes.rating_routes import get_ratings
+from app.ratings.routes.rating_routes import get_ratings
 from app.iros.models.iros import IROType
 from app.iros.routes.iro_routes import get_all_iros
 from app.matrix.models.matrix import Threshold

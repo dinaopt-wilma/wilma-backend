@@ -6,8 +6,8 @@ from dotenv import load_dotenv, find_dotenv
 from fastapi import FastAPI, Request
 from starlette.responses import Response
 
-from app.answers.routes import kpi_rating_routes
-from app.answers.routes import rating_routes
+from app.ratings.routes import kpi_rating_routes
+from app.ratings.routes import rating_routes
 from app.database import set_db_url, set_user
 from app.iros.routes import iro_routes
 from app.mail.routes import mail_routes

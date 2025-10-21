@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Response, status
 from sqlmodel import Session, select
 
-from app.answers.models.rating import Rating
+from app.ratings.models.rating import Rating
 from app.database import get_session
 
 router = APIRouter(prefix='/ratings', tags=['ratings'])
