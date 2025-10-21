@@ -4,8 +4,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Response, status
 from sqlmodel import Session, select
 
-from app.ratings.models.rating import Rating
 from app.database import get_session
+from app.ratings.models.rating import Rating
 
 router = APIRouter(prefix='/ratings', tags=['ratings'])
 
@@ -35,36 +35,22 @@ def edit_rating(
         rating_id: Annotated[int, Path(title="The ID of the Rating to change")],
         rating: Rating,
         response: Response,
-        session: Session = Depends(get_session)
+        session: Session = Depends(get_session),
 ):
-    new_rating = session.exec(select(Rating).where(Rating.id == rating_id)).first()
+    db_rating = session.exec(select(Rating).where(Rating.id == rating_id)).first()
 
-    if new_rating is None:
+    if not db_rating:
         response.status_code = status.HTTP_404_NOT_FOUND
         return None
 
-    new_rating.is_risk = rating.is_risk
-    new_rating.financial_impact = rating.financial_impact
-    new_rating.financial_probability = rating.financial_probability
+    for field, value in rating.model_dump(exclude_unset=True).items():
+        setattr(db_rating, field, value)
 
-    new_rating.is_positive = rating.is_positive
-    new_rating.is_reality = rating.is_reality
-
-    new_rating.impact_probability = rating.impact_probability
-    new_rating.impact_extent = rating.impact_extent
-    new_rating.impact_scope = rating.impact_scope
-
-    new_rating.impact_severity = rating.impact_severity
-    new_rating.impact_immutability = rating.impact_immutability
-
-    new_rating.comment = rating.comment
-
-    new_rating.last_modified = datetime.now()
-
-    session.add(new_rating)
+    db_rating.last_modified = datetime.now()
+    session.add(db_rating)
     session.commit()
-    session.refresh(new_rating)
-    return new_rating
+    session.refresh(db_rating)
+    return db_rating
 
 
 @router.post("/", tags=['ratings'])
