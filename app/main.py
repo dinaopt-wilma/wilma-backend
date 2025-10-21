@@ -6,7 +6,6 @@ from dotenv import load_dotenv, find_dotenv
 from fastapi import FastAPI, Request
 from starlette.responses import Response
 
-from app.ratings.routes import kpi_rating_routes
 from app.ratings.routes import rating_routes
 from app.database import set_db_url, set_user
 from app.iros.routes import iro_routes
@@ -25,7 +24,6 @@ load_dotenv(find_dotenv())
 app = FastAPI()
 app.include_router(topic_routes.router)
 app.include_router(rating_routes.router)
-app.include_router(kpi_rating_routes.router)
 app.include_router(iro_routes.router)
 app.include_router(mail_routes.router)
 app.include_router(progress_routes.router)
