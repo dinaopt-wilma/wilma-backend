@@ -7,8 +7,6 @@ from sqlalchemy import pool
 
 from app.topics.models.topics import *
 from app.ratings.models.rating import *
-from app.ratings.models.kpi import *
-from app.kpis.models.kpis import *
 from app.iros.models.iros import *
 from app.matrix.models.matrix import *
 from app.preperation.models.preperation import *
