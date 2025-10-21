@@ -10,7 +10,6 @@ from app.answers.routes import kpi_rating_routes
 from app.answers.routes import rating_routes
 from app.database import set_db_url, set_user
 from app.iros.routes import iro_routes
-from app.kpis.routes import kpi_routes
 from app.mail.routes import mail_routes
 from app.matrix.routes import matrix_routes
 from app.preperation.routes import stakeholder_routes, companyprofile_routes, workgroup_routes, \
@@ -26,7 +25,6 @@ load_dotenv(find_dotenv())
 app = FastAPI()
 app.include_router(topic_routes.router)
 app.include_router(rating_routes.router)
-app.include_router(kpi_routes.router)
 app.include_router(kpi_rating_routes.router)
 app.include_router(iro_routes.router)
 app.include_router(mail_routes.router)
