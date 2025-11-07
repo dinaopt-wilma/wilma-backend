@@ -8,6 +8,10 @@ ENV SMTP_PASSWORD=''
 ENV MAIL_TARGET_ADDRESS=''
 ENV AUTH_CHECK='true'
 ENV MULTIUSER='true'
+ENV KEYCLOAK_BASE_URL=https://keycloak.test-wilma.w-hs.de
+ENV KEYCLOAK_REALM=wilma
+ENV KEYCLOAK_CLIENT_ID=wilma-frontend
+
 
 # install dependencies
 COPY ./requirements.txt .
