@@ -24,22 +24,15 @@ from app.util.DockerHandler import DockerHandler
 load_dotenv(find_dotenv())
 
 app = FastAPI()
-app.include_router(topic_routes.router)
-app.include_router(rating_routes.router)
-app.include_router(iro_routes.router)
-app.include_router(mail_routes.router)
-app.include_router(progress_routes.router)
-app.include_router(matrix_routes.router)
-app.include_router(report_routes.router)
 
-app.include_router(workgroup_routes.router)
-app.include_router(companyprofile_routes.router)
-app.include_router(stakeholder_routes.router)
-app.include_router(communicationplan_routes.router)
-app.include_router(corporate_analysis_routes.router)
-app.include_router(environmental_analysis_routes.router)
-app.include_router(swot_analysis_routes.router)
-app.include_router(strategy_routes.router)
+for route_module in [
+    topic_routes, rating_routes, iro_routes, mail_routes,
+    progress_routes, matrix_routes, report_routes,
+    workgroup_routes, companyprofile_routes, stakeholder_routes,
+    communicationplan_routes, corporate_analysis_routes,
+    environmental_analysis_routes, swot_analysis_routes, strategy_routes
+]:
+    app.include_router(route_module.router)
 
 handler: DockerHandler | None = DockerHandler() if os.environ.get("MULTIUSER") == "true" else None
 

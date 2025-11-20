@@ -1,7 +1,14 @@
+import enum
 from datetime import datetime
 from typing import Optional
 
 from sqlmodel import SQLModel, Field
+
+
+class TopicType(enum.Enum):
+    ESRS = "ESRS"
+    VSME_BASE = "VSME_BASE"
+    VSME_EXTRA = "VSME_EXTRA"
 
 
 class Topic(SQLModel, table=True):
@@ -31,3 +38,4 @@ class FullTopic(SQLModel, table=True):
     comment: Optional[str] = Field(default=None, nullable=True)
     last_modified: Optional[datetime] = Field(default=None, nullable=True)
     supply_chain: Optional[str] = Field(default=None, nullable=True)
+    type: Optional[TopicType] = Field(default=None, nullable=True)

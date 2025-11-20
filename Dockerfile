@@ -17,9 +17,9 @@ ENV KEYCLOAK_CLIENT_ID=wilma-frontend
 COPY ./requirements.txt .
 RUN pip install --no-cache-dir --upgrade -r ./requirements.txt
 
-# install docker stuff
+# install docker stuff and make
 RUN apt update && apt install -y \
-    docker.io pandoc \
+    docker.io pandoc make \
     && rm -rf /var/lib/apt/lists/*
 
 # copy files
@@ -27,4 +27,4 @@ COPY . .
 
 # run app
 EXPOSE 8000
-CMD ["sh", "run.sh"]
+CMD ["make", "run"]
