@@ -1,5 +1,4 @@
 import os
-import sys
 
 import pandas as pd
 from dotenv import load_dotenv, find_dotenv
@@ -7,7 +6,7 @@ from sqlmodel import create_engine, Session, select
 
 from app.matrix.models.matrix import Threshold
 from app.preperation.models.preperation import CompanyProfile, StrategyCategory, StrategyPoint
-from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic
+from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
 
 load_dotenv(find_dotenv())
 
@@ -21,6 +20,32 @@ def topics_not_empty(engine) -> bool:
         if len(session.exec(select(Topic)).all()) != 0:
             return True
         return False
+
+
+def process_vsme_table(session: Session, data: pd.DataFrame, topic_type: TopicType):
+    for index, row in data.iterrows():
+        topic = Topic(code=row['ID'], name=row['Topic'])
+        session.add(topic)
+        session.commit()
+        session.refresh(topic)
+
+        full_topic = FullTopic(
+            topic_id=topic.id,
+            type=topic_type,
+            status=1
+        )
+
+        session.add(full_topic)
+        session.commit()
+
+
+def add_vsme_topics(engine):
+    with (Session(engine) as session):
+        base = pd.read_excel('./files/vsme_topics.xlsx', 'base')
+        extra = pd.read_excel('./files/vsme_topics.xlsx', 'extra')
+
+        process_vsme_table(session, base, TopicType.VSME_BASE)
+        process_vsme_table(session, extra, TopicType.VSME_EXTRA)
 
 
 def add_topics(engine):
@@ -52,7 +77,8 @@ def add_topics(engine):
                     full_topic = FullTopic(
                         topic_id=mapping[row['topic_code']],
                         sub_topic_id=sub_topic.id,
-                        sub_sub_topic_id=sub_sub_topic.id
+                        sub_sub_topic_id=sub_sub_topic.id,
+                        type=TopicType.ESRS
                     )
 
                     session.add(full_topic)
@@ -60,7 +86,8 @@ def add_topics(engine):
             else:
                 full_topic = FullTopic(
                     topic_id=mapping[row['topic_code']],
-                    sub_topic_id=sub_topic.id
+                    sub_topic_id=sub_topic.id,
+                    type=TopicType.ESRS
                 )
 
                 session.add(full_topic)
@@ -301,13 +328,13 @@ if __name__ == '__main__':
     if is_threshold_empty(engine):
         print("Filling Threshold table")
         prefill_threshold(engine)
-    if topics_not_empty(engine):
-        print("Database not empty")
     if is_strategy_category_empty(engine):
         print("Filling Strategy Category table")
         prefill_strategy_category(engine)
     if is_strategy_point_empty(engine):
         print("Filling Strategy Point table")
         prefill_strategy_point(engine)
-        sys.exit()
-    add_topics(engine)
+    if topics_not_empty(engine):
+        print("Filling Topics table")
+        add_topics(engine)
+        add_vsme_topics(engine)

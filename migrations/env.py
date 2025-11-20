@@ -9,6 +9,7 @@ from app.topics.models.topics import *
 from app.ratings.models.rating import *
 from app.iros.models.iros import *
 from app.matrix.models.matrix import *
+from app.topics.models.chosen_type import *
 from app.preperation.models.preperation import *
 
 # this is the Alembic Config object, which provides
