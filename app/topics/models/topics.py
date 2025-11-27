@@ -9,6 +9,7 @@ class TopicType(enum.Enum):
     ESRS = "ESRS"
     VSME_BASE = "VSME_BASE"
     VSME_EXTRA = "VSME_EXTRA"
+    VSME_CUSTOM = "VSME_CUSTOM"
 
 
 class Topic(SQLModel, table=True):

@@ -7,7 +7,7 @@ from alembic.config import Config
 from docker.errors import NotFound
 from sqlalchemy import create_engine
 
-from app.util.db_setup import add_topics, prefill_company_profile, prefill_threshold, add_vsme_topics
+from app.util.db_setup import add_topics, prefill_company_profile, prefill_threshold
 
 PORT_RANGE: list = [5400, 5500]
 
@@ -66,10 +66,6 @@ class DockerHandler:
 
                     try:
                         command.upgrade(alembic_cfg, "head")
-                        engine = create_engine(
-                            f"postgresql://postgres:postgres@{container.name}:5432"
-                        )
-                        add_vsme_topics(engine)
                         logging.info(f"Migrations applied to the database for user_id {user_id} on port {host_port}")
                     except Exception as e:
                         logging.error(f"Failed to apply migrations for user_id {user_id} on port {host_port}: {e}")

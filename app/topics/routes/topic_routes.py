@@ -53,7 +53,7 @@ def get_chosen_topics(session: Session = Depends(get_session)):
     )
 
     if chosen_type == TopicType.VSME_EXTRA:
-        statement = statement.where(FullTopic.type.in_([TopicType.VSME_EXTRA, TopicType.VSME_BASE]))
+        statement = statement.where(FullTopic.type.in_([TopicType.VSME_EXTRA, TopicType.VSME_BASE, TopicType.VSME_CUSTOM]))
     else:
         statement = statement.where(FullTopic.type == chosen_type)
 
@@ -104,6 +104,8 @@ def delete_topic(
 @router.post("/", tags=['topics'])
 def add_topic(topic: Topic, session: Session = Depends(get_session)):
     chosen_type = get_chosen_type(session).type
+    if chosen_type == TopicType.VSME_BASE or chosen_type == TopicType.VSME_EXTRA:
+        chosen_type = TopicType.VSME_CUSTOM
 
     new_topic = topic
     session.add(new_topic)
