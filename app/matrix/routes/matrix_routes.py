@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends
-from sqlalchemy import text
 from sqlmodel import Session, select
 
 from app.database import get_session
+from app.iros.models.iros import IRO
 from app.matrix.models.matrix import Threshold, ThresholdDTO
+from app.ratings.models.rating import Rating
+from app.topics.models.topics import FullTopic, Topic, SubTopic, SubSubTopic
 
 router = APIRouter(prefix='/matrix', tags=['matrix'])
 
@@ -47,45 +49,25 @@ def put_threshold(threshold: ThresholdDTO, session: Session = Depends(get_sessio
 
 @router.get("/", tags=['matrix'])
 def get_matrix(session: Session = Depends(get_session)):
-    query = (session.exec(text(
-        """
-        SELECT t.name, t.code, 
-            CASE 
-                WHEN MAX((COALESCE(r.financial_impact, 0) * COALESCE(r.financial_probability, 0)) / 100) 
-                    FILTER (WHERE iro.type IN ('Chance', 'Risiko')) IS NULL 
-                THEN 0
-                ELSE MAX((COALESCE(r.financial_impact, 0) * COALESCE(r.financial_probability, 0)) / 100) 
-                    FILTER (WHERE iro.type IN ('Chance', 'Risiko')) 
-            END AS financial_impact, 
-            CASE 
-                WHEN AVG((CASE WHEN r.is_reality = false THEN COALESCE(r.impact_probability, 100) / 100.0 ELSE 1.0 END) * 
-                    (CASE 
-                        WHEN r.impact_severity IS NULL THEN (COALESCE(r.impact_extent, 0) + COALESCE(r.impact_scope, 0)) / 2
-                        ELSE (COALESCE(r.impact_extent, 0) + COALESCE(r.impact_scope, 0) + COALESCE(r.impact_severity, 0)) / 3
-                    END)) 
-                    FILTER (WHERE iro.type = 'Auswirkung') IS NULL 
-                THEN 0
-                ELSE AVG((CASE WHEN r.is_reality = false THEN COALESCE(r.impact_probability, 100) / 100.0 ELSE 1.0 END) * 
-                    (CASE 
-                        WHEN r.impact_severity IS NULL THEN (COALESCE(r.impact_extent, 0) + COALESCE(r.impact_scope, 0)) / 2
-                        ELSE (COALESCE(r.impact_extent, 0) + COALESCE(r.impact_scope, 0) + COALESCE(r.impact_severity, 0)) / 3
-                    END)) 
-                    FILTER (WHERE iro.type = 'Auswirkung') 
-            END AS external_impact
-        FROM topic t 
-        JOIN fulltopic ft ON ft.topic_id = t.id 
-        JOIN iro ON iro.fulltopic_id = ft.id 
-        JOIN rating r ON r.iro_id = iro.id 
-        GROUP BY t.id, t.name, t.code
-        """)))
-    results = query.all()
+    rows = session.exec(
+        select(FullTopic, Topic, SubTopic, SubSubTopic, IRO, Rating)
+        .join(Topic, FullTopic.topic_id == Topic.id)
+        .join(SubTopic, FullTopic.sub_topic_id == SubTopic.id)
+        .outerjoin(SubSubTopic, FullTopic.sub_sub_topic_id == SubSubTopic.id)
+        .join(IRO, IRO.fulltopic_id == FullTopic.id)
+        .join(Rating, Rating.iro_id == IRO.id)
+        .distinct()
+    ).all()
 
-    return [
-        {
-            "name": row.name,
-            "code": row.code,
-            "financial_impact": row.financial_impact,
-            "external_impact": row.external_impact,
-        }
-        for row in results
-    ]
+    serialized = []
+    for ft, topic, sub, subsub, iro, rating in rows:
+        serialized.append({
+            "full_topic": ft.dict(),
+            "topic": topic.dict(),
+            "sub_topic": sub.dict(),
+            "sub_sub_topic": subsub.dict() if subsub else None,
+            "iro": iro.dict(),
+            "rating": rating.dict(),
+        })
+
+    return serialized
