@@ -5,7 +5,8 @@ from app.database import get_session
 from app.iros.models.iros import IRO
 from app.matrix.models.matrix import Threshold, ThresholdDTO
 from app.ratings.models.rating import Rating
-from app.topics.models.topics import FullTopic, Topic, SubTopic, SubSubTopic
+from app.topics.models.topics import FullTopic, Topic, SubTopic, SubSubTopic, TopicType
+from app.topics.routes.topic_routes import get_chosen_type
 
 router = APIRouter(prefix='/matrix', tags=['matrix'])
 
@@ -49,15 +50,27 @@ def put_threshold(threshold: ThresholdDTO, session: Session = Depends(get_sessio
 
 @router.get("/", tags=['matrix'])
 def get_matrix(session: Session = Depends(get_session)):
-    rows = session.exec(
+    chosen_type = get_chosen_type(session).type
+
+    statement = (
         select(FullTopic, Topic, SubTopic, SubSubTopic, IRO, Rating)
         .join(Topic, FullTopic.topic_id == Topic.id)
         .join(SubTopic, FullTopic.sub_topic_id == SubTopic.id)
         .outerjoin(SubSubTopic, FullTopic.sub_sub_topic_id == SubSubTopic.id)
         .join(IRO, IRO.fulltopic_id == FullTopic.id)
         .join(Rating, Rating.iro_id == IRO.id)
-        .distinct()
-    ).all()
+        .where(FullTopic.status == 1)
+    )
+
+    if chosen_type == TopicType.VSME_EXTRA:
+        statement = statement.where(
+            FullTopic.type.in_([TopicType.VSME_EXTRA, TopicType.VSME_BASE, TopicType.VSME_CUSTOM]))
+    elif chosen_type == TopicType.VSME_BASE:
+        statement = statement.where(FullTopic.type.in_([TopicType.VSME_BASE, TopicType.VSME_CUSTOM]))
+    else:
+        statement = statement.where(FullTopic.type == chosen_type)
+
+    rows = session.exec(statement).all()
 
     serialized = []
     for ft, topic, sub, subsub, iro, rating in rows:

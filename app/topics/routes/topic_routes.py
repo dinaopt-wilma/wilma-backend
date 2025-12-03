@@ -54,6 +54,8 @@ def get_chosen_topics(session: Session = Depends(get_session)):
 
     if chosen_type == TopicType.VSME_EXTRA:
         statement = statement.where(FullTopic.type.in_([TopicType.VSME_EXTRA, TopicType.VSME_BASE, TopicType.VSME_CUSTOM]))
+    elif chosen_type == TopicType.VSME_BASE:
+        statement = statement.where(FullTopic.type.in_([TopicType.VSME_BASE, TopicType.VSME_CUSTOM]))
     else:
         statement = statement.where(FullTopic.type == chosen_type)
 
