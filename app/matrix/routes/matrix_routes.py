@@ -21,7 +21,8 @@ def get_threshold(session: Session = Depends(get_session)):
             inside_out_threshold=3,
             outside_in_threshold=3,
             inside_out_threshold_reason="",
-            outside_in_threshold_reason=""
+            outside_in_threshold_reason="",
+            remark="",
         )
         session.add(threshold)
         session.commit()
@@ -40,6 +41,7 @@ def put_threshold(threshold: ThresholdDTO, session: Session = Depends(get_sessio
     new_threshold.outside_in_threshold = threshold.outside_in_threshold
     new_threshold.inside_out_threshold_reason = threshold.inside_out_threshold_reason
     new_threshold.outside_in_threshold_reason = threshold.outside_in_threshold_reason
+    new_threshold.remark = threshold.remark
 
     session.add(new_threshold)
     session.commit()
