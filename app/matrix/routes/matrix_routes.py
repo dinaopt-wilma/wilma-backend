@@ -55,7 +55,7 @@ def get_matrix(session: Session = Depends(get_session)):
     statement = (
         select(FullTopic, Topic, SubTopic, SubSubTopic, IRO, Rating)
         .join(Topic, FullTopic.topic_id == Topic.id)
-        .join(SubTopic, FullTopic.sub_topic_id == SubTopic.id)
+        .outerjoin(SubTopic, FullTopic.sub_topic_id == SubTopic.id)
         .outerjoin(SubSubTopic, FullTopic.sub_sub_topic_id == SubSubTopic.id)
         .join(IRO, IRO.fulltopic_id == FullTopic.id)
         .join(Rating, Rating.iro_id == IRO.id)
@@ -77,7 +77,7 @@ def get_matrix(session: Session = Depends(get_session)):
         serialized.append({
             "full_topic": ft.dict(),
             "topic": topic.dict(),
-            "sub_topic": sub.dict(),
+            "sub_topic": sub.dict() if sub else None,
             "sub_sub_topic": subsub.dict() if subsub else None,
             "iro": iro.dict(),
             "rating": rating.dict(),
