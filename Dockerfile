@@ -8,14 +8,18 @@ ENV SMTP_PASSWORD=''
 ENV MAIL_TARGET_ADDRESS=''
 ENV AUTH_CHECK='true'
 ENV MULTIUSER='true'
+ENV KEYCLOAK_BASE_URL=https://keycloak.test-wilma.w-hs.de
+ENV KEYCLOAK_REALM=wilma
+ENV KEYCLOAK_CLIENT_ID=wilma-frontend
+
 
 # install dependencies
 COPY ./requirements.txt .
 RUN pip install --no-cache-dir --upgrade -r ./requirements.txt
 
-# install docker stuff
+# install docker stuff and make
 RUN apt update && apt install -y \
-    docker.io pandoc \
+    docker.io pandoc make \
     && rm -rf /var/lib/apt/lists/*
 
 # copy files
@@ -23,4 +27,4 @@ COPY . .
 
 # run app
 EXPOSE 8000
-CMD ["sh", "run.sh"]
+CMD ["make", "run"]

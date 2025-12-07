@@ -5,7 +5,7 @@ from sqlmodel import Session, select
 from app.database import get_session
 from app.preperation.models.preperation import Stakeholder
 
-router = APIRouter(prefix='/stakeholder', tags=['stakeholder'])
+router = APIRouter(prefix='/stakeholders', tags=['stakeholder'])
 
 
 @router.post("/", response_model=Stakeholder)

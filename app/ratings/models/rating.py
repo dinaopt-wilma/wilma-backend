@@ -1,7 +1,16 @@
+import enum
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List
 
-from sqlmodel import SQLModel, Field
+import sqlalchemy as sa
+from sqlalchemy.dialects.postgresql import ARRAY
+from sqlmodel import SQLModel, Field, Column
+
+
+class TimingHorizon(str, enum.Enum):
+    SHORT_TERM = "short-term"
+    MEDIUM_TERM = "medium-term"
+    LONG_TERM = "long-term"
 
 
 class Rating(SQLModel, table=True):
@@ -26,6 +35,14 @@ class Rating(SQLModel, table=True):
     impact_severity: Optional[float] = Field(default=None)
     impact_immutability: Optional[float] = Field(default=None)
 
-    last_modified: Optional[datetime] = Field(default=None, nullable=True)
+    # timing
+    timing: Optional[List[str]] = Field(
+        default=None,
+        sa_column=Column(ARRAY(sa.String), nullable=True)
+    )
 
+    # supply chain
+    chain: Optional[str] = Field(default=None, nullable=True)
     comment: Optional[str] = Field(default=None, nullable=True)
+
+    last_modified: Optional[datetime] = Field(default=None, nullable=True)

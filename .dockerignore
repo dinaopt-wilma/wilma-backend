@@ -6,7 +6,6 @@
 .env
 .env.template
 README.md
-setup.sh
 
 # local python stuff
 venv

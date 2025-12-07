@@ -6,11 +6,10 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from app.topics.models.topics import *
-from app.answers.models.rating import *
-from app.answers.models.kpi import *
-from app.kpis.models.kpis import *
+from app.ratings.models.rating import *
 from app.iros.models.iros import *
 from app.matrix.models.matrix import *
+from app.topics.models.chosen_type import *
 from app.preperation.models.preperation import *
 
 # this is the Alembic Config object, which provides

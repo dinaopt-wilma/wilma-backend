@@ -5,13 +5,24 @@ from sqlmodel import Session, select
 
 from app.database import get_session
 from app.iros.models.iros import IRO
+from app.topics.models.topics import FullTopic, TopicType
+from app.topics.routes.topic_routes import get_chosen_type
 
 router = APIRouter(prefix='/iros', tags=['iros'])
 
 
 @router.get("/", tags=['iros'])
 def get_all_iros(session: Session = Depends(get_session)):
-    iros = session.exec(select(IRO)).all()
+    chosen_type = get_chosen_type(session).type
+
+    query = select(IRO).join(FullTopic, IRO.fulltopic_id == FullTopic.id)
+
+    if chosen_type == TopicType.VSME_EXTRA:
+        query = query.where(FullTopic.type.in_([TopicType.VSME_EXTRA, TopicType.VSME_BASE]))
+    else:
+        query = query.where(FullTopic.type == chosen_type)
+
+    iros = session.exec(query).all()
     return iros
 
 

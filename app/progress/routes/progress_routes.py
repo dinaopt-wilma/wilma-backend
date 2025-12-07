@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func, or_, and_
 from sqlmodel import Session, select
 
-from app.answers.models.rating import Rating
+from app.ratings.models.rating import Rating
 from app.database import get_session
 from app.iros.models.iros import IRO, IROType
 from app.topics.models.topics import FullTopic
