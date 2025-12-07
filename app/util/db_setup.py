@@ -41,8 +41,8 @@ def process_vsme_table(session: Session, data: pd.DataFrame, topic_type: TopicTy
 
 def add_vsme_topics(engine):
     with (Session(engine) as session):
-        statement = select(Topic).where(
-            Topic.type.in_([TopicType.VSME_BASE, TopicType.VSME_EXTRA])
+        statement = select(FullTopic).where(
+            FullTopic.type.in_([TopicType.VSME_BASE, TopicType.VSME_EXTRA])
         )
         existing_vsme = session.exec(statement).first()
 
@@ -330,6 +330,10 @@ if __name__ == '__main__':
         os.environ.get("DB_URL")
     )
 
+    if not topics_not_empty(engine):
+        print("Filling Topics table")
+        add_topics(engine)
+        add_vsme_topics(engine)
     if is_company_profile_empty(engine):
         print("Filling Company Profile table")
         prefill_company_profile(engine)
@@ -342,7 +346,3 @@ if __name__ == '__main__':
     if is_strategy_point_empty(engine):
         print("Filling Strategy Point table")
         prefill_strategy_point(engine)
-    if topics_not_empty(engine):
-        print("Filling Topics table")
-        add_topics(engine)
-        add_vsme_topics(engine)
