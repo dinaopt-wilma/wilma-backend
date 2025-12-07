@@ -38,6 +38,7 @@
               SMTP_PORT: "{{ smtp_port }}"
               SMTP_SERVER: "{{ smtp_server }}"
               SMTP_USER: "{{ smtp_user }}"
+              KEYCLOAK_BASE_URL: "{{ keycloak_base_url }}"
             volumes:
               - "{{ ansible_volumes | default('') }}"
           register: new_container_result

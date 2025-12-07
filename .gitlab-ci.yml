@@ -70,6 +70,7 @@ deployDev:
       -e "smtp_port=${SMTP_PORT}"
       -e "smtp_server=${SMTP_SERVER}"
       -e "smtp_user=${SMTP_USER}"
+      -e "keycloak_base_url=${TEST_KEYCLOAK_BASE_URL}"
 
 deployMain:
   stage: deploy
@@ -97,3 +98,4 @@ deployMain:
       -e "smtp_port=${SMTP_PORT}"
       -e "smtp_server=${SMTP_SERVER}"
       -e "smtp_user=${SMTP_USER}"
+      -e "keycloak_base_url=${KEYCLOAK_BASE_URL}"
