@@ -41,6 +41,14 @@ def process_vsme_table(session: Session, data: pd.DataFrame, topic_type: TopicTy
 
 def add_vsme_topics(engine):
     with (Session(engine) as session):
+        statement = select(Topic).where(
+            Topic.type.in_([TopicType.VSME_BASE, TopicType.VSME_EXTRA])
+        )
+        existing_vsme = session.exec(statement).first()
+
+        if existing_vsme:
+            return
+
         base = pd.read_excel('./files/vsme_topics.xlsx', 'base')
         extra = pd.read_excel('./files/vsme_topics.xlsx', 'extra')
 
