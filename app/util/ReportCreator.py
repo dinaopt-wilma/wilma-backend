@@ -25,7 +25,7 @@ from app.preparation.routes.swot_analysis_routes import get_swot_analysis_points
 from app.preparation.routes.workgroup_routes import get_all_work_groups
 from app.ratings.routes.rating_routes import get_ratings
 from app.topics.routes.topic_routes import get_chosen_topics, get_chosen_type
-from app.util.DataHelper import get_chosen_type_topics, get_matrix
+from app.util.data_helpers import get_chosen_type_topics, get_matrix
 
 with open("files/reports/report_template.md", "r") as file:
     template = file.read()

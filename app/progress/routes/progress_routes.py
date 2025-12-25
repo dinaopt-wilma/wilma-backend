@@ -2,50 +2,67 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func, or_, and_
 from sqlmodel import Session, select
 
-from app.ratings.models.rating import Rating
 from app.database import get_session
 from app.iros.models.iros import IRO, IROType
-from app.topics.models.topics import FullTopic
+from app.ratings.models.rating import Rating
+from app.topics.models.topics import FullTopic, TopicType
+from app.topics.routes.topic_routes import get_chosen_type
+from app.util.data_helpers import get_chosen_type_filter
 
 router = APIRouter(prefix="/progress", tags=["progress"])
 
 
 @router.get("/topic")
 def get_topic_progress(session: Session = Depends(get_session)):
+    chosen_type = get_chosen_type(session).type
+
+    # VSME_BASE and VSME_EXTRA don't require any counting
+    if chosen_type in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
+        return {"current": 1, "total": 1}
+
+    type_filter = get_chosen_type_filter(session)
+
     current_statement = (
         select(func.count(FullTopic.id))
-        .where(FullTopic.status >= 0)
+        .where(and_(FullTopic.status >= 0, FullTopic.type.in_(type_filter)))
     )
 
     total_statement = (
         select(func.count(FullTopic.id))
+        .where(FullTopic.type.in_(type_filter))
     )
 
-    current = session.execute(current_statement).first()
-    total = session.execute(total_statement).first()
-    return {"current": current[0], "total": total[0]}
+    current = session.exec(current_statement).first()
+    total = session.exec(total_statement).first()
+
+    return {"current": current, "total": total}
 
 
 @router.get("/iro")
 def get_iro_progress(session: Session = Depends(get_session)):
+    type_filter = get_chosen_type_filter(session)
+
     current_statement = (
         select(func.count(func.distinct(FullTopic.id)))
         .join(IRO, IRO.fulltopic_id == FullTopic.id)
-        .where(FullTopic.status == 1)
+        .where(and_(FullTopic.status == 1, FullTopic.type.in_(type_filter)))
     )
 
     total_statement = (
-        select(func.count(FullTopic.id)).
-        where(FullTopic.status == 1)
+        select(func.count(FullTopic.id))
+        .where(and_(FullTopic.status == 1, FullTopic.type.in_(type_filter)))
     )
 
-    current = session.execute(current_statement).first()
-    total = session.execute(total_statement).first()
-    return {"current": current[0], "total": total[0]}
+    current = session.exec(current_statement).first()
+    total = session.exec(total_statement).first()
+
+    return {"current": current, "total": total}
 
 
 @router.get("/rating")
 def get_rating_progress(session: Session = Depends(get_session)):
+    type_filter = get_chosen_type_filter(session)
+
     def field_is_valid_range(field_column):
         return and_(field_column.isnot(None), field_column >= 0, field_column <= 5)
 
@@ -86,13 +103,14 @@ def get_rating_progress(session: Session = Depends(get_session)):
     total_statement = (
         select(func.count(FullTopic.id))
         .join(IRO, IRO.fulltopic_id == FullTopic.id)
-        .where(FullTopic.status == 1)
+        .where(and_(FullTopic.status == 1, FullTopic.type.in_(type_filter)))
     )
 
     current = session.exec(
         select(func.count(Rating.id))
         .join(IRO, Rating.iro_id == IRO.id)
-        .filter(or_(*cases))
+        .join(FullTopic, IRO.fulltopic_id == FullTopic.id)
+        .filter(and_(FullTopic.type.in_(type_filter), or_(*cases)))
     ).first()
     total = session.exec(total_statement).first()
 
@@ -105,14 +123,14 @@ def get_total_progress(session: Session = Depends(get_session)):
     current_step = 1
 
     if response_topic["current"] == response_topic["total"]:
-        current_step = current_step + 1
+        current_step += 1
 
         response_iro = get_iro_progress(session)
         if response_iro["current"] == response_iro["total"]:
-            current_step = current_step + 1
+            current_step += 1
 
             response_rating = get_rating_progress(session)
             if response_rating["current"] == response_rating["total"]:
-                current_step = current_step + 1
+                current_step += 1
 
     return {"current": current_step, "total": 4}

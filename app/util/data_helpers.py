@@ -1,11 +1,10 @@
-from sqlalchemy import text
 from sqlmodel import Session
 from sqlmodel import select
 
-from app.topics.models.topics import FullTopic, Topic, SubTopic, SubSubTopic, TopicType
-from app.topics.routes.topic_routes import get_chosen_type
 from app.iros.models.iros import IRO, IROType
 from app.ratings.models.rating import Rating
+from app.topics.models.topics import FullTopic, Topic, SubTopic, SubSubTopic, TopicType
+from app.topics.routes.topic_routes import get_chosen_type
 
 
 def get_chosen_type_topics(session: Session):
