@@ -12,7 +12,7 @@ from app.database import set_db_url, set_user
 from app.iros.routes import iro_routes
 from app.mail.routes import mail_routes
 from app.matrix.routes import matrix_routes
-from app.preperation.routes import stakeholder_routes, companyprofile_routes, workgroup_routes, \
+from app.preparation.routes import stakeholder_routes, companyprofile_routes, workgroup_routes, \
     communicationplan_routes, corporate_analysis_routes, environmental_analysis_routes, swot_analysis_routes, \
     strategy_routes
 from app.progress.routes import progress_routes

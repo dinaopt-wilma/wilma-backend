@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlmodel import Session, select
 
 from app.database import get_session
-from app.preperation.models.preperation import WorkGroup
+from app.preparation.models.preperation import WorkGroup
 
 router = APIRouter(prefix='/workgroups', tags=['work-group'])
 

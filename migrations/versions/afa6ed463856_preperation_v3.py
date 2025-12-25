@@ -1,4 +1,4 @@
-"""preperation v3
+"""preparation v3
 
 Revision ID: afa6ed463856
 Revises: e00fd42c3db9

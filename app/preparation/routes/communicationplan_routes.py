@@ -3,7 +3,7 @@ from typing import List
 from fastapi import APIRouter, Depends, Path, HTTPException
 from sqlmodel import Session, select, desc
 from app.database import get_session
-from app.preperation.models.preperation import CommunicationPlan
+from app.preparation.models.preperation import CommunicationPlan
 
 router = APIRouter(prefix="/communicationplan", tags=["communicationplan"])
 
