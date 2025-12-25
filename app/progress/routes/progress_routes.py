@@ -4,6 +4,7 @@ from sqlmodel import Session, select
 
 from app.database import get_session
 from app.iros.models.iros import IRO, IROType
+from app.matrix.routes.matrix_routes import get_threshold
 from app.ratings.models.rating import Rating
 from app.topics.models.topics import FullTopic, TopicType
 from app.topics.routes.topic_routes import get_chosen_type
@@ -117,6 +118,18 @@ def get_rating_progress(session: Session = Depends(get_session)):
     return {"current": current, "total": total}
 
 
+def is_matrix_filled(session: Session):
+    chosen_type = get_chosen_type(session).type
+    if chosen_type in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
+        return True
+
+    threshold = get_threshold(session)
+    if threshold.outside_in_threshold_reason != "" and threshold.inside_out_threshold_reason != "":
+        return True
+
+    return False
+
+
 @router.get("/total")
 def get_total_progress(session: Session = Depends(get_session)):
     response_topic = get_topic_progress(session)
@@ -132,5 +145,8 @@ def get_total_progress(session: Session = Depends(get_session)):
             response_rating = get_rating_progress(session)
             if response_rating["current"] == response_rating["total"]:
                 current_step += 1
+
+                if is_matrix_filled(session):
+                    current_step += 1
 
     return {"current": current_step, "total": 4}
