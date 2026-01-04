@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
 from app.database import get_session
-from app.preperation.models.preperation import CompanyProfile
+from app.preparation.models.preperation import CompanyProfile
 
 router = APIRouter(prefix='/companyprofile', tags=['company-profile'])
 

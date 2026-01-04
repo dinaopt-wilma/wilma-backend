@@ -3,7 +3,7 @@ from typing import List
 from fastapi import APIRouter, Depends, Path, HTTPException
 from sqlmodel import Session, select
 from app.database import get_session
-from app.preperation.models.preperation import SwotAnalysisPoint
+from app.preparation.models.preperation import SwotAnalysisPoint
 
 router = APIRouter(prefix="/swotanalysis", tags=["swotanalysis"])
 

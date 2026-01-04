@@ -3,7 +3,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 from app.database import get_session
-from app.preperation.models.preperation import (StrategyCategory, StrategyPoint, StrategyCategoryRead,
+from app.preparation.models.preperation import (StrategyCategory, StrategyPoint, StrategyCategoryRead,
                                                 StrategyPointRead, StrategyPointUpdate)
 from sqlalchemy.orm import selectinload
 

@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlmodel import Session, select
 
 from app.database import get_session
-from app.preperation.models.preperation import Stakeholder
+from app.preparation.models.preperation import Stakeholder
 
 router = APIRouter(prefix='/stakeholders', tags=['stakeholder'])
 

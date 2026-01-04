@@ -14,19 +14,19 @@ from app.iros.models.iros import IROType
 from app.iros.routes.iro_routes import get_all_iros
 from app.matrix.models.matrix import Threshold
 from app.matrix.routes.matrix_routes import get_threshold
-from app.preperation.models.preperation import CompanyProfile, WorkGroup, Stakeholder, CommunicationPlan, \
+from app.preparation.models.preperation import CompanyProfile, WorkGroup, Stakeholder, CommunicationPlan, \
     CorporateAnalysis, EnvironmentalAnalysis, SwotAnalysisPoint, stakeholder_category, StrategyCategory
-from app.preperation.routes.communicationplan_routes import get_communication_plan
-from app.preperation.routes.companyprofile_routes import get_company_profile
-from app.preperation.routes.corporate_analysis_routes import get_corporate_analyses
-from app.preperation.routes.environmental_analysis_routes import get_environmental_analyses
-from app.preperation.routes.stakeholder_routes import get_all_stakeholders
-from app.preperation.routes.swot_analysis_routes import get_swot_analysis_points
-from app.preperation.routes.workgroup_routes import get_all_work_groups
+from app.preparation.routes.communicationplan_routes import get_communication_plan
+from app.preparation.routes.companyprofile_routes import get_company_profile
+from app.preparation.routes.corporate_analysis_routes import get_corporate_analyses
+from app.preparation.routes.environmental_analysis_routes import get_environmental_analyses
+from app.preparation.routes.stakeholder_routes import get_all_stakeholders
+from app.preparation.routes.swot_analysis_routes import get_swot_analysis_points
+from app.preparation.routes.workgroup_routes import get_all_work_groups
 from app.ratings.routes.rating_routes import get_ratings
 from app.topics.models.topics import TopicType
 from app.topics.routes.topic_routes import get_chosen_topics, get_chosen_type
-from app.util.DataHelper import get_chosen_type_topics, get_matrix
+from app.util.data_helpers import get_chosen_type_topics, get_matrix
 
 with open("files/reports/report_template.md", "r") as file:
     template = file.read()
