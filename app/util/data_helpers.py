@@ -1,6 +1,9 @@
 from sqlmodel import Session
 from sqlmodel import select
 
+from app.matrix.models.matrix import Threshold
+from app.sustainability.models.essential_topic import EssentialTopic
+from app.sustainability.models.risk_management import RiskDetail
 from app.iros.models.iros import IRO, IROType
 from app.ratings.models.rating import Rating
 from app.topics.models.topics import FullTopic, Topic, SubTopic, SubSubTopic, TopicType
@@ -76,6 +79,7 @@ def get_matrix(session: Session):
 
         if financial_impact != 0 or external_impact != 0:
             final_results.append({
+                "id": topic.id,
                 "name": topic.name,
                 "code": topic.code,
                 "financial_impact": financial_impact,
@@ -94,3 +98,79 @@ def get_chosen_type_filter(session: Session):
         return [TopicType.VSME_BASE, TopicType.VSME_CUSTOM]
     else:
         return [chosen_type]
+
+
+def refresh_essential_topics(session: Session):
+    all_topic_points_results = get_matrix(session)
+
+    threshold = session.get(Threshold, 0)
+
+    outside_in_threshold = 0.0
+    inside_out_threshold = 0.0
+
+    if threshold:
+        if threshold.outside_in_threshold is not None:
+            outside_in_threshold = threshold.outside_in_threshold
+        if threshold.inside_out_threshold is not None:
+            inside_out_threshold = threshold.inside_out_threshold
+
+    for topic in all_topic_points_results:
+        financial_impact = topic['financial_impact'] or 0.0
+        external_impact = topic['external_impact'] or 0.0
+
+        is_essential = (financial_impact > outside_in_threshold) or (external_impact > inside_out_threshold)
+
+        existing_topic = session.exec(select(EssentialTopic).where(EssentialTopic.topic_id == topic['id'])).first()
+
+        if is_essential:
+            if existing_topic:
+                if not existing_topic.is_active:
+                    existing_topic.is_active = True
+                    session.add(existing_topic)
+            else:
+                new_topic = EssentialTopic(
+                    topic_id=topic['id'],
+                    is_active=True,
+                    goal="",
+                    task="",
+                    responsibility="",
+                    deadline=""
+                )
+                session.add(new_topic)
+        else:
+            if existing_topic and existing_topic.is_active:
+                existing_topic.is_active = False
+                session.add(existing_topic)
+
+    session.commit()
+
+
+def refresh_risk_details(session: Session, iro: IRO, is_delete: bool):
+    is_risk = (iro.type == IROType.Risiko)
+    existing_risk = session.exec(select(RiskDetail).where(RiskDetail.iro_id == iro.id)).first()
+
+    if is_delete:
+        if existing_risk:
+            session.delete(existing_risk)
+        session.commit()
+        return
+
+    if is_risk:
+        if existing_risk:
+            existing_risk.is_active = True
+            session.add(existing_risk)
+        else:
+
+            new_risk = RiskDetail(
+                iro_id=iro.id,
+                measures="",
+                notes="",
+                is_active=True
+            )
+            session.add(new_risk)
+    else:
+        if existing_risk and existing_risk.is_active:
+            existing_risk.is_active = False
+            session.add(existing_risk)
+
+    session.commit()
