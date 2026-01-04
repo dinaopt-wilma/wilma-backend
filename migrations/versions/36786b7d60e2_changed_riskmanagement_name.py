@@ -11,7 +11,7 @@ from alembic import op
 import sqlalchemy as sa
 import sqlmodel # added
 from sqlmodel import Session, select
-from app.util.DataHelper import refresh_essential_topics, refresh_risk_details
+from app.util.data_helpers import refresh_essential_topics, refresh_risk_details
 from app.iros.models.iros import IRO
 
 
