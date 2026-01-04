@@ -878,7 +878,7 @@ class ReportCreator:
                 description = point.description if point.description else ""
                 status_text = " - erledigt" if point.is_done else " - offen"
 
-                strategy_text += f"**{name}**: {description}{status_text}\n\n"
+                strategy_text += f"- **{name}**: {description}{status_text}\n\n"
 
                 if point.sub_points:
                     point.sub_points.sort(key=lambda x: x.id)
@@ -886,7 +886,7 @@ class ReportCreator:
                         sub_name = sub.name if sub.name else ""
                         sub_description = sub.description if sub.description else ""
                         sub_status_text = " - erledigt" if sub.is_done else " - offen"
-                        strategy_text += f"&nbsp;&nbsp;&nbsp;&nbsp;**{sub_name}**: {sub_description}{sub_status_text}\n\n"
+                        strategy_text += f"    - **{sub_name}**: {sub_description}{sub_status_text}\n\n"
 
         return strategy_text
 
