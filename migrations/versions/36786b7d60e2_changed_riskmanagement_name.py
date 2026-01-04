@@ -17,7 +17,7 @@ from app.iros.models.iros import IRO
 
 # revision identifiers, used by Alembic.
 revision: str = '36786b7d60e2'
-down_revision: Union[str, None] = 'ede9d5196f9f'
+down_revision: Union[str, None] = 'b1c7725c5195'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
