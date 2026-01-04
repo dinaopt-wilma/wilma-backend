@@ -7,6 +7,7 @@ from app.matrix.models.matrix import Threshold, ThresholdDTO
 from app.ratings.models.rating import Rating
 from app.topics.models.topics import FullTopic, Topic, SubTopic, SubSubTopic, TopicType
 from app.topics.routes.topic_routes import get_chosen_type
+from app.util.data_helpers import refresh_essential_topics
 
 router = APIRouter(prefix='/matrix', tags=['matrix'])
 
@@ -47,6 +48,7 @@ def put_threshold(threshold: ThresholdDTO, session: Session = Depends(get_sessio
     session.commit()
     session.refresh(new_threshold)
 
+    refresh_essential_topics(session)
     return new_threshold
 
 

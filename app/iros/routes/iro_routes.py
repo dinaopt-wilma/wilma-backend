@@ -7,6 +7,7 @@ from app.database import get_session
 from app.iros.models.iros import IRO
 from app.topics.models.topics import FullTopic, TopicType
 from app.topics.routes.topic_routes import get_chosen_type
+from app.util.data_helpers import refresh_risk_details
 
 router = APIRouter(prefix='/iros', tags=['iros'])
 
@@ -36,6 +37,9 @@ def add_iro(iro: IRO, session: Session = Depends(get_session)):
     session.commit()
     session.refresh(new_iro)
 
+    refresh_risk_details(session, new_iro, False)
+
+    session.refresh(new_iro)
     return new_iro
 
 
@@ -61,6 +65,9 @@ def edit_iro(
     session.commit()
     session.refresh(new_iro)
 
+    refresh_risk_details(session, new_iro, False)
+
+    session.refresh(new_iro)
     return new_iro
 
 
@@ -72,6 +79,8 @@ def delete_iro(iro_id: int, response: Response, session: Session = Depends(get_s
         response.status_code = status.HTTP_404_NOT_FOUND
         return None
 
+    refresh_risk_details(session, old_iro, True)
+
     session.delete(old_iro)
     session.commit()
     return {}
@@ -82,6 +91,7 @@ def delete_all_iros(session: Session = Depends(get_session)):
     iros = session.exec(select(IRO)).all()
 
     for iro in iros:
+        refresh_risk_details(session, iro, True)
         session.delete(iro)
 
     session.commit()
