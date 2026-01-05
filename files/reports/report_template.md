@@ -58,9 +58,6 @@ Begründung, warum die anderen Themen aussortiert wurden: <br/>
 
 <br/>
 
-
-{image_focus}
-
 ### Schritt 2: Formulierung von IROs
 
 Auflistung der IROs zu den Themen in den Bereichen E / S / G

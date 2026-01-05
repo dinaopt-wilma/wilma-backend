@@ -112,15 +112,8 @@ class ReportCreator:
          table_selected_topics,
          own_topics_text,
          table_rejected_topics,
-         fig_focus,
          reporting_standard,
          reporting_standard_value) = ReportCreator.generate_topic_choice(session)
-
-        if reporting_standard_value in ["VSME_BASE", "VSME_EXTRA"]:
-            image_focus = ""
-        else:
-            write_image(fig_focus, focus_image_path)
-            image_focus = f"Nachfolgend erfolgt die Einblendung des Fokusergebnis: <br/>\n\n![]({focus_image_path})"
 
         (iro_table_e,
          iro_table_s,
@@ -139,7 +132,7 @@ class ReportCreator:
         write_image(matrix_fig, matrix_image_path)
         render_matrix = f"![]({matrix_image_path})"
 
-        if reporting_standard_value in ["VSME_BASE", "VSME_EXTRA"]:
+        if reporting_standard_value in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
             matrix_section = f"{render_matrix}\n\nBemerkungen: {remark if remark else ''}"
         else:
             matrix_section = (
@@ -167,7 +160,6 @@ class ReportCreator:
             table_selected_topics=table_selected_topics,
             own_topics_text=own_topics_text,
             table_rejected_topics=table_rejected_topics,
-            image_focus=image_focus,
             iro_table_e=iro_table_e,
             iro_table_s=iro_table_s,
             iro_table_g=iro_table_g,
@@ -439,10 +431,10 @@ class ReportCreator:
 
     @staticmethod
     def generate_topic_choice(session: Session):
-        reporting_standard_value = get_chosen_type(session).type.value
-        if reporting_standard_value == "VSME_BASE":
+        reporting_standard_value = get_chosen_type(session).type
+        if reporting_standard_value == TopicType.VSME_BASE:
             reporting_standard = "VSME Basis"
-        elif reporting_standard_value == "VSME_EXTRA":
+        elif reporting_standard_value == TopicType.VSME_EXTRA:
             reporting_standard = "VSME Umfassend"
         else:
             reporting_standard = "ESRS"
@@ -454,7 +446,7 @@ class ReportCreator:
 
         rejected = [topic for topic in all_topics if topic not in chosen]
 
-        if reporting_standard_value in ["VSME_BASE", "VSME_EXTRA"]:
+        if reporting_standard_value in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
             custom = [topic for topic in all_topics if topic.FullTopic.type == TopicType.VSME_CUSTOM]
             num_standard_topics = len([topic for topic in all_topics if topic.FullTopic.type != TopicType.VSME_CUSTOM])
         else:
@@ -528,49 +520,12 @@ class ReportCreator:
 
             table_rejected.append([full_topic, topic.FullTopic.comment if topic.FullTopic.comment is not None else ""])
 
-        fig = go.Figure()
-
-        values = [
-            (len(chosen_e) + len([topic for topic in custom if topic.Topic.code.startswith("E")])) / (
-                    len([topic for topic in all_topics if topic.Topic.code.startswith("E")]) + len(
-                [topic for topic in custom if topic.Topic.code.startswith("E")])),
-            (len(chosen_s) + len([topic for topic in custom if topic.Topic.code.startswith("S")])) / (
-                    len([topic for topic in all_topics if topic.Topic.code.startswith("S")]) + len(
-                [topic for topic in custom if topic.Topic.code.startswith("S")])),
-            (len(chosen_g) + len([topic for topic in custom if topic.Topic.code.startswith("G")])) / (
-                    len([topic for topic in all_topics if topic.Topic.code.startswith("G")]) + len(
-                [topic for topic in custom if topic.Topic.code.startswith("G")])),
-        ]
-
-        fig.add_trace(go.Bar(
-            x=["E", "S", "G"],
-            y=values,
-            marker=dict(
-                color=FOCUS_COLORS
-            ),
-            textposition='auto'
-        ))
-
-        fig.update_layout(
-            title={
-                'text': 'Themenfokus',
-            },
-            xaxis=dict(
-                title='Bereich'
-            ),
-            yaxis=dict(
-                title='Anteil gewählter Themen',
-                range=[0, 1],
-                tickformat='.1f',
-            ),
-        )
-
         return (num_standard_topics,
                 len(chosen),
                 ReportCreator.create_markdown_table(table_selected),
                 text_custom,
                 ReportCreator.create_markdown_table(table_rejected),
-                fig, reporting_standard, reporting_standard_value)
+                reporting_standard, reporting_standard_value)
 
     @staticmethod
     def generate_iro_creation(session: Session):
@@ -849,7 +804,7 @@ class ReportCreator:
                     x1=threshold.inside_out_threshold,
                     line=dict(color=COLOR_THRESHOLD_LINE, dash='dot', width=2)
                 )
-            ] if reporting_standard_value not in ["VSME_BASE", "VSME_EXTRA"] else [],
+            ] if reporting_standard_value not in [TopicType.VSME_BASE, TopicType.VSME_EXTRA] else [],
             margin=dict(l=50, r=50, t=80, b=50),
             showlegend=False
         )
