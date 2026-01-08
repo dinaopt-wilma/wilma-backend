@@ -8,14 +8,14 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from plotly.io import write_image
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app.iros.models.iros import IROType
 from app.iros.routes.iro_routes import get_all_iros
 from app.matrix.models.matrix import Threshold
 from app.matrix.routes.matrix_routes import get_threshold
 from app.preparation.models.preperation import CompanyProfile, WorkGroup, Stakeholder, CommunicationPlan, \
-    CorporateAnalysis, EnvironmentalAnalysis, SwotAnalysisPoint, stakeholder_category
+    CorporateAnalysis, EnvironmentalAnalysis, SwotAnalysisPoint, stakeholder_category, StrategyCategory
 from app.preparation.routes.communicationplan_routes import get_communication_plan
 from app.preparation.routes.companyprofile_routes import get_company_profile
 from app.preparation.routes.corporate_analysis_routes import get_corporate_analyses
@@ -24,6 +24,7 @@ from app.preparation.routes.stakeholder_routes import get_all_stakeholders
 from app.preparation.routes.swot_analysis_routes import get_swot_analysis_points
 from app.preparation.routes.workgroup_routes import get_all_work_groups
 from app.ratings.routes.rating_routes import get_ratings
+from app.topics.models.topics import TopicType
 from app.topics.routes.topic_routes import get_chosen_topics, get_chosen_type
 from app.util.data_helpers import get_chosen_type_topics, get_matrix
 
@@ -111,12 +112,8 @@ class ReportCreator:
          table_selected_topics,
          own_topics_text,
          table_rejected_topics,
-         image_focus,
-         reporting_standard) = ReportCreator.generate_topic_choice(session)
-
-        write_image(image_focus, focus_image_path)
-
-        image_focus = f"![]({focus_image_path})"
+         reporting_standard,
+         reporting_standard_value) = ReportCreator.generate_topic_choice(session)
 
         (iro_table_e,
          iro_table_s,
@@ -128,11 +125,25 @@ class ReportCreator:
 
         img_schema = "![](files/reports/schema.png)"
 
-        matrix_fig, explanation_inside_out, explanation_outside_in = ReportCreator.render_matrix(session)
+        matrix_fig, explanation_inside_out, explanation_outside_in, remark = ReportCreator.render_matrix(session,
+                                                                                                         reporting_standard_value)
 
         matrix_image_path = os.path.join(file_path, "matrix.png")
         write_image(matrix_fig, matrix_image_path)
         render_matrix = f"![]({matrix_image_path})"
+
+        if reporting_standard_value in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
+            matrix_section = f"{render_matrix}\n\nBemerkungen: {remark if remark else ''}"
+        else:
+            matrix_section = (
+                "Um den Schwellenwert festzulegen, wird ein einfaches Bewertungsschema der Skalen 1 bis 5 verwendet. <br/>\n"
+                "1 = sehr gering, 2 = gering, 3 = mittel, 4 = hoch, 5 = sehr hoch.\n\n"
+                f"{render_matrix}\n\n"
+                f"Begründung Schwellenwert Inside-Out: {explanation_inside_out if explanation_inside_out else ''}\n\n"
+                f"Begründung Schwellenwert Outside-In: {explanation_outside_in if explanation_outside_in else ''}"
+            )
+
+        strategy_section = ReportCreator.generate_strategy_section(session)
 
         report = template.format(
             num_standard_topics=num_standard_topics,
@@ -149,17 +160,15 @@ class ReportCreator:
             table_selected_topics=table_selected_topics,
             own_topics_text=own_topics_text,
             table_rejected_topics=table_rejected_topics,
-            image_focus=image_focus,
             iro_table_e=iro_table_e,
             iro_table_s=iro_table_s,
             iro_table_g=iro_table_g,
             iro_ratings_e=iro_ratings_e,
             iro_ratings_s=iro_ratings_s,
             iro_ratings_g=iro_ratings_g,
-            render_matrix=render_matrix,
-            explanation_inside_out=explanation_inside_out,
-            explanation_outside_in=explanation_outside_in,
-            reporting_standard=reporting_standard
+            matrix_section=matrix_section,
+            reporting_standard=reporting_standard,
+            strategy_section=strategy_section
         )
 
         with open(md_path, 'w', encoding='utf-8') as md_file:
@@ -262,36 +271,51 @@ class ReportCreator:
         fig_stakeholder = go.Figure()
 
         if internal_stakeholders:
+            jittered_internal = ReportCreator.calculate_jittered_data(
+                internal_stakeholders,
+                lambda s: s.interest,
+                lambda s: s.impact
+            )
             fig_stakeholder.add_trace(go.Scatter(
-                x=[s.interest for s in internal_stakeholders],
-                y=[s.impact for s in internal_stakeholders],
-                text=[s.type for s in internal_stakeholders],
+                x=[d['x_jittered'] for d in jittered_internal],
+                y=[d['y_jittered'] for d in jittered_internal],
+                text=[d['data'].type for d in jittered_internal],
                 mode='markers+text',
                 textposition='top center',
                 name='Intern',
-                marker=dict(size=12, color=COLOR_STAKEHOLDER_INTERNAL)
+                marker=dict(size=12, color=COLOR_STAKEHOLDER_INTERNAL),
             ))
 
         if external_stakeholders:
+            jittered_external = ReportCreator.calculate_jittered_data(
+                external_stakeholders,
+                lambda s: s.interest,
+                lambda s: s.impact
+            )
             fig_stakeholder.add_trace(go.Scatter(
-                x=[s.interest for s in external_stakeholders],
-                y=[s.impact for s in external_stakeholders],
-                text=[s.type for s in external_stakeholders],
+                x=[d['x_jittered'] for d in jittered_external],
+                y=[d['y_jittered'] for d in jittered_external],
+                text=[d['data'].type for d in jittered_external],
                 mode='markers+text',
                 textposition='top center',
                 name='Extern',
-                marker=dict(size=12, color=COLOR_STAKEHOLDER_EXTERNAL)
+                marker=dict(size=12, color=COLOR_STAKEHOLDER_EXTERNAL),
             ))
 
         if quiet_stakeholders:
+            jittered_quiet = ReportCreator.calculate_jittered_data(
+                quiet_stakeholders,
+                lambda s: s.interest,
+                lambda s: s.impact
+            )
             fig_stakeholder.add_trace(go.Scatter(
-                x=[s.interest for s in quiet_stakeholders],
-                y=[s.impact for s in quiet_stakeholders],
-                text=[s.type for s in quiet_stakeholders],
+                x=[d['x_jittered'] for d in jittered_quiet],
+                y=[d['y_jittered'] for d in jittered_quiet],
+                text=[d['data'].type for d in jittered_quiet],
                 mode='markers+text',
                 textposition='top center',
                 name='Still',
-                marker=dict(size=12, color=COLOR_STAKEHOLDER_QUIET)
+                marker=dict(size=12, color=COLOR_STAKEHOLDER_QUIET),
             ))
 
         fig_stakeholder.update_layout(
@@ -407,15 +431,27 @@ class ReportCreator:
 
     @staticmethod
     def generate_topic_choice(session: Session):
-        reporting_standard = get_chosen_type(session).type.value
+        reporting_standard_value = get_chosen_type(session).type
+        if reporting_standard_value == TopicType.VSME_BASE:
+            reporting_standard = "VSME Basis"
+        elif reporting_standard_value == TopicType.VSME_EXTRA:
+            reporting_standard = "VSME Umfassend"
+        else:
+            reporting_standard = "ESRS"
+
         all_topics = get_chosen_type_topics(session)
         chosen = get_chosen_topics(session)
 
         all_topics = ReportCreator.sort_by_topic_code(all_topics)
 
         rejected = [topic for topic in all_topics if topic not in chosen]
-        custom = [topic for topic in all_topics if topic.SubTopic is None]
-        num_standard_topics = len([topic for topic in all_topics if topic.SubTopic is not None])
+
+        if reporting_standard_value in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
+            custom = [topic for topic in all_topics if topic.FullTopic.type == TopicType.VSME_CUSTOM]
+            num_standard_topics = len([topic for topic in all_topics if topic.FullTopic.type != TopicType.VSME_CUSTOM])
+        else:
+            custom = [topic for topic in all_topics if topic.SubTopic is None]
+            num_standard_topics = len([topic for topic in all_topics if topic.SubTopic is not None])
 
         chosen = [topic for topic in chosen if topic not in custom]
 
@@ -430,17 +466,23 @@ class ReportCreator:
         for topic_e, topic_s, topic_g in zip_longest(chosen_e, chosen_s, chosen_g, fillvalue=""):
             e = s = g = ""
             if topic_e != "":
-                e = f"(**{topic_e.Topic.code}**) " + topic_e.Topic.name + ": " + topic_e.SubTopic.name
+                e = f"(**{topic_e.Topic.code}**) " + topic_e.Topic.name
+                if topic_e.SubTopic is not None:
+                    e += ": " + topic_e.SubTopic.name
 
                 if topic_e.SubSubTopic is not None:
                     e += f": {topic_e.SubSubTopic.name}"
             if topic_s != "":
-                s = f"(**{topic_s.Topic.code}**) " + topic_s.Topic.name + ": " + topic_s.SubTopic.name
+                s = f"(**{topic_s.Topic.code}**) " + topic_s.Topic.name
+                if topic_s.SubTopic is not None:
+                    s += ": " + topic_s.SubTopic.name
 
                 if topic_s.SubSubTopic is not None:
                     s += f": {topic_s.SubSubTopic.name}"
             if topic_g != "":
-                g = f"(**{topic_g.Topic.code}**) " + topic_g.Topic.name + ": " + topic_g.SubTopic.name
+                g = f"(**{topic_g.Topic.code}**) " + topic_g.Topic.name
+                if topic_g.SubTopic is not None:
+                    g += ": " + topic_g.SubTopic.name
 
                 if topic_g.SubSubTopic is not None:
                     g += f": {topic_g.SubSubTopic.name}"
@@ -478,49 +520,12 @@ class ReportCreator:
 
             table_rejected.append([full_topic, topic.FullTopic.comment if topic.FullTopic.comment is not None else ""])
 
-        fig = go.Figure()
-
-        values = [
-            (len(chosen_e) + len([topic for topic in custom if topic.Topic.code.startswith("E")])) / (
-                    len([topic for topic in all_topics if topic.Topic.code.startswith("E")]) + len(
-                [topic for topic in custom if topic.Topic.code.startswith("E")])),
-            (len(chosen_s) + len([topic for topic in custom if topic.Topic.code.startswith("S")])) / (
-                    len([topic for topic in all_topics if topic.Topic.code.startswith("S")]) + len(
-                [topic for topic in custom if topic.Topic.code.startswith("S")])),
-            (len(chosen_g) + len([topic for topic in custom if topic.Topic.code.startswith("G")])) / (
-                    len([topic for topic in all_topics if topic.Topic.code.startswith("G")]) + len(
-                [topic for topic in custom if topic.Topic.code.startswith("G")])),
-        ]
-
-        fig.add_trace(go.Bar(
-            x=["E", "S", "G"],
-            y=values,
-            marker=dict(
-                color=FOCUS_COLORS
-            ),
-            textposition='auto'
-        ))
-
-        fig.update_layout(
-            title={
-                'text': 'Themenfokus',
-            },
-            xaxis=dict(
-                title='Bereich'
-            ),
-            yaxis=dict(
-                title='Anteil gewählter Themen',
-                range=[0, 1],
-                tickformat='.1f',
-            ),
-        )
-
         return (num_standard_topics,
                 len(chosen),
                 ReportCreator.create_markdown_table(table_selected),
                 text_custom,
                 ReportCreator.create_markdown_table(table_rejected),
-                fig, reporting_standard)
+                reporting_standard, reporting_standard_value)
 
     @staticmethod
     def generate_iro_creation(session: Session):
@@ -586,6 +591,7 @@ class ReportCreator:
                 rating = rating[0]
 
                 cur_rating = []
+                table_content = ""
 
                 if iro.type == IROType.Chance or iro.type == IROType.Risiko:
                     cur_rating.append(["Potenzielles Ausmaß", "Eintrittswahrscheinlichkeit"])
@@ -660,50 +666,102 @@ class ReportCreator:
         return "\n\n".join(additional_info) if additional_info else ""
 
     @staticmethod
-    def render_matrix(session: Session):
+    def calculate_jittered_data(data, x_accessor, y_accessor):
+        counts = {}
+        JITTER_FACTOR = 0.05
+        jittered_data = []
+
+        for d in data:
+            x = x_accessor(d)
+            y = y_accessor(d)
+
+            if x is None or y is None:
+                continue
+
+            try:
+                x_val = float(x)
+                y_val = float(y)
+            except (ValueError, TypeError):
+                continue
+
+            x_num = float(f"{x_val:.2f}")
+            y_num = float(f"{y_val:.2f}")
+
+            key = f"{x_num:.2f},{y_num:.2f}"
+
+            x_jittered = x_num
+            y_jittered = y_num
+
+            if key not in counts:
+                counts[key] = 1
+            else:
+                count = counts[key]
+                counts[key] = count + 1
+
+                offset = (count * JITTER_FACTOR) - (JITTER_FACTOR * (counts[key] - 1) / 2)
+                sign = -1 if count % 2 == 0 else 1
+
+                x_jittered = x_num + sign * offset
+                y_jittered = y_num + sign * offset
+
+            jittered_data.append({
+                "data": d,
+                "x_jittered": x_jittered,
+                "y_jittered": y_jittered
+            })
+
+        return jittered_data
+
+    @staticmethod
+    def render_matrix(session: Session, reporting_standard_value: str = None):
+        if reporting_standard_value is None:
+            reporting_standard_value = get_chosen_type(session).type.value
+
         matrix_data = get_matrix(session)
+        jittered_matrix_data = ReportCreator.calculate_jittered_data(
+            matrix_data,
+            lambda d: d['external_impact'],
+            lambda d: d['financial_impact']
+        )
         threshold: Threshold = get_threshold(session)
 
-        environment_data = [d for d in matrix_data if d['code'].startswith("E")]
-        social_data = [d for d in matrix_data if d['code'].startswith("S")]
-        governance_data = [d for d in matrix_data if d['code'].startswith("G")]
+        environment_data = [d for d in jittered_matrix_data if d['data']['code'].startswith("E")]
+        social_data = [d for d in jittered_matrix_data if d['data']['code'].startswith("S")]
+        governance_data = [d for d in jittered_matrix_data if d['data']['code'].startswith("G")]
 
         fig = go.Figure()
 
         if environment_data:
             fig.add_trace(go.Scatter(
-                x=[d['external_impact'] for d in environment_data],
-                y=[d['financial_impact'] for d in environment_data],
-                text=[d['name'] for d in environment_data],
+                x=[d['x_jittered'] for d in environment_data],
+                y=[d['y_jittered'] for d in environment_data],
+                text=[d['data']['name'] for d in environment_data],
                 mode='markers',
                 textposition='top center',
                 name='Environment',
                 marker=dict(size=18, color=COLOR_ENVIRONMENT, symbol='circle'),
-                hovertemplate="<b>%{text}</b><br>Inside-Out: %{x}<br>Outside-In: %{y}<extra></extra>"
             ))
 
         if social_data:
             fig.add_trace(go.Scatter(
-                x=[d['external_impact'] for d in social_data],
-                y=[d['financial_impact'] for d in social_data],
-                text=[d['name'] for d in social_data],
+                x=[d['x_jittered'] for d in social_data],
+                y=[d['y_jittered'] for d in social_data],
+                text=[d['data']['name'] for d in social_data],
                 mode='markers',
                 textposition='top center',
                 name='Social',
                 marker=dict(size=18, color=COLOR_SOCIAL, symbol='circle'),
-                hovertemplate="<b>%{text}</b><br>Inside-Out: %{x}<br>Outside-In: %{y}<extra></extra>"
             ))
 
         if governance_data:
             fig.add_trace(go.Scatter(
-                x=[d['external_impact'] for d in governance_data],
-                y=[d['financial_impact'] for d in governance_data],
-                text=[d['name'] for d in governance_data],
+                x=[d['x_jittered'] for d in governance_data],
+                y=[d['y_jittered'] for d in governance_data],
+                text=[d['data']['name'] for d in governance_data],
                 mode='markers',
                 textposition='top center',
                 name='Governance',
                 marker=dict(size=18, color=COLOR_GOVERNANCE, symbol='circle'),
-                hovertemplate="<b>%{text}</b><br>Inside-Out: %{x}<br>Outside-In: %{y}<extra></extra>"
             ))
 
         fig.update_layout(
@@ -746,12 +804,46 @@ class ReportCreator:
                     x1=threshold.inside_out_threshold,
                     line=dict(color=COLOR_THRESHOLD_LINE, dash='dot', width=2)
                 )
-            ],
+            ] if reporting_standard_value not in [TopicType.VSME_BASE, TopicType.VSME_EXTRA] else [],
             margin=dict(l=50, r=50, t=80, b=50),
             showlegend=False
         )
 
-        return fig, threshold.inside_out_threshold_reason, threshold.outside_in_threshold_reason
+        return fig, threshold.inside_out_threshold_reason, threshold.outside_in_threshold_reason, threshold.remark
+
+    @staticmethod
+    def generate_strategy_section(session: Session):
+        statement = select(StrategyCategory).order_by(StrategyCategory.id)
+        categories = session.exec(statement).all()
+
+        strategy_text = ""
+
+        for category in categories:
+            strategy_text += f"#### {category.name}\n\n"
+
+            root_points = [p for p in category.strategy_points if p.parent_id is None]
+            root_points.sort(key=lambda x: x.id)
+
+            if not root_points:
+                strategy_text += "Keine Maßnahmen definiert.\n\n"
+                continue
+
+            for point in root_points:
+                name = point.name if point.name else ""
+                description = point.description if point.description else ""
+                status_text = " - erledigt" if point.is_done else " - offen"
+
+                strategy_text += f"- **{name}**: {description}{status_text}\n\n"
+
+                if point.sub_points:
+                    point.sub_points.sort(key=lambda x: x.id)
+                    for sub in point.sub_points:
+                        sub_name = sub.name if sub.name else ""
+                        sub_description = sub.description if sub.description else ""
+                        sub_status_text = " - erledigt" if sub.is_done else " - offen"
+                        strategy_text += f"    - **{sub_name}**: {sub_description}{sub_status_text}\n\n"
+
+        return strategy_text
 
     @staticmethod
     def sort_by_topic_code(objects):

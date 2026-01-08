@@ -50,16 +50,13 @@ Diese teilen sich wie folgt auf:
 
 <br />
 {own_topics_text}
+<br/>
 
 Begründung, warum die anderen Themen aussortiert wurden: <br/>
 
 {table_rejected_topics}
 
 <br/>
-
-Nachfolgend erfolgt die Einblendung des Fokusergebnis: <br/>
-
-{image_focus}
 
 ### Schritt 2: Formulierung von IROs
 
@@ -90,9 +87,17 @@ Das Bewertungsschema ist in der folgenden Grafik dargestellt:
 
 {iro_ratings_e}
 
+<br/>
+<br/>
+<br/>
+
 #### Social (S)
 
 {iro_ratings_s}
+
+<br/>
+<br/>
+<br/>
 
 #### Governance (G)
 
@@ -100,14 +105,19 @@ Das Bewertungsschema ist in der folgenden Grafik dargestellt:
 
 ### Schritt 4: Anzeigen der Wesentlichkeitsmatrix
 
-Um den Schwellenwert festzulegen, wird ein einfaches Bewertungsschema der Skalen 1 bis 5 verwendet. <br/>
-1 = sehr gering, 2 = gering, 3 = mittel, 4 = hoch, 5 = sehr hoch.
+{matrix_section}
 
-{render_matrix}
+## Nachhaltigkeitssteuerung
 
-Begründung Schwellenwert Inside-Out: {explanation_inside_out}
+### Nachhaltigkeitsstrategie
 
-Begründung Schwellenwert Outside-In: {explanation_outside_in}
+Mit Hilfe einer Nachhaltigkeitsstrategie können Unternehmen einen langfristigen Beitrag
+definieren, wie das Unternehmen eine nachhaltige Entwicklung unterstützen kann und wie Sie
+sich hin-sichtlich der Nachhaltigkeit weiterentwickeln wollen. Sie legt unter anderem fest,
+welche Ziele verfolgt werden, wie diese erreicht werden sollen und wie Erfolge überprüft
+werden können. <br/>
+
+{strategy_section}
 
 
 <br/>
