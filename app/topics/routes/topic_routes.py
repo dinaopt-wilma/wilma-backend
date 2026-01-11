@@ -8,6 +8,7 @@ from app.database import get_session
 from app.iros.models.iros import IRO
 from app.topics.models.chosen_type import ChosenType
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
+from app.util.data_helpers import refresh_essential_topics, refresh_risk_details
 
 router = APIRouter(prefix='/topics', tags=['topics'])
 
@@ -37,6 +38,11 @@ def post_chosen_type(chosen: ChosenType, session: Session = Depends(get_session)
 
     session.commit()
     session.refresh(existing)
+    refresh_essential_topics(session)
+    iros = session.exec(select(IRO)).all()
+
+    for iro in iros:
+        refresh_risk_details(session, iro, False)
     return existing
 
 

@@ -6,6 +6,7 @@ from sqlmodel import Session, select
 
 from app.database import get_session
 from app.ratings.models.rating import Rating
+from app.util.data_helpers import refresh_essential_topics
 
 router = APIRouter(prefix='/ratings', tags=['ratings'])
 
@@ -50,6 +51,7 @@ def edit_rating(
     session.add(db_rating)
     session.commit()
     session.refresh(db_rating)
+    refresh_essential_topics(session)
     return db_rating
 
 
