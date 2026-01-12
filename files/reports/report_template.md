@@ -18,6 +18,8 @@ Nachhaltigkeitssteuerung.
 
 {table_stakeholder}
 
+<br/>
+
 {plot_stakeholder}
 
 ### Festlegung grober Zeit- und Kommunikationsplan
@@ -129,7 +131,7 @@ Weitere Best Practices nachfolgend aufgeführt:
 - Regelmäßige Aktualisierung der Wesentlichkeitsanalyse
 - Dokumentieren von Fortschritten, Lern- und Verbesserungsprozessen
 
-*Möglicher Fragenkatalog:*
+**Möglicher Fragenkatalog:**
 
 - Überrascht eines der Ergebnisse – positiv oder negativ?
 - Welches Thema könnte das Geschäftsmodell in den nächsten Jahren stark beeinflussen?
@@ -163,24 +165,42 @@ werden können. <br/>
 #### Risikomatrix
 
 {risk_matrix}
+<br/>
+***Legende***
+
+**Eintrittswahrscheinlichkeit**
+
+- 0-20% - sehr unwahrscheinlich
+- 21-40% - unwahrscheinlich
+- 41-60% - wahrscheinlich
+- 61-80% - höchstwahrscheinlich
+- 81-100% - fast sicher
+
+**Auswirkung (Zeit, Kosten, Qualität, Funktionalität)**
+
+- 1 - sehr gering
+- 2 - gering
+- 3 - mittel
+- 4 - hoch
+- 5 - sehr hoch
 
 ### Verknüpfung mit Managementsystemen
 
 #### Kern-ISO-Normen
 
-*Umwelt*
+**Umwelt**
 
 {iso_table_environment}
 
 <br/>
 
-*Soziales*
+**Soziales**
 
 {iso_table_social}
 
 <br/>
 
-*Unternehmensführung*
+**Unternehmensführung**
 
 {iso_table_governance}
 
