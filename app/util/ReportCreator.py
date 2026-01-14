@@ -357,7 +357,7 @@ class ReportCreator:
 
         communication_plan_table = ReportCreator.create_markdown_table(communication_plan_data)
 
-        corporate_analyses: list[CorporateAnalysis] = corporate_analysis_crud(session)
+        corporate_analyses: list[CorporateAnalysis] = corporate_analysis_crud.get_all(session)
 
         corporate_analysis_data = [
             ["**Welche Stärken hat Ihr Unternehmen?**", "**Welche Schwächen hat Ihr Unternehmen?**"]
@@ -371,7 +371,7 @@ class ReportCreator:
 
         table_company_analysis_1 = ReportCreator.create_markdown_table(corporate_analysis_data)
 
-        environmental_analyses: list[EnvironmentalAnalysis] = environmental_analysis_crud(session)
+        environmental_analyses: list[EnvironmentalAnalysis] = environmental_analysis_crud.get_all(session)
 
         environmental_analysis_data = [
             ["**Welche Chancen bietet das Umfeld?**", "**Welche Risiken birgt das Umfeld?**"]
@@ -432,17 +432,26 @@ class ReportCreator:
         for topic_e, topic_s, topic_g in zip_longest(chosen_e, chosen_s, chosen_g, fillvalue=""):
             e = s = g = ""
             if topic_e != "":
-                e = f"(**{topic_e.Topic.code}**) " + topic_e.Topic.name + ": " + topic_e.SubTopic.name
+                e = f"(**{topic_e.Topic.code}**) " + topic_e.Topic.name
+
+                if topic_e.SubTopic is not None:
+                    e += f": {topic_e.SubTopic.name}"
 
                 if topic_e.SubSubTopic is not None:
                     e += f": {topic_e.SubSubTopic.name}"
             if topic_s != "":
-                s = f"(**{topic_s.Topic.code}**) " + topic_s.Topic.name + ": " + topic_s.SubTopic.name
+                s = f"(**{topic_s.Topic.code}**) " + topic_s.Topic.name
+
+                if topic_e.SubTopic is not None:
+                    s += f": {topic_s.SubTopic.name}"
 
                 if topic_s.SubSubTopic is not None:
                     s += f": {topic_s.SubSubTopic.name}"
             if topic_g != "":
-                g = f"(**{topic_g.Topic.code}**) " + topic_g.Topic.name + ": " + topic_g.SubTopic.name
+                g = f"(**{topic_g.Topic.code}**) " + topic_g.Topic.name
+
+                if topic_g.SubTopic is not None:
+                    g += f": {topic_g.SubTopic.name}"
 
                 if topic_g.SubSubTopic is not None:
                     g += f": {topic_g.SubSubTopic.name}"
