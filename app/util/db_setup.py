@@ -5,7 +5,8 @@ from dotenv import load_dotenv, find_dotenv
 from sqlmodel import create_engine, Session, select
 
 from app.matrix.models.matrix import Threshold
-from app.preparation.models.preperation import CompanyProfile, StrategyCategory, StrategyPoint
+from app.preparation.models.preparation import CompanyProfile
+from app.preparation.models.strategy import StrategyCategory, StrategyPoint
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
 
 load_dotenv(find_dotenv())

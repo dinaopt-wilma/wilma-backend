@@ -1,17 +1,19 @@
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException
-from sqlmodel import Session, select
-from app.database import get_session
-from app.preparation.models.preperation import (StrategyCategory, StrategyPoint, StrategyCategoryRead,
-                                                StrategyPointRead, StrategyPointUpdate)
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import selectinload
+from sqlmodel import Session, select
+
+from app.database import get_session
+from app.preparation.models.strategy import (StrategyCategory, StrategyPoint, StrategyCategoryView,
+                                             StrategyPointView, StrategyPointUpdate)
+from app.util.crud_helpers import update_model
 
 router = APIRouter(prefix="/strategy", tags=["strategy"])
 
 
-def _point_to_read(p: StrategyPoint) -> StrategyPointRead:
-    return StrategyPointRead(
+def _point_to_read(p: StrategyPoint) -> StrategyPointView:
+    return StrategyPointView(
         id=p.id,
         name=p.name,
         description=p.description,
@@ -23,17 +25,18 @@ def _point_to_read(p: StrategyPoint) -> StrategyPointRead:
     )
 
 
-@router.get("/categories", response_model=List[StrategyCategoryRead])
+@router.get("/categories", response_model=List[StrategyCategoryView])
 def get_strategy_categories(session: Session = Depends(get_session)):
     statement = select(StrategyCategory).options(
-        selectinload(StrategyCategory.strategy_points).selectinload(StrategyPoint.sub_points)
+        selectinload(StrategyCategory.strategy_points)
+        .selectinload(StrategyPoint.sub_points)
     ).order_by(StrategyCategory.id)
-    categories: List[StrategyCategory] = session.exec(statement).all()
+    categories = session.exec(statement).all()
 
-    result: List[StrategyCategoryRead] = []
+    result: List[StrategyCategoryView] = []
     for cat in categories:
         root_points = [sp for sp in cat.strategy_points if sp.parent_id is None]
-        result.append(StrategyCategoryRead(
+        result.append(StrategyCategoryView(
             id=cat.id,
             name=cat.name,
             strategy_points=[_point_to_read(rp) for rp in root_points]
@@ -41,18 +44,7 @@ def get_strategy_categories(session: Session = Depends(get_session)):
     return result
 
 
-@router.put("/categories/{categoryId}/points/{pointId}", response_model=StrategyPointRead)
-def update_strategy_point(categoryId: int, pointId: int, updated_strategy_point: StrategyPointUpdate,
+@router.put("/categories/{category_id}/points/{point_id}", response_model=StrategyPointView)
+def update_strategy_point(category_id: int, point_id: int, updated_strategy_point: StrategyPointUpdate,
                           session: Session = Depends(get_session)):
-    db_strategy_point = session.get(StrategyPoint, pointId)
-    if not db_strategy_point:
-        raise HTTPException(status_code=404, detail=f"Strategy point with ID: {pointId} not found")
-
-    strategy_point_data = updated_strategy_point.model_dump(exclude_unset=True)
-
-    for key, value in strategy_point_data.items():
-        setattr(db_strategy_point, key, value)
-
-    session.commit()
-    session.refresh(db_strategy_point)
-    return db_strategy_point
+    return update_model(session, StrategyPoint, point_id, updated_strategy_point)

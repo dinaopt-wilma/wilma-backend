@@ -1,92 +1,68 @@
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
 from app.database import get_session
 from app.iros.models.iros import IRO
-from app.topics.models.topics import FullTopic, TopicType
-from app.topics.routes.topic_routes import get_chosen_type
-from app.util.data_helpers import refresh_risk_details
+from app.topics.models.topics import FullTopic
+from app.util.data_helpers import refresh_risk_details, append_type_filter
 
 router = APIRouter(prefix='/iros', tags=['iros'])
 
 
-@router.get("/", tags=['iros'])
+@router.get("/")
 def get_all_iros(session: Session = Depends(get_session)):
-    chosen_type = get_chosen_type(session).type
-
     query = select(IRO).join(FullTopic, IRO.fulltopic_id == FullTopic.id)
-
-    if chosen_type == TopicType.VSME_EXTRA:
-        query = query.where(FullTopic.type.in_([TopicType.VSME_EXTRA, TopicType.VSME_BASE]))
-    else:
-        query = query.where(FullTopic.type == chosen_type)
-
-    iros = session.exec(query).all()
-    return iros
+    query = append_type_filter(query, session)
+    return session.exec(query).all()
 
 
-@router.post("/", tags=['iros'])
+@router.post("/", status_code=status.HTTP_201_CREATED)
 def add_iro(iro: IRO, session: Session = Depends(get_session)):
-    new_iro = iro
+    iro.last_modified = datetime.now()
 
-    new_iro.last_modified = datetime.now()
-
-    session.add(new_iro)
+    session.add(iro)
     session.commit()
-    session.refresh(new_iro)
+    session.refresh(iro)
 
-    refresh_risk_details(session, new_iro, False)
-
-    session.refresh(new_iro)
-    return new_iro
+    refresh_risk_details(session, iro, False)
+    return iro
 
 
-@router.put("/{iro_id}", tags=['iros'])
-def edit_iro(
-        iro: IRO,
-        iro_id: int,
-        response: Response,
-        session: Session = Depends(get_session)
-):
-    new_iro = session.exec(select(IRO).where(IRO.id == iro_id)).first()
+@router.put("/{iro_id}")
+def edit_iro(iro: IRO, iro_id: int, session: Session = Depends(get_session)):
+    existing_iro = session.exec(select(IRO).where(IRO.id == iro_id)).first()
 
-    if new_iro is None:
-        response.status_code = status.HTTP_404_NOT_FOUND
-        return None
+    if existing_iro is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="IRO not found")
 
-    new_iro.type = iro.type
-    new_iro.text = iro.text
+    existing_iro.type = iro.type
+    existing_iro.text = iro.text
+    existing_iro.last_modified = datetime.now()
 
-    new_iro.last_modified = datetime.now()
-
-    session.add(new_iro)
+    session.add(existing_iro)
     session.commit()
-    session.refresh(new_iro)
+    session.refresh(existing_iro)
 
-    refresh_risk_details(session, new_iro, False)
-
-    session.refresh(new_iro)
-    return new_iro
+    refresh_risk_details(session, existing_iro)
+    return existing_iro
 
 
-@router.delete("/{iro_id}", tags=['iros'])
-def delete_iro(iro_id: int, response: Response, session: Session = Depends(get_session)):
-    old_iro = session.exec(select(IRO).where(IRO.id == iro_id)).first()
+@router.delete("/{iro_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_iro(iro_id: int, session: Session = Depends(get_session)):
+    iro = session.exec(select(IRO).where(IRO.id == iro_id)).first()
 
-    if old_iro is None:
-        response.status_code = status.HTTP_404_NOT_FOUND
-        return None
+    if iro is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="IRO not found")
 
-    refresh_risk_details(session, old_iro, True)
+    refresh_risk_details(session, iro, True)
 
-    session.delete(old_iro)
+    session.delete(iro)
     session.commit()
-    return {}
 
 
-@router.delete("/", tags=['iros'])
+@router.delete("/", status_code=status.HTTP_204_NO_CONTENT)
 def delete_all_iros(session: Session = Depends(get_session)):
     iros = session.exec(select(IRO)).all()
 
@@ -95,4 +71,3 @@ def delete_all_iros(session: Session = Depends(get_session)):
         session.delete(iro)
 
     session.commit()
-    return {}

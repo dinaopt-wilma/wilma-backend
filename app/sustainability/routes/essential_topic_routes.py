@@ -1,11 +1,12 @@
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlmodel import Session, select
 
 from app.database import get_session
 from app.sustainability.models.essential_topic import EssentialTopic, EssentialTopicView
 from app.topics.models.topics import Topic
+from app.util.crud_helpers import update_model
 
 router = APIRouter(prefix="/essential-topics", tags=["essential-topics"])
 
@@ -28,15 +29,4 @@ def get_essential_topics(session: Session = Depends(get_session)):
 
 @router.put("/{id}", response_model=EssentialTopic)
 def update_essential_topic(id: int, updated_topic: EssentialTopic, session: Session = Depends(get_session)):
-    db_topic = session.get(EssentialTopic, id)
-    if not db_topic:
-        raise HTTPException(status_code=404, detail=f"Essential topic with ID: {id} not found")
-
-    topic_data = updated_topic.model_dump(exclude_unset=True)
-
-    for key, value in topic_data.items():
-        setattr(db_topic, key, value)
-
-    session.commit()
-    session.refresh(db_topic)
-    return db_topic
+    return update_model(session, EssentialTopic, id, updated_topic)

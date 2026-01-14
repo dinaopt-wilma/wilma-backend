@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
+from starlette import status
 
 from app.database import get_session
-from app.preparation.models.preperation import CompanyProfile
+from app.preparation.models.preparation import CompanyProfile
 
-router = APIRouter(prefix='/companyprofile', tags=['company-profile'])
+router = APIRouter(prefix='/company-profile', tags=['company-profile'])
 
 
 @router.post("/", response_model=CompanyProfile)
@@ -32,7 +33,7 @@ def update_company_profile(company_profile: CompanyProfile, session: Session = D
     if not db_company_profile:
         raise HTTPException(status_code=404, detail=f"Company profile not found")
 
-    company_profile_data = company_profile.dict(exclude_unset=True)
+    company_profile_data = company_profile.model_dump(exclude_unset=True)
     for key, value in company_profile_data.items():
         setattr(db_company_profile, key, value)
 
@@ -46,8 +47,7 @@ def update_company_profile(company_profile: CompanyProfile, session: Session = D
 def delete_company_profile(session: Session = Depends(get_session)):
     company_profile = session.exec(select(CompanyProfile)).first()
     if not company_profile:
-        raise HTTPException(status_code=404, detail=f"Company profile not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Company profile not found")
 
     session.delete(company_profile)
     session.commit()
-    return {"message": f"Company profile with ID {id} has been deleted"}

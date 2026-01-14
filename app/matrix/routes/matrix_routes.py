@@ -5,20 +5,20 @@ from app.database import get_session
 from app.iros.models.iros import IRO
 from app.matrix.models.matrix import Threshold, ThresholdDTO
 from app.ratings.models.rating import Rating
-from app.topics.models.topics import FullTopic, Topic, SubTopic, SubSubTopic, TopicType
-from app.topics.routes.topic_routes import get_chosen_type
-from app.util.data_helpers import refresh_essential_topics
+from app.topics.models.topics import FullTopic, Topic, SubTopic, SubSubTopic
+from app.util.data_helpers import refresh_essential_topics, append_type_filter
 
 router = APIRouter(prefix='/matrix', tags=['matrix'])
 
+THRESHOLD_ID = 0
 
-@router.get("/threshold", tags=['matrix'])
+
+@router.get("/threshold")
 def get_threshold(session: Session = Depends(get_session)):
-    id = 0
-    threshold = session.exec(select(Threshold).where(Threshold.id == id)).first()
+    threshold = session.exec(select(Threshold).where(Threshold.id == THRESHOLD_ID)).first()
     if not threshold:
         threshold = Threshold(
-            id=id,
+            id=THRESHOLD_ID,
             inside_out_threshold=3,
             outside_in_threshold=3,
             inside_out_threshold_reason="",
@@ -31,31 +31,26 @@ def get_threshold(session: Session = Depends(get_session)):
     return threshold
 
 
-@router.put("/threshold", tags=['matrix'])
+@router.put("/threshold")
 def put_threshold(threshold: ThresholdDTO, session: Session = Depends(get_session)):
-    id = 0
-    new_threshold = session.get(Threshold, id)
-    if not new_threshold:
-        new_threshold = Threshold(id=id)
+    existing_threshold = session.get(Threshold, THRESHOLD_ID)
+    if not existing_threshold:
+        existing_threshold = Threshold(id=THRESHOLD_ID)
 
-    new_threshold.inside_out_threshold = threshold.inside_out_threshold
-    new_threshold.outside_in_threshold = threshold.outside_in_threshold
-    new_threshold.inside_out_threshold_reason = threshold.inside_out_threshold_reason
-    new_threshold.outside_in_threshold_reason = threshold.outside_in_threshold_reason
-    new_threshold.remark = threshold.remark
+    item_data = threshold.model_dump(exclude_unset=True)
+    for key, value in item_data.items():
+        setattr(existing_threshold, key, value)
 
-    session.add(new_threshold)
+    session.add(existing_threshold)
     session.commit()
-    session.refresh(new_threshold)
+    session.refresh(existing_threshold)
 
     refresh_essential_topics(session)
-    return new_threshold
+    return existing_threshold
 
 
-@router.get("/", tags=['matrix'])
+@router.get("/")
 def get_matrix(session: Session = Depends(get_session)):
-    chosen_type = get_chosen_type(session).type
-
     statement = (
         select(FullTopic, Topic, SubTopic, SubSubTopic, IRO, Rating)
         .join(Topic, FullTopic.topic_id == Topic.id)
@@ -66,25 +61,17 @@ def get_matrix(session: Session = Depends(get_session)):
         .where(FullTopic.status == 1)
     )
 
-    if chosen_type == TopicType.VSME_EXTRA:
-        statement = statement.where(
-            FullTopic.type.in_([TopicType.VSME_EXTRA, TopicType.VSME_BASE, TopicType.VSME_CUSTOM]))
-    elif chosen_type == TopicType.VSME_BASE:
-        statement = statement.where(FullTopic.type.in_([TopicType.VSME_BASE, TopicType.VSME_CUSTOM]))
-    else:
-        statement = statement.where(FullTopic.type == chosen_type)
-
+    statement = append_type_filter(statement, session)
     rows = session.exec(statement).all()
 
-    serialized = []
-    for ft, topic, sub, subsub, iro, rating in rows:
-        serialized.append({
+    return [
+        {
             "full_topic": ft.dict(),
             "topic": topic.dict(),
             "sub_topic": sub.dict() if sub else None,
             "sub_sub_topic": subsub.dict() if subsub else None,
             "iro": iro.dict(),
             "rating": rating.dict(),
-        })
-
-    return serialized
+        }
+        for ft, topic, sub, subsub, iro, rating in rows
+    ]

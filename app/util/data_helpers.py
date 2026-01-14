@@ -1,13 +1,28 @@
 from sqlmodel import Session
 from sqlmodel import select
 
+from app.iros.models.iros import IRO, IROType
 from app.matrix.models.matrix import Threshold
+from app.ratings.models.rating import Rating
 from app.sustainability.models.essential_topic import EssentialTopic
 from app.sustainability.models.risk_management import RiskDetail
-from app.iros.models.iros import IRO, IROType
-from app.ratings.models.rating import Rating
 from app.topics.models.chosen_type import ChosenType
 from app.topics.models.topics import FullTopic, Topic, SubTopic, SubSubTopic, TopicType
+
+
+def append_type_filter(statement, session: Session):
+    return statement.where(FullTopic.type.in_(get_chosen_type_filter(session)))
+
+
+def get_chosen_type_filter(session: Session):
+    chosen_type = session.exec(select(ChosenType)).first().type
+
+    if chosen_type == TopicType.VSME_EXTRA:
+        return [TopicType.VSME_BASE, TopicType.VSME_CUSTOM, TopicType.VSME_EXTRA]
+    elif chosen_type == TopicType.VSME_BASE:
+        return [TopicType.VSME_BASE, TopicType.VSME_CUSTOM]
+    else:
+        return [chosen_type]
 
 
 def get_chosen_type_topics(session: Session):
@@ -21,7 +36,7 @@ def get_chosen_type_topics(session: Session):
     statement = statement.where(
         FullTopic.type.in_(get_chosen_type_filter(session)))
 
-    return session.exec(statement).mappings().all()
+    return session.exec(statement).all()
 
 
 def get_matrix(session: Session):
@@ -89,111 +104,66 @@ def get_matrix(session: Session):
     return final_results
 
 
-def get_chosen_type_filter(session: Session):
-    chosen_type = session.exec(select(ChosenType)).first().type
-
-    if chosen_type == TopicType.VSME_EXTRA:
-        return [TopicType.VSME_BASE, TopicType.VSME_CUSTOM, TopicType.VSME_EXTRA]
-    elif chosen_type == TopicType.VSME_BASE:
-        return [TopicType.VSME_BASE, TopicType.VSME_CUSTOM]
-    else:
-        return [chosen_type]
-
-
 def refresh_essential_topics(session: Session):
-    relevant_topic_ids = set()
+    all_topic_points_results = get_matrix(session)
 
-    chosen_type_row = session.exec(select(ChosenType)).first()
-    chosen_type = chosen_type_row.type if chosen_type_row else TopicType.ESRS
-    is_vsme = chosen_type != TopicType.ESRS
+    threshold = session.get(Threshold, 0)
 
-    if is_vsme:
-        relevant_types = get_chosen_type_filter(session)
+    outside_in_threshold = 0.0
+    inside_out_threshold = 0.0
 
-        stmt = (
-            select(FullTopic.topic_id)
-            .where(FullTopic.type.in_(relevant_types))
-            .where(FullTopic.status == 1)
-        )
-        topics = session.exec(stmt).all()
-        relevant_topic_ids = set(topics)
+    if threshold:
+        if threshold.outside_in_threshold is not None:
+            outside_in_threshold = threshold.outside_in_threshold
+        if threshold.inside_out_threshold is not None:
+            inside_out_threshold = threshold.inside_out_threshold
 
-    else:
-        all_topic_points_results = get_matrix(session)
+    for topic in all_topic_points_results:
+        financial_impact = topic['financial_impact'] or 0.0
+        external_impact = topic['external_impact'] or 0.0
 
-        threshold = session.get(Threshold, 0)
-        outside_in_threshold = 0.0
-        inside_out_threshold = 0.0
+        is_essential = (financial_impact > outside_in_threshold) or (external_impact > inside_out_threshold)
 
-        if threshold:
-            if threshold.outside_in_threshold is not None:
-                outside_in_threshold = threshold.outside_in_threshold
-            if threshold.inside_out_threshold is not None:
-                inside_out_threshold = threshold.inside_out_threshold
+        existing_topic = session.exec(select(EssentialTopic).where(EssentialTopic.topic_id == topic['id'])).first()
 
-        for topic in all_topic_points_results:
-            financial_impact = topic['financial_impact'] or 0.0
-            external_impact = topic['external_impact'] or 0.0
-
-            is_essential = (financial_impact > outside_in_threshold) or (external_impact > inside_out_threshold)
-
-            if is_essential:
-                relevant_topic_ids.add(topic['id'])
-
-    topics_to_deactivate = session.exec(
-        select(EssentialTopic)
-        .where(EssentialTopic.topic_id.not_in(relevant_topic_ids))
-        .where(EssentialTopic.is_active == True)
-    ).all()
-
-    for topic in topics_to_deactivate:
-        topic.is_active = False
-        session.add(topic)
-
-    for topic_id in relevant_topic_ids:
-        existing_topic = session.exec(
-            select(EssentialTopic).where(EssentialTopic.topic_id == topic_id)
-        ).first()
-
-        if existing_topic:
-            if not existing_topic.is_active:
-                existing_topic.is_active = True
-                session.add(existing_topic)
+        if is_essential:
+            if existing_topic:
+                if not existing_topic.is_active:
+                    existing_topic.is_active = True
+                    session.add(existing_topic)
+            else:
+                new_topic = EssentialTopic(
+                    topic_id=topic['id'],
+                    is_active=True,
+                    goal="",
+                    task="",
+                    responsibility="",
+                    deadline=""
+                )
+                session.add(new_topic)
         else:
-            new_topic = EssentialTopic(
-                topic_id=topic_id,
-                is_active=True,
-                goal="",
-                task="",
-                responsibility="",
-                deadline=""
-            )
-            session.add(new_topic)
+            if existing_topic and existing_topic.is_active:
+                existing_topic.is_active = False
+                session.add(existing_topic)
 
     session.commit()
 
 
-def refresh_risk_details(session: Session, iro: IRO, is_delete: bool):
+def refresh_risk_details(session: Session, iro: IRO, deleted: bool = False):
     is_risk = (iro.type == IROType.Risiko)
     existing_risk = session.exec(select(RiskDetail).where(RiskDetail.iro_id == iro.id)).first()
 
-    relevant_types = get_chosen_type_filter(session)
-
-    is_current_type = session.exec(
-        select(FullTopic).where(FullTopic.id == iro.fulltopic_id).where(FullTopic.type.in_(relevant_types))).first()
-
-    if is_delete:
+    if deleted:
         if existing_risk:
             session.delete(existing_risk)
         session.commit()
         return
 
-    if is_risk and is_current_type:
+    if is_risk:
         if existing_risk:
             existing_risk.is_active = True
             session.add(existing_risk)
         else:
-
             new_risk = RiskDetail(
                 iro_id=iro.id,
                 measures="",
