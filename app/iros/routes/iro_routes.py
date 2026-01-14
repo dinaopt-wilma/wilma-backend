@@ -27,6 +27,7 @@ def add_iro(iro: IRO, session: Session = Depends(get_session)):
     session.refresh(iro)
 
     refresh_risk_details(session, iro, False)
+    session.refresh(iro)
     return iro
 
 
@@ -46,6 +47,7 @@ def edit_iro(iro: IRO, iro_id: int, session: Session = Depends(get_session)):
     session.refresh(existing_iro)
 
     refresh_risk_details(session, existing_iro)
+    session.refresh(existing_iro)
     return existing_iro
 
 

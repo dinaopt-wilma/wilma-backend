@@ -24,7 +24,7 @@ def _build_topic_statement():
 
 @router.get("/")
 def get_topics(session: Session = Depends(get_session)):
-    return session.exec(_build_topic_statement()).all()
+    return session.exec(_build_topic_statement()).mappings().all()
 
 
 @router.get("/type")
@@ -48,7 +48,7 @@ def post_chosen_type(chosen: ChosenType, session: Session = Depends(get_session)
 def get_chosen_topics(session: Session = Depends(get_session)):
     statement = _build_topic_statement().where(FullTopic.status == 1)
     statement = append_type_filter(statement, session)
-    return session.exec(statement).all()
+    return session.exec(statement).mappings().all()
 
 
 @router.put("/{full_topic_id}")
@@ -116,4 +116,4 @@ def add_topic(topic: Topic, session: Session = Depends(get_session)):
     session.refresh(full_topic)
 
     statement = _build_topic_statement().where(FullTopic.id == full_topic.id)
-    return session.exec(statement).first()
+    return session.exec(statement).mappings().first()

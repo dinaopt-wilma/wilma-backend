@@ -20,11 +20,11 @@ class CRUDRouter(Generic[T]):
             return self.get_all(session)
 
         @self.router.post("/", response_model=self.model, status_code=status.HTTP_201_CREATED)
-        def create(item, session: Session = Depends(get_session)):
+        def create(item: self.model, session: Session = Depends(get_session)):
             return self.create(item, session)
 
         @self.router.put("/{id}", response_model=self.model)
-        def update(id: int, updated_item, session: Session = Depends(get_session)):
+        def update(id: int, updated_item: self.model, session: Session = Depends(get_session)):
             return self.update(id, updated_item, session)
 
         @self.router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
