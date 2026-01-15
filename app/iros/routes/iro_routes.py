@@ -6,6 +6,7 @@ from sqlmodel import Session, select
 from app.database import get_session
 from app.iros.models.iros import IRO
 from app.topics.models.topics import FullTopic
+from app.util.crud_helpers import create_entry, update_model
 from app.util.data_helpers import refresh_risk_details, append_type_filter
 
 router = APIRouter(prefix='/iros', tags=['iros'])
@@ -21,10 +22,7 @@ def get_all_iros(session: Session = Depends(get_session)):
 @router.post("/", status_code=status.HTTP_201_CREATED)
 def add_iro(iro: IRO, session: Session = Depends(get_session)):
     iro.last_modified = datetime.now()
-
-    session.add(iro)
-    session.commit()
-    session.refresh(iro)
+    iro = create_entry(iro, session)
 
     refresh_risk_details(session, iro, False)
     session.refresh(iro)
@@ -33,18 +31,8 @@ def add_iro(iro: IRO, session: Session = Depends(get_session)):
 
 @router.put("/{iro_id}")
 def edit_iro(iro: IRO, iro_id: int, session: Session = Depends(get_session)):
-    existing_iro = session.exec(select(IRO).where(IRO.id == iro_id)).first()
-
-    if existing_iro is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="IRO not found")
-
-    existing_iro.type = iro.type
-    existing_iro.text = iro.text
-    existing_iro.last_modified = datetime.now()
-
-    session.add(existing_iro)
-    session.commit()
-    session.refresh(existing_iro)
+    iro.last_modified = datetime.now()
+    existing_iro = update_model(IRO, iro_id, iro, session)
 
     refresh_risk_details(session, existing_iro)
     session.refresh(existing_iro)

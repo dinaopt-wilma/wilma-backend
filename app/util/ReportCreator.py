@@ -88,13 +88,12 @@ class ReportCreator:
         doc.save(doc_path)
 
     @staticmethod
-    def generate_report(session: Session, file_path: os.path = "files/reports"):
+    def generate_report(session: Session, file_path: str = "files/reports"):
         if not os.path.exists(file_path):
             os.makedirs(file_path)
         md_path = os.path.join(file_path, "report.md")
         doc_path = os.path.join(file_path, "report.docx")
         tex_path = os.path.join(file_path, "report.tex")
-        focus_image_path = os.path.join(file_path, "report.png")
 
         (table_company_profile,
          table_work_group,
@@ -671,7 +670,7 @@ class ReportCreator:
     @staticmethod
     def calculate_jittered_data(data, x_accessor, y_accessor):
         counts = {}
-        JITTER_FACTOR = 0.05
+        jitter_factor = 0.05
         jittered_data = []
 
         for d in data:
@@ -701,7 +700,7 @@ class ReportCreator:
                 count = counts[key]
                 counts[key] = count + 1
 
-                offset = (count * JITTER_FACTOR) - (JITTER_FACTOR * (counts[key] - 1) / 2)
+                offset = (count * jitter_factor) - (jitter_factor * (counts[key] - 1) / 2)
                 sign = -1 if count % 2 == 0 else 1
 
                 x_jittered = x_num + sign * offset

@@ -27,6 +27,6 @@ def get_essential_topics(session: Session = Depends(get_session)):
     return essential_topics_read
 
 
-@router.put("/{id}", response_model=EssentialTopic)
-def update_essential_topic(id: int, updated_topic: EssentialTopic, session: Session = Depends(get_session)):
-    return update_model(session, EssentialTopic, id, updated_topic)
+@router.put("/{topic_id}", response_model=EssentialTopic)
+def update_essential_topic(topic_id: int, updated_topic: EssentialTopic, session: Session = Depends(get_session)):
+    return update_model(EssentialTopic, topic_id, updated_topic, session)

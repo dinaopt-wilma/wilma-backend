@@ -11,18 +11,16 @@ from app.topics.models.topics import FullTopic, Topic, SubTopic, SubSubTopic, To
 
 
 def append_type_filter(statement, session: Session):
-    return statement.where(FullTopic.type.in_(get_chosen_type_filter(session)))
-
-
-def get_chosen_type_filter(session: Session):
     chosen_type = session.exec(select(ChosenType)).first().type
 
     if chosen_type == TopicType.VSME_EXTRA:
-        return [TopicType.VSME_BASE, TopicType.VSME_CUSTOM, TopicType.VSME_EXTRA]
+        topic_filter = [TopicType.VSME_BASE, TopicType.VSME_CUSTOM, TopicType.VSME_EXTRA]
     elif chosen_type == TopicType.VSME_BASE:
-        return [TopicType.VSME_BASE, TopicType.VSME_CUSTOM]
+        topic_filter = [TopicType.VSME_BASE, TopicType.VSME_CUSTOM]
     else:
-        return [chosen_type]
+        topic_filter = [chosen_type]
+
+    return statement.where(FullTopic.type.in_(topic_filter))
 
 
 def get_chosen_type_topics(session: Session):
@@ -33,25 +31,22 @@ def get_chosen_type_topics(session: Session):
         .outerjoin(SubSubTopic, SubSubTopic.id == FullTopic.sub_sub_topic_id)
     )
 
-    statement = statement.where(
-        FullTopic.type.in_(get_chosen_type_filter(session)))
-
+    statement = append_type_filter(statement, session)
     return session.exec(statement).all()
 
 
 def get_matrix(session: Session):
-    type_filter = FullTopic.type.in_(get_chosen_type_filter(session))
-
-    topics = session.exec(
+    statement = append_type_filter((
         select(Topic)
         .where(
             Topic.id.in_(
                 select(FullTopic.topic_id)
-                .where(type_filter)
                 .where(FullTopic.status == 1)
             )
         )
-    ).all()
+    ), session)
+
+    topics = session.exec(statement).all()
     final_results = []
 
     for topic in topics:
@@ -112,13 +107,10 @@ def refresh_essential_topics(session: Session):
     is_vsme = chosen_type != TopicType.ESRS
 
     if is_vsme:
-        relevant_types = get_chosen_type_filter(session)
-
-        stmt = (
+        stmt = append_type_filter((
             select(FullTopic.topic_id)
-            .where(FullTopic.type.in_(relevant_types))
             .where(FullTopic.status == 1)
-        )
+        ), session)
         topics = session.exec(stmt).all()
         relevant_topic_ids = set(topics)
 
@@ -181,10 +173,11 @@ def refresh_risk_details(session: Session, iro: IRO, deleted: bool = False):
     is_risk = (iro.type == IROType.Risiko)
     existing_risk = session.exec(select(RiskDetail).where(RiskDetail.iro_id == iro.id)).first()
 
-    relevant_types = get_chosen_type_filter(session)
-
-    is_current_type = session.exec(
-        select(FullTopic).where(FullTopic.id == iro.fulltopic_id).where(FullTopic.type.in_(relevant_types))).first()
+    is_current_type = (session.exec(
+        append_type_filter(
+            select(FullTopic)
+            .where(FullTopic.id == iro.fulltopic_id), session))
+                       .first())
 
     if deleted:
         if existing_risk:

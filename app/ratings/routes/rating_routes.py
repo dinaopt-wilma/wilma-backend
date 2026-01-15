@@ -6,6 +6,7 @@ from sqlmodel import Session, select
 
 from app.database import get_session
 from app.ratings.models.rating import Rating
+from app.util.crud_helpers import delete_entry
 from app.util.data_helpers import refresh_essential_topics
 
 router = APIRouter(prefix='/ratings', tags=['ratings'])
@@ -17,17 +18,9 @@ def get_ratings(session: Session = Depends(get_session)):
 
 
 @router.delete("/{rating_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_rating(
-        rating_id: Annotated[int, Path(title="The ID of the Rating to remove")],
-        session: Session = Depends(get_session)
-):
-    rating = session.exec(select(Rating).where(Rating.id == rating_id)).first()
-
-    if rating is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Rating not found")
-
-    session.delete(rating)
-    session.commit()
+def delete_rating(rating_id: Annotated[int, Path(title="The ID of the Rating to remove")],
+                  session: Session = Depends(get_session)):
+    delete_entry(Rating, rating_id, session)
 
 
 @router.put("/{rating_id}")

@@ -1,9 +1,10 @@
 from typing import TypeVar, Generic, Type, List
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlmodel import Session, select, SQLModel
 
 from app.database import get_session
+from app.util.crud_helpers import update_model, create_entry, delete_entry
 
 T = TypeVar("T", bound=SQLModel)
 
@@ -24,46 +25,22 @@ class CRUDRouter(Generic[T]):
             return self.create(item, session)
 
         @self.router.put("/{id}", response_model=self.model)
-        def update(id: int, updated_item: self.model, session: Session = Depends(get_session)):
-            return self.update(id, updated_item, session)
+        def update(item_id: int, updated_item: self.model, session: Session = Depends(get_session)):
+            return self.update(item_id, updated_item, session)
 
         @self.router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
-        def delete(id: int, session: Session = Depends(get_session)):
-            return self.delete(id, session)
+        def delete(item_id: int, session: Session = Depends(get_session)):
+            return self.delete(item_id, session)
 
     def get_all(self, session: Session):
         statement = select(self.model).order_by(self.model.id)
         return session.exec(statement).all()
 
-    def create(self, item: T, session: Session) -> T:
-        session.add(item)
-        session.commit()
-        session.refresh(item)
-        return item
+    def create(self, item: T, session: Session = Depends(get_session)):
+        return create_entry(item, session)
 
-    def update(self, id: int, updated_item: T, session: Session) -> T:
-        db_item = session.get(self.model, id)
-        if not db_item:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"{self.model.__name__} with ID: {id} not found"
-            )
+    def update(self, item_id: int, updated_item: T, session: Session) -> T:
+        return update_model(self.model, item_id, updated_item, session)
 
-        item_data = updated_item.model_dump(exclude_unset=True)
-        for key, value in item_data.items():
-            setattr(db_item, key, value)
-
-        session.commit()
-        session.refresh(db_item)
-        return db_item
-
-    def delete(self, id: int, session: Session) -> None:
-        db_item = session.get(self.model, id)
-        if not db_item:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"{self.model.__name__} with ID: {id} not found"
-            )
-
-        session.delete(db_item)
-        session.commit()
+    def delete(self, item_id: int, session: Session) -> None:
+        delete_entry(self.model, item_id, session)

@@ -1,6 +1,6 @@
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlmodel import Session, select
 
 from app.database import get_session
@@ -8,6 +8,7 @@ from app.iros.models.iros import IRO, IROType
 from app.ratings.models.rating import Rating
 from app.sustainability.models.risk_management import RiskDetailView, RiskDetail
 from app.topics.models.topics import Topic, FullTopic, SubTopic
+from app.util.crud_helpers import update_model
 
 router = APIRouter(prefix="/risk-details", tags=["risk-details"])
 
@@ -43,17 +44,6 @@ def get_risk_details(session: Session = Depends(get_session)):
     return risk_details_view
 
 
-@router.put("/{id}", response_model=RiskDetail)
-def update_risk_detail(id: int, updated_risk: RiskDetail, session: Session = Depends(get_session)):
-    db_risk = session.get(RiskDetail, id)
-    if not db_risk:
-        raise HTTPException(status_code=404, detail=f"Risk with ID: {id} not found")
-
-    risk_data = updated_risk.model_dump(exclude_unset=True)
-
-    for key, value in risk_data.items():
-        setattr(db_risk, key, value)
-
-    session.commit()
-    session.refresh(db_risk)
-    return db_risk
+@router.put("/{detail_id}", response_model=RiskDetail)
+def update_risk_detail(detail_id: int, updated_risk: RiskDetail, session: Session = Depends(get_session)):
+    update_model(RiskDetail, detail_id, updated_risk, session)

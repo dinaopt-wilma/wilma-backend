@@ -8,6 +8,7 @@ from app.database import get_session
 from app.iros.models.iros import IRO
 from app.topics.models.chosen_type import ChosenType
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
+from app.util.crud_helpers import update_model
 from app.util.data_helpers import append_type_filter
 
 router = APIRouter(prefix='/topics', tags=['topics'])
@@ -32,16 +33,9 @@ def get_chosen_type(session: Session = Depends(get_session)):
     return session.exec(select(ChosenType)).first()
 
 
-@router.post("/type")
-def post_chosen_type(chosen: ChosenType, session: Session = Depends(get_session)):
-    existing = session.exec(select(ChosenType)).first()
-    if not existing:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Chosen type not found")
-
-    existing.type = chosen.type
-    session.commit()
-    session.refresh(existing)
-    return existing
+@router.put("/type")
+def put_chosen_type(chosen: ChosenType, session: Session = Depends(get_session)):
+    update_model(ChosenType, 0, chosen, session)
 
 
 @router.get("/chosen")
