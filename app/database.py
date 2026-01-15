@@ -2,8 +2,8 @@ import contextvars
 
 from sqlmodel import create_engine, Session
 
-db_url_context = contextvars.ContextVar("db_url", default=None)
-user_id_context = contextvars.ContextVar("user_id", default=None)
+db_url_context = contextvars.ContextVar("db_url", default="")
+user_id_context = contextvars.ContextVar("user_id", default="")
 
 
 def set_db_url(db_url: str = None, user_id: str = None) -> None:
