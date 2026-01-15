@@ -65,7 +65,6 @@ def change_topic_status_and_comment(
     updated_topic.supply_chain = full_topic.supply_chain
     updated_topic.last_modified = datetime.now()
 
-    session.add(updated_topic)
     session.commit()
     session.refresh(updated_topic)
 

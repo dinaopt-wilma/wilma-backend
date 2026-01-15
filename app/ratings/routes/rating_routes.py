@@ -6,7 +6,7 @@ from sqlmodel import Session, select
 
 from app.database import get_session
 from app.ratings.models.rating import Rating
-from app.util.crud_helpers import delete_entry
+from app.util.crud_helpers import delete_entry, update_model
 from app.util.data_helpers import refresh_essential_topics
 
 router = APIRouter(prefix='/ratings', tags=['ratings'])
@@ -29,20 +29,10 @@ def edit_rating(
         rating: Rating,
         session: Session = Depends(get_session),
 ):
-    db_rating = session.exec(select(Rating).where(Rating.id == rating_id)).first()
-
-    if not db_rating:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Rating not found")
-
-    for field, value in rating.model_dump(exclude_unset=True).items():
-        setattr(db_rating, field, value)
-
-    db_rating.last_modified = datetime.now()
-    session.add(db_rating)
-    session.commit()
-    session.refresh(db_rating)
+    rating.last_modified = datetime.now()
+    rating = update_model(Rating, rating_id, rating, session)
     refresh_essential_topics(session)
-    return db_rating
+    return rating
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)

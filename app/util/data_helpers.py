@@ -118,22 +118,15 @@ def refresh_essential_topics(session: Session):
         all_topic_points_results = get_matrix(session)
 
         threshold = session.get(Threshold, 0)
-        outside_in_threshold = 0.0
-        inside_out_threshold = 0.0
 
-        if threshold:
-            if threshold.outside_in_threshold is not None:
-                outside_in_threshold = threshold.outside_in_threshold
-            if threshold.inside_out_threshold is not None:
-                inside_out_threshold = threshold.inside_out_threshold
+        outside_in_threshold = getattr(threshold, 'outside_in_threshold', 0.0) if threshold else 0.0
+        inside_out_threshold = getattr(threshold, 'inside_out_threshold', 0.0) if threshold else 0.0
 
         for topic in all_topic_points_results:
             financial_impact = topic['financial_impact'] or 0.0
             external_impact = topic['external_impact'] or 0.0
 
-            is_essential = (financial_impact > outside_in_threshold) or (external_impact > inside_out_threshold)
-
-            if is_essential:
+            if (financial_impact > outside_in_threshold) or (external_impact > inside_out_threshold):
                 relevant_topic_ids.add(topic['id'])
 
     topics_to_deactivate = session.exec(
@@ -151,10 +144,9 @@ def refresh_essential_topics(session: Session):
             select(EssentialTopic).where(EssentialTopic.topic_id == topic_id)
         ).first()
 
-        if existing_topic:
-            if not existing_topic.is_active:
-                existing_topic.is_active = True
-                session.add(existing_topic)
+        if existing_topic and not existing_topic.is_active:
+            existing_topic.is_active = True
+            session.add(existing_topic)
         else:
             new_topic = EssentialTopic(
                 topic_id=topic_id,
@@ -171,7 +163,7 @@ def refresh_essential_topics(session: Session):
 
 def refresh_risk_details(session: Session, iro: IRO):
     is_risk = (iro.type == IROType.Risiko)
-    existing_risk = session.exec(select(RiskDetail).where(RiskDetail.iro_id == iro.id)).first()
+    current_risk = session.exec(select(RiskDetail).where(RiskDetail.iro_id == iro.id)).first()
 
     is_current_type = (session.exec(
         append_type_filter(
@@ -180,20 +172,18 @@ def refresh_risk_details(session: Session, iro: IRO):
                        .first())
 
     if is_risk and is_current_type:
-        if existing_risk:
-            existing_risk.is_active = True
-            session.add(existing_risk)
+        if current_risk:
+            current_risk.is_active = True
         else:
-            new_risk = RiskDetail(
+            current_risk = RiskDetail(
                 iro_id=iro.id,
                 measures="",
                 notes="",
                 is_active=True
             )
-            session.add(new_risk)
+        session.add(current_risk)
     else:
-        if existing_risk and existing_risk.is_active:
-            existing_risk.is_active = False
-            session.add(existing_risk)
-
+        if current_risk and current_risk.is_active:
+            current_risk.is_active = False
+            session.add(current_risk)
     session.commit()
