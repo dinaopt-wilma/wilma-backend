@@ -41,7 +41,7 @@ def upgrade() -> None:
 
     iros = session.exec(select(IRO)).all()
     for iro in iros:
-        refresh_risk_details(session, iro, deleted=False)
+        refresh_risk_details(session, iro)
     # ### end Alembic commands ###
 
 

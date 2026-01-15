@@ -169,7 +169,7 @@ def refresh_essential_topics(session: Session):
     session.commit()
 
 
-def refresh_risk_details(session: Session, iro: IRO, deleted: bool = False):
+def refresh_risk_details(session: Session, iro: IRO):
     is_risk = (iro.type == IROType.Risiko)
     existing_risk = session.exec(select(RiskDetail).where(RiskDetail.iro_id == iro.id)).first()
 
@@ -178,12 +178,6 @@ def refresh_risk_details(session: Session, iro: IRO, deleted: bool = False):
             select(FullTopic)
             .where(FullTopic.id == iro.fulltopic_id), session))
                        .first())
-
-    if deleted:
-        if existing_risk:
-            session.delete(existing_risk)
-        session.commit()
-        return
 
     if is_risk and is_current_type:
         if existing_risk:

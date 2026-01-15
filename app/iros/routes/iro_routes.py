@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlmodel import Session, select
+from sqlmodel import Session, select, delete
 
 from app.database import get_session
 from app.iros.models.iros import IRO
@@ -24,7 +24,7 @@ def add_iro(iro: IRO, session: Session = Depends(get_session)):
     iro.last_modified = datetime.now()
     iro = create_entry(iro, session)
 
-    refresh_risk_details(session, iro, False)
+    refresh_risk_details(session, iro)
     session.refresh(iro)
     return iro
 
@@ -46,18 +46,11 @@ def delete_iro(iro_id: int, session: Session = Depends(get_session)):
     if iro is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="IRO not found")
 
-    refresh_risk_details(session, iro, True)
-
     session.delete(iro)
     session.commit()
 
 
 @router.delete("/", status_code=status.HTTP_204_NO_CONTENT)
 def delete_all_iros(session: Session = Depends(get_session)):
-    iros = session.exec(select(IRO)).all()
-
-    for iro in iros:
-        refresh_risk_details(session, iro, True)
-        session.delete(iro)
-
+    session.exec(delete(IRO))
     session.commit()

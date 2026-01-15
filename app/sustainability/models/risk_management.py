@@ -5,7 +5,7 @@ from sqlmodel import SQLModel, Field
 
 class RiskDetail(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    iro_id: Optional[int] = Field(default=None, nullable=False, foreign_key="iro.id")
+    iro_id: Optional[int] = Field(default=None, nullable=False, foreign_key="iro.id", ondelete="CASCADE")
     measures: Optional[str] = Field(default=None)
     notes: Optional[str] = Field(default=None)
     is_active: Optional[bool] = Field(default=None)
