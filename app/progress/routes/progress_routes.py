@@ -105,7 +105,7 @@ def get_rating_progress(session: Session = Depends(get_session)):
             select(func.count(Rating.id))
             .join(IRO, Rating.iro_id == IRO.id)
             .join(FullTopic, IRO.fulltopic_id == FullTopic.id)
-            .or_(*cases)
+            .filter(or_(*cases))
         ), session)).first()
     total = session.exec(total_statement).first()
 

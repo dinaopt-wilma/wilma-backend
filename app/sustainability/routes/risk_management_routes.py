@@ -46,4 +46,4 @@ def get_risk_details(session: Session = Depends(get_session)):
 
 @router.put("/{detail_id}", response_model=RiskDetail)
 def update_risk_detail(detail_id: int, updated_risk: RiskDetail, session: Session = Depends(get_session)):
-    update_model(RiskDetail, detail_id, updated_risk, session)
+    return update_model(RiskDetail, detail_id, updated_risk, session)

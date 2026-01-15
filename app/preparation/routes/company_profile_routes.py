@@ -27,7 +27,7 @@ def get_company_profile(session: Session = Depends(get_session)):
 
 @router.put("/", response_model=CompanyProfile)
 def update_company_profile(company_profile: CompanyProfile, session: Session = Depends(get_session)):
-    return update_model(CompanyProfile, 0, company_profile, session)
+    return update_model(CompanyProfile, company_profile.id, company_profile, session)
 
 
 @router.delete("/", response_model=dict)
