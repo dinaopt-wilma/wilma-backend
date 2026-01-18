@@ -36,15 +36,13 @@ def get_chosen_type_topics(session: Session):
 
 
 def get_matrix(session: Session):
-    statement = append_type_filter((
+    statement = (
         select(Topic)
-        .where(
-            Topic.id.in_(
-                select(FullTopic.topic_id)
-                .where(FullTopic.status == 1)
-            )
-        )
-    ), session)
+        .join(FullTopic, Topic.id == FullTopic.topic_id)
+        .where(FullTopic.status == 1)
+        .distinct()
+    )
+    statement = append_type_filter(statement, session)
 
     topics = session.exec(statement).all()
     final_results = []

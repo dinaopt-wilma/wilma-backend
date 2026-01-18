@@ -965,6 +965,9 @@ class ReportCreator:
         marker_colors = []
         marker_texts = []
         for r in risks:
+            if r.risk_probability is None or r.risk_impact is None:
+                continue
+
             col = min(int(r.risk_probability / 20), 4)
             row = int(r.risk_impact) - 1
 
