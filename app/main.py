@@ -12,12 +12,14 @@ from app.database import set_db_url, set_user
 from app.iros.routes import iro_routes
 from app.mail.routes import mail_routes
 from app.matrix.routes import matrix_routes
-from app.preperation.routes import stakeholder_routes, companyprofile_routes, workgroup_routes, \
-    communicationplan_routes, corporate_analysis_routes, environmental_analysis_routes, swot_analysis_routes, \
+from app.preparation.routes import stakeholder_routes, company_profile_routes, workgroup_routes, \
+    communication_plan_routes, corporate_analysis_routes, environmental_analysis_routes, swot_analysis_routes, \
     strategy_routes
 from app.progress.routes import progress_routes
 from app.ratings.routes import rating_routes
 from app.report.routes import report_routes
+from app.sustainability.routes import essential_topic_routes
+from app.sustainability.routes import risk_management_routes
 from app.topics.routes import topic_routes
 from app.util.DockerHandler import DockerHandler
 
@@ -28,9 +30,9 @@ app = FastAPI()
 for route_module in [
     topic_routes, rating_routes, iro_routes, mail_routes,
     progress_routes, matrix_routes, report_routes,
-    workgroup_routes, companyprofile_routes, stakeholder_routes,
-    communicationplan_routes, corporate_analysis_routes,
-    environmental_analysis_routes, swot_analysis_routes, strategy_routes
+    workgroup_routes, company_profile_routes, stakeholder_routes,
+    communication_plan_routes, corporate_analysis_routes,
+    environmental_analysis_routes, swot_analysis_routes, strategy_routes, essential_topic_routes, risk_management_routes
 ]:
     app.include_router(route_module.router)
 

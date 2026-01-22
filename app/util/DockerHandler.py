@@ -117,5 +117,6 @@ class DockerHandler:
         )
 
         add_topics(engine)
+        add_vsme_topics(engine)
         prefill_company_profile(engine)
         prefill_threshold(engine)

@@ -8,24 +8,30 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from plotly.io import write_image
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app.iros.models.iros import IROType
 from app.iros.routes.iro_routes import get_all_iros
 from app.matrix.models.matrix import Threshold
 from app.matrix.routes.matrix_routes import get_threshold
-from app.preperation.models.preperation import CompanyProfile, WorkGroup, Stakeholder, CommunicationPlan, \
-    CorporateAnalysis, EnvironmentalAnalysis, SwotAnalysisPoint, stakeholder_category
-from app.preperation.routes.communicationplan_routes import get_communication_plan
-from app.preperation.routes.companyprofile_routes import get_company_profile
-from app.preperation.routes.corporate_analysis_routes import get_corporate_analyses
-from app.preperation.routes.environmental_analysis_routes import get_environmental_analyses
-from app.preperation.routes.stakeholder_routes import get_all_stakeholders
-from app.preperation.routes.swot_analysis_routes import get_swot_analysis_points
-from app.preperation.routes.workgroup_routes import get_all_work_groups
+from app.preparation.models.preparation import CompanyProfile, WorkGroup, CommunicationPlan, \
+    CorporateAnalysis, EnvironmentalAnalysis
+from app.preparation.models.stakeholder import Stakeholder, StakeholderCategory
+from app.preparation.models.strategy import StrategyCategory
+from app.preparation.models.swot import SwotAnalysisPoint
+from app.preparation.routes.communication_plan_routes import crud as com_plan_crud
+from app.preparation.routes.company_profile_routes import get_company_profile
+from app.preparation.routes.corporate_analysis_routes import crud as cor_analysis_crud
+from app.preparation.routes.environmental_analysis_routes import crud as environmental_analysis_crud
+from app.preparation.routes.stakeholder_routes import crud as stakeholder_crud
+from app.preparation.routes.swot_analysis_routes import crud as swot_analysis_crud
+from app.preparation.routes.workgroup_routes import crud as workgroup_crud
 from app.ratings.routes.rating_routes import get_ratings
+from app.sustainability.routes.essential_topic_routes import get_essential_topics
+from app.sustainability.routes.risk_management_routes import get_risk_details
+from app.topics.models.topics import TopicType
 from app.topics.routes.topic_routes import get_chosen_topics, get_chosen_type
-from app.util.DataHelper import get_chosen_type_topics, get_matrix
+from app.util.data_helpers import get_chosen_type_topics, get_matrix
 
 with open("files/reports/report_template.md", "r") as file:
     template = file.read()
@@ -84,13 +90,12 @@ class ReportCreator:
         doc.save(doc_path)
 
     @staticmethod
-    def generate_report(session: Session, file_path: os.path = "files/reports"):
+    def generate_report(session: Session, file_path: str = "files/reports"):
         if not os.path.exists(file_path):
             os.makedirs(file_path)
         md_path = os.path.join(file_path, "report.md")
         doc_path = os.path.join(file_path, "report.docx")
         tex_path = os.path.join(file_path, "report.tex")
-        focus_image_path = os.path.join(file_path, "report.png")
 
         (table_company_profile,
          table_work_group,
@@ -111,12 +116,8 @@ class ReportCreator:
          table_selected_topics,
          own_topics_text,
          table_rejected_topics,
-         image_focus,
-         reporting_standard) = ReportCreator.generate_topic_choice(session)
-
-        write_image(image_focus, focus_image_path)
-
-        image_focus = f"![]({focus_image_path})"
+         reporting_standard,
+         reporting_standard_value) = ReportCreator.generate_topic_choice(session)
 
         (iro_table_e,
          iro_table_s,
@@ -128,11 +129,39 @@ class ReportCreator:
 
         img_schema = "![](files/reports/schema.png)"
 
-        matrix_fig, explanation_inside_out, explanation_outside_in = ReportCreator.render_matrix(session)
+        (matrix_fig,
+         explanation_inside_out,
+         explanation_outside_in,
+         remark,
+         matrix_table) = ReportCreator.get_matrix_values(session,
+                                                         reporting_standard_value)
 
         matrix_image_path = os.path.join(file_path, "matrix.png")
         write_image(matrix_fig, matrix_image_path)
         render_matrix = f"![]({matrix_image_path})"
+
+        if reporting_standard_value in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
+            matrix_section = f"{render_matrix}\n\n{matrix_table}\n\nBemerkungen: {remark if remark else ''}"
+        else:
+            matrix_section = (
+                "Um den Schwellenwert festzulegen, wird ein einfaches Bewertungsschema der Skalen 1 bis 5 verwendet. <br/>\n"
+                "1 = sehr gering, 2 = gering, 3 = mittel, 4 = hoch, 5 = sehr hoch.\n\n"
+                f"{render_matrix}\n\n"
+                f"{matrix_table}\n\n"
+                f"Begründung Schwellenwert Inside-Out: {explanation_inside_out if explanation_inside_out else ''}\n\n"
+                f"Begründung Schwellenwert Outside-In: {explanation_outside_in if explanation_outside_in else ''}"
+            )
+
+        (essential_results,
+         strategy_section,
+         risk_management_table,
+         risk_matrix_fig, iso_table_environment,
+         iso_table_social, iso_table_governance) = ReportCreator.generate_sustainability_section(
+            session)
+
+        risk_matrix_image_path = os.path.join(file_path, "risk_matrix.png")
+        write_image(risk_matrix_fig, risk_matrix_image_path)
+        risk_matrix = f"![]({risk_matrix_image_path})"
 
         report = template.format(
             num_standard_topics=num_standard_topics,
@@ -149,17 +178,21 @@ class ReportCreator:
             table_selected_topics=table_selected_topics,
             own_topics_text=own_topics_text,
             table_rejected_topics=table_rejected_topics,
-            image_focus=image_focus,
             iro_table_e=iro_table_e,
             iro_table_s=iro_table_s,
             iro_table_g=iro_table_g,
             iro_ratings_e=iro_ratings_e,
             iro_ratings_s=iro_ratings_s,
             iro_ratings_g=iro_ratings_g,
-            render_matrix=render_matrix,
-            explanation_inside_out=explanation_inside_out,
-            explanation_outside_in=explanation_outside_in,
-            reporting_standard=reporting_standard
+            matrix_section=matrix_section,
+            reporting_standard=reporting_standard,
+            essential_results=essential_results,
+            strategy_section=strategy_section,
+            risk_management_table=risk_management_table,
+            iso_table_environment=iso_table_environment,
+            iso_table_social=iso_table_social,
+            iso_table_governance=iso_table_governance,
+            risk_matrix=risk_matrix
         )
 
         with open(md_path, 'w', encoding='utf-8') as md_file:
@@ -219,7 +252,7 @@ class ReportCreator:
 
         profile_table = ReportCreator.create_markdown_table(profile_data)
 
-        work_groups: list[WorkGroup] = get_all_work_groups(session)
+        work_groups: list[WorkGroup] = workgroup_crud.get_all(session)
 
         work_group_data = [
             ["**Nachname**", "**Vorname**", "**Funktion**", "**Abteilung**", "**Hauptverantwortlich**",
@@ -238,7 +271,7 @@ class ReportCreator:
 
         work_groups_table = ReportCreator.create_markdown_table(work_group_data)
 
-        stakeholders: list[Stakeholder] = get_all_stakeholders(session)
+        stakeholders: list[Stakeholder] = stakeholder_crud.get_all(session)
 
         stakeholder_data = [
             ["**Bezeichnung**", "**Kategorie**", "**Einfluss (1-5)**", "**Interesse (1-5)**", "**Bemerkungen**"]
@@ -255,43 +288,58 @@ class ReportCreator:
 
         stakeholder_table = ReportCreator.create_markdown_table(stakeholder_data)
 
-        internal_stakeholders = [s for s in stakeholders if s.category == stakeholder_category.internal]
-        external_stakeholders = [s for s in stakeholders if s.category == stakeholder_category.external]
-        quiet_stakeholders = [s for s in stakeholders if s.category == stakeholder_category.quiet]
+        internal_stakeholders = [s for s in stakeholders if s.category == StakeholderCategory.internal]
+        external_stakeholders = [s for s in stakeholders if s.category == StakeholderCategory.external]
+        quiet_stakeholders = [s for s in stakeholders if s.category == StakeholderCategory.quiet]
 
         fig_stakeholder = go.Figure()
 
         if internal_stakeholders:
+            jittered_internal = ReportCreator.calculate_jittered_data(
+                internal_stakeholders,
+                lambda s: s.interest,
+                lambda s: s.impact
+            )
             fig_stakeholder.add_trace(go.Scatter(
-                x=[s.interest for s in internal_stakeholders],
-                y=[s.impact for s in internal_stakeholders],
-                text=[s.type for s in internal_stakeholders],
+                x=[d['x_jittered'] for d in jittered_internal],
+                y=[d['y_jittered'] for d in jittered_internal],
+                text=[d['data'].type for d in jittered_internal],
                 mode='markers+text',
                 textposition='top center',
                 name='Intern',
-                marker=dict(size=12, color=COLOR_STAKEHOLDER_INTERNAL)
+                marker=dict(size=12, color=COLOR_STAKEHOLDER_INTERNAL),
             ))
 
         if external_stakeholders:
+            jittered_external = ReportCreator.calculate_jittered_data(
+                external_stakeholders,
+                lambda s: s.interest,
+                lambda s: s.impact
+            )
             fig_stakeholder.add_trace(go.Scatter(
-                x=[s.interest for s in external_stakeholders],
-                y=[s.impact for s in external_stakeholders],
-                text=[s.type for s in external_stakeholders],
+                x=[d['x_jittered'] for d in jittered_external],
+                y=[d['y_jittered'] for d in jittered_external],
+                text=[d['data'].type for d in jittered_external],
                 mode='markers+text',
                 textposition='top center',
                 name='Extern',
-                marker=dict(size=12, color=COLOR_STAKEHOLDER_EXTERNAL)
+                marker=dict(size=12, color=COLOR_STAKEHOLDER_EXTERNAL),
             ))
 
         if quiet_stakeholders:
+            jittered_quiet = ReportCreator.calculate_jittered_data(
+                quiet_stakeholders,
+                lambda s: s.interest,
+                lambda s: s.impact
+            )
             fig_stakeholder.add_trace(go.Scatter(
-                x=[s.interest for s in quiet_stakeholders],
-                y=[s.impact for s in quiet_stakeholders],
-                text=[s.type for s in quiet_stakeholders],
+                x=[d['x_jittered'] for d in jittered_quiet],
+                y=[d['y_jittered'] for d in jittered_quiet],
+                text=[d['data'].type for d in jittered_quiet],
                 mode='markers+text',
                 textposition='top center',
                 name='Still',
-                marker=dict(size=12, color=COLOR_STAKEHOLDER_QUIET)
+                marker=dict(size=12, color=COLOR_STAKEHOLDER_QUIET),
             ))
 
         fig_stakeholder.update_layout(
@@ -335,7 +383,7 @@ class ReportCreator:
             ]
         )
 
-        communication_plan: list[CommunicationPlan] = get_communication_plan(session)
+        communication_plan: list[CommunicationPlan] = com_plan_crud.get_all(session)
 
         communication_plan_data = [
             ["**Bezeichnung**", "**Ziele und Zweck**", "**Verantworliche/r**", "**Empfänger/in**",
@@ -355,7 +403,7 @@ class ReportCreator:
 
         communication_plan_table = ReportCreator.create_markdown_table(communication_plan_data)
 
-        corporate_analyses: list[CorporateAnalysis] = get_corporate_analyses(session)
+        corporate_analyses: list[CorporateAnalysis] = cor_analysis_crud.get_all(session)
 
         corporate_analysis_data = [
             ["**Welche Stärken hat Ihr Unternehmen?**", "**Welche Schwächen hat Ihr Unternehmen?**"]
@@ -369,7 +417,7 @@ class ReportCreator:
 
         table_company_analysis_1 = ReportCreator.create_markdown_table(corporate_analysis_data)
 
-        environmental_analyses: list[EnvironmentalAnalysis] = get_environmental_analyses(session)
+        environmental_analyses: list[EnvironmentalAnalysis] = environmental_analysis_crud.get_all(session)
 
         environmental_analysis_data = [
             ["**Welche Chancen bietet das Umfeld?**", "**Welche Risiken birgt das Umfeld?**"]
@@ -383,7 +431,7 @@ class ReportCreator:
 
         table_company_analysis_2 = ReportCreator.create_markdown_table(environmental_analysis_data)
 
-        swot_points: list[SwotAnalysisPoint] = get_swot_analysis_points(session)
+        swot_points: list[SwotAnalysisPoint] = swot_analysis_crud.get_all(session)
 
         so_points = [point.description for point in swot_points if point.strategy_type.value == "SO"]
         wo_points = [point.description for point in swot_points if point.strategy_type.value == "WO"]
@@ -407,15 +455,27 @@ class ReportCreator:
 
     @staticmethod
     def generate_topic_choice(session: Session):
-        reporting_standard = get_chosen_type(session).type.value
+        reporting_standard_value = get_chosen_type(session).type
+        if reporting_standard_value == TopicType.VSME_BASE:
+            reporting_standard = "VSME Basis"
+        elif reporting_standard_value == TopicType.VSME_EXTRA:
+            reporting_standard = "VSME Umfassend"
+        else:
+            reporting_standard = "ESRS"
+
         all_topics = get_chosen_type_topics(session)
         chosen = get_chosen_topics(session)
 
         all_topics = ReportCreator.sort_by_topic_code(all_topics)
 
         rejected = [topic for topic in all_topics if topic not in chosen]
-        custom = [topic for topic in all_topics if topic.SubTopic is None]
-        num_standard_topics = len([topic for topic in all_topics if topic.SubTopic is not None])
+
+        if reporting_standard_value in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
+            custom = [topic for topic in all_topics if topic.FullTopic.type == TopicType.VSME_CUSTOM]
+            num_standard_topics = len([topic for topic in all_topics if topic.FullTopic.type != TopicType.VSME_CUSTOM])
+        else:
+            custom = [topic for topic in all_topics if topic.SubTopic is None]
+            num_standard_topics = len([topic for topic in all_topics if topic.SubTopic is not None])
 
         chosen = [topic for topic in chosen if topic not in custom]
 
@@ -430,17 +490,23 @@ class ReportCreator:
         for topic_e, topic_s, topic_g in zip_longest(chosen_e, chosen_s, chosen_g, fillvalue=""):
             e = s = g = ""
             if topic_e != "":
-                e = f"(**{topic_e.Topic.code}**) " + topic_e.Topic.name + ": " + topic_e.SubTopic.name
+                e = f"(**{topic_e.Topic.code}**) " + topic_e.Topic.name
+                if topic_e.SubTopic is not None:
+                    e += ": " + topic_e.SubTopic.name
 
                 if topic_e.SubSubTopic is not None:
                     e += f": {topic_e.SubSubTopic.name}"
             if topic_s != "":
-                s = f"(**{topic_s.Topic.code}**) " + topic_s.Topic.name + ": " + topic_s.SubTopic.name
+                s = f"(**{topic_s.Topic.code}**) " + topic_s.Topic.name
+                if topic_s.SubTopic is not None:
+                    s += ": " + topic_s.SubTopic.name
 
                 if topic_s.SubSubTopic is not None:
                     s += f": {topic_s.SubSubTopic.name}"
             if topic_g != "":
-                g = f"(**{topic_g.Topic.code}**) " + topic_g.Topic.name + ": " + topic_g.SubTopic.name
+                g = f"(**{topic_g.Topic.code}**) " + topic_g.Topic.name
+                if topic_g.SubTopic is not None:
+                    g += ": " + topic_g.SubTopic.name
 
                 if topic_g.SubSubTopic is not None:
                     g += f": {topic_g.SubSubTopic.name}"
@@ -478,49 +544,12 @@ class ReportCreator:
 
             table_rejected.append([full_topic, topic.FullTopic.comment if topic.FullTopic.comment is not None else ""])
 
-        fig = go.Figure()
-
-        values = [
-            (len(chosen_e) + len([topic for topic in custom if topic.Topic.code.startswith("E")])) / (
-                    len([topic for topic in all_topics if topic.Topic.code.startswith("E")]) + len(
-                [topic for topic in custom if topic.Topic.code.startswith("E")])),
-            (len(chosen_s) + len([topic for topic in custom if topic.Topic.code.startswith("S")])) / (
-                    len([topic for topic in all_topics if topic.Topic.code.startswith("S")]) + len(
-                [topic for topic in custom if topic.Topic.code.startswith("S")])),
-            (len(chosen_g) + len([topic for topic in custom if topic.Topic.code.startswith("G")])) / (
-                    len([topic for topic in all_topics if topic.Topic.code.startswith("G")]) + len(
-                [topic for topic in custom if topic.Topic.code.startswith("G")])),
-        ]
-
-        fig.add_trace(go.Bar(
-            x=["E", "S", "G"],
-            y=values,
-            marker=dict(
-                color=FOCUS_COLORS
-            ),
-            textposition='auto'
-        ))
-
-        fig.update_layout(
-            title={
-                'text': 'Themenfokus',
-            },
-            xaxis=dict(
-                title='Bereich'
-            ),
-            yaxis=dict(
-                title='Anteil gewählter Themen',
-                range=[0, 1],
-                tickformat='.1f',
-            ),
-        )
-
         return (num_standard_topics,
                 len(chosen),
                 ReportCreator.create_markdown_table(table_selected),
                 text_custom,
                 ReportCreator.create_markdown_table(table_rejected),
-                fig, reporting_standard)
+                reporting_standard, reporting_standard_value)
 
     @staticmethod
     def generate_iro_creation(session: Session):
@@ -586,6 +615,7 @@ class ReportCreator:
                 rating = rating[0]
 
                 cur_rating = []
+                table_content = ""
 
                 if iro.type == IROType.Chance or iro.type == IROType.Risiko:
                     cur_rating.append(["Potenzielles Ausmaß", "Eintrittswahrscheinlichkeit"])
@@ -660,50 +690,105 @@ class ReportCreator:
         return "\n\n".join(additional_info) if additional_info else ""
 
     @staticmethod
-    def render_matrix(session: Session):
+    def calculate_jittered_data(data, x_accessor, y_accessor):
+        counts = {}
+        jitter_factor = 0.05
+        jittered_data = []
+
+        for d in data:
+            x = x_accessor(d)
+            y = y_accessor(d)
+
+            if x is None or y is None:
+                continue
+
+            try:
+                x_val = float(x)
+                y_val = float(y)
+            except (ValueError, TypeError):
+                continue
+
+            x_num = float(f"{x_val:.2f}")
+            y_num = float(f"{y_val:.2f}")
+
+            key = f"{x_num:.2f},{y_num:.2f}"
+
+            x_jittered = x_num
+            y_jittered = y_num
+
+            if key not in counts:
+                counts[key] = 1
+            else:
+                count = counts[key]
+                counts[key] = count + 1
+
+                offset = (count * jitter_factor) - (jitter_factor * (counts[key] - 1) / 2)
+                sign = -1 if count % 2 == 0 else 1
+
+                x_jittered = x_num + sign * offset
+                y_jittered = y_num + sign * offset
+
+            jittered_data.append({
+                "data": d,
+                "x_jittered": x_jittered,
+                "y_jittered": y_jittered
+            })
+
+        return jittered_data
+
+    @staticmethod
+    def get_matrix_values(session: Session, reporting_standard_value: str = None):
+        if reporting_standard_value is None:
+            reporting_standard_value = get_chosen_type(session).type.value
+
         matrix_data = get_matrix(session)
+        jittered_matrix_data = ReportCreator.calculate_jittered_data(
+            matrix_data,
+            lambda d: d['external_impact'],
+            lambda d: d['financial_impact']
+        )
         threshold: Threshold = get_threshold(session)
 
-        environment_data = [d for d in matrix_data if d['code'].startswith("E")]
-        social_data = [d for d in matrix_data if d['code'].startswith("S")]
-        governance_data = [d for d in matrix_data if d['code'].startswith("G")]
+        environment_data = [d for d in jittered_matrix_data if d['data']['code'].startswith("E")]
+        social_data = [d for d in jittered_matrix_data if d['data']['code'].startswith("S")]
+        governance_data = [d for d in jittered_matrix_data if d['data']['code'].startswith("G")]
 
         fig = go.Figure()
 
         if environment_data:
             fig.add_trace(go.Scatter(
-                x=[d['external_impact'] for d in environment_data],
-                y=[d['financial_impact'] for d in environment_data],
-                text=[d['name'] for d in environment_data],
-                mode='markers',
+                x=[d['x_jittered'] for d in environment_data],
+                y=[d['y_jittered'] for d in environment_data],
+                text=[d['data']['code'] for d in environment_data],
+                mode='markers+text',
                 textposition='top center',
+                textfont=dict(color='black', size=10),
                 name='Environment',
                 marker=dict(size=18, color=COLOR_ENVIRONMENT, symbol='circle'),
-                hovertemplate="<b>%{text}</b><br>Inside-Out: %{x}<br>Outside-In: %{y}<extra></extra>"
             ))
 
         if social_data:
             fig.add_trace(go.Scatter(
-                x=[d['external_impact'] for d in social_data],
-                y=[d['financial_impact'] for d in social_data],
-                text=[d['name'] for d in social_data],
-                mode='markers',
+                x=[d['x_jittered'] for d in social_data],
+                y=[d['y_jittered'] for d in social_data],
+                text=[d['data']['code'] for d in social_data],
+                mode='markers+text',
                 textposition='top center',
+                textfont=dict(color='black', size=10),
                 name='Social',
                 marker=dict(size=18, color=COLOR_SOCIAL, symbol='circle'),
-                hovertemplate="<b>%{text}</b><br>Inside-Out: %{x}<br>Outside-In: %{y}<extra></extra>"
             ))
 
         if governance_data:
             fig.add_trace(go.Scatter(
-                x=[d['external_impact'] for d in governance_data],
-                y=[d['financial_impact'] for d in governance_data],
-                text=[d['name'] for d in governance_data],
-                mode='markers',
+                x=[d['x_jittered'] for d in governance_data],
+                y=[d['y_jittered'] for d in governance_data],
+                text=[d['data']['code'] for d in governance_data],
+                mode='markers+text',
                 textposition='top center',
+                textfont=dict(color='black', size=10),
                 name='Governance',
                 marker=dict(size=18, color=COLOR_GOVERNANCE, symbol='circle'),
-                hovertemplate="<b>%{text}</b><br>Inside-Out: %{x}<br>Outside-In: %{y}<extra></extra>"
             ))
 
         fig.update_layout(
@@ -746,12 +831,274 @@ class ReportCreator:
                     x1=threshold.inside_out_threshold,
                     line=dict(color=COLOR_THRESHOLD_LINE, dash='dot', width=2)
                 )
-            ],
+            ] if reporting_standard_value not in [TopicType.VSME_BASE, TopicType.VSME_EXTRA] else [],
             margin=dict(l=50, r=50, t=80, b=50),
             showlegend=False
         )
 
-        return fig, threshold.inside_out_threshold_reason, threshold.outside_in_threshold_reason
+        matrix_table_data = [["**Thema**", "**Inside-Out**", "**Outside-In**"]]
+        for item in matrix_data:
+            code = item.get('code', '')
+            name = item.get('name', '')
+            inside_out = item.get('external_impact')
+            outside_in = item.get('financial_impact')
+
+            topic_str = f"(**{code}**) {name}"
+
+            io_str = f"{inside_out:.2f}" if inside_out is not None else ""
+            oi_str = f"{outside_in:.2f}" if outside_in is not None else ""
+
+            matrix_table_data.append([topic_str, io_str, oi_str])
+
+        matrix_table = ReportCreator.create_markdown_table(matrix_table_data)
+
+        return fig, threshold.inside_out_threshold_reason, threshold.outside_in_threshold_reason, threshold.remark, matrix_table
+
+    @staticmethod
+    def generate_sustainability_section(session: Session):
+        essential_topics = get_essential_topics(session)
+
+        table_data = [
+            ["**Wesentliches Thema**", "**Ziele**", "**Aufgaben/ Maßnahmen**", "**Verantwortlichkeiten**",
+             "**Fristen/Zeitplan**"]
+        ]
+
+        for topic in essential_topics:
+            table_data.append([
+                topic.topic_name,
+                topic.goal if topic.goal else "",
+                topic.task if topic.task else "",
+                topic.responsibility if topic.responsibility else "",
+                topic.deadline if topic.deadline else ""
+            ])
+
+        essential_results = ReportCreator.create_markdown_table(table_data)
+
+        statement = select(StrategyCategory).order_by(StrategyCategory.id)
+        categories = session.exec(statement).all()
+
+        strategy_text = ""
+
+        for category in categories:
+            strategy_text += f"#### {category.name}\n\n"
+
+            root_points = [p for p in category.strategy_points if p.parent_id is None]
+            root_points.sort(key=lambda x: x.id)
+
+            if not root_points:
+                strategy_text += "Keine Maßnahmen definiert.\n\n"
+                continue
+
+            for point in root_points:
+                name = point.name if point.name else ""
+                description = point.description if point.description else ""
+                status_text = " - erledigt" if point.is_done else " - offen"
+
+                strategy_text += f"- **{name}**: {description}{status_text}\n\n"
+
+                if point.sub_points:
+                    point.sub_points.sort(key=lambda x: x.id)
+                    for sub in point.sub_points:
+                        sub_name = sub.name if sub.name else ""
+                        sub_description = sub.description if sub.description else ""
+                        sub_status_text = " - erledigt" if sub.is_done else " - offen"
+                        strategy_text += f"    - **{sub_name}**: {sub_description}{sub_status_text}\n\n"
+
+        risk_details = get_risk_details(session)
+        risk_table_data = [
+            ["**Bereich**", "**Risikobezeichnung**", "**Ausmaß**", "**Eintrittswahrscheinlichkeit**",
+             "**Geplante Maßnahmen**", "**Notizen**"]
+        ]
+
+        active_risks = []
+        for risk in risk_details:
+            if not risk.is_active:
+                continue
+            active_risks.append(risk)
+            risk_table_data.append([
+                risk.topic_name,
+                risk.iro_text if risk.iro_text else "",
+                str(risk.risk_impact) if risk.risk_impact else "",
+                str(risk.risk_probability) if risk.risk_probability else "",
+                risk.measures if risk.measures else "",
+                risk.notes if risk.notes else ""
+            ])
+
+        risk_management_table = ReportCreator.create_markdown_table(risk_table_data)
+
+        risk_matrix_fig = ReportCreator.generate_risk_matrix_plot(active_risks)
+
+        iso_table_environment, iso_table_social, iso_table_governance = ReportCreator.generate_iso_tables()
+
+        return essential_results, strategy_text, risk_management_table, risk_matrix_fig, iso_table_environment, iso_table_social, iso_table_governance
+
+    @staticmethod
+    def generate_risk_matrix_plot(risks):
+        shapes = []
+        matrix_colors = [
+            [COLOR_SOCIAL, COLOR_SOCIAL, COLOR_SOCIAL, COLOR_SOCIAL, COLOR_GOVERNANCE],
+            [COLOR_SOCIAL, COLOR_SOCIAL, COLOR_SOCIAL, COLOR_GOVERNANCE, COLOR_GOVERNANCE],
+            [COLOR_SOCIAL, COLOR_SOCIAL, COLOR_GOVERNANCE, COLOR_GOVERNANCE, COLOR_ENVIRONMENT],
+            [COLOR_SOCIAL, COLOR_GOVERNANCE, COLOR_GOVERNANCE, COLOR_ENVIRONMENT, COLOR_ENVIRONMENT],
+            [COLOR_GOVERNANCE, COLOR_GOVERNANCE, COLOR_ENVIRONMENT, COLOR_ENVIRONMENT, COLOR_ENVIRONMENT]
+        ]
+
+        for impact_idx in range(5):
+            impact_val = impact_idx + 1
+            row_colors = matrix_colors[impact_idx]
+            for col_idx in range(5):
+                color = row_colors[col_idx]
+                x0 = col_idx * 20
+                x1 = (col_idx + 1) * 20
+                y0 = impact_val - 0.5
+                y1 = impact_val + 0.5
+
+                shapes.append(dict(
+                    type="rect",
+                    x0=x0, y0=y0, x1=x1, y1=y1,
+                    fillcolor=color,
+                    opacity=0.6,
+                    line=dict(width=1, color="black"),
+                    layer="below"
+                ))
+
+        marker_colors = []
+        marker_texts = []
+        for r in risks:
+            if r.risk_probability is None or r.risk_impact is None:
+                continue
+
+            col = min(int(r.risk_probability / 20), 4)
+            row = int(r.risk_impact) - 1
+
+            row = max(0, min(row, 4))
+
+            marker_colors.append(matrix_colors[row][col])
+
+            text = ""
+            if r.topic_name and "(" in r.topic_name and ")" in r.topic_name:
+                start = r.topic_name.find("(") + 1
+                end = r.topic_name.find(")")
+                text = r.topic_name[start:end]
+            marker_texts.append(text)
+
+        fig = go.Figure()
+
+        fig.add_trace(go.Scatter(
+            x=[r.risk_probability for r in risks],
+            y=[r.risk_impact for r in risks],
+            mode='markers+text',
+            text=marker_texts,
+            textposition='top center',
+            textfont=dict(color='black', size=10),
+            marker=dict(
+                size=12,
+                color=marker_colors,
+                symbol='circle',
+                line=dict(width=1, color='black')
+            )
+        ))
+
+        fig.update_layout(
+            shapes=shapes,
+            xaxis=dict(
+                title=dict(
+                    text='<b>Eintrittswahrscheinlichkeit</b>',
+                    font=dict(size=22, color='black')
+                ),
+                range=[0, 100],
+                ticksuffix='%',
+                showgrid=False,
+                zeroline=False,
+                color='black',
+                tickfont=dict(color='black')
+            ),
+            yaxis=dict(
+                title=dict(
+                    text='<b>Auswirkung</b>',
+                    font=dict(size=22, color='black')
+                ),
+                range=[0.5, 5.5],
+                tickvals=[1, 2, 3, 4, 5],
+                showgrid=False,
+                zeroline=False,
+                color='black',
+                tickfont=dict(color='black')
+            ),
+            margin=dict(l=50, r=25, b=50, t=50),
+            autosize=True,
+            paper_bgcolor='rgba(0,0,0,0)',
+            plot_bgcolor='rgba(0,0,0,0)',
+            showlegend=False
+        )
+
+        return fig
+
+    @staticmethod
+    def generate_iso_tables():
+        iso_data = [
+            {
+                "name": "Umwelt",
+                "points": [
+                    {"standard": "DIN EN ISO 14001:2015-11", "description": "Umweltmanagementsysteme"},
+                    {
+                        "standard": "DIN EN ISO 14064-1:2019-06",
+                        "description": "Grundsätze und Anforderungen zur quantitativen Bestimmung und Berichterstattung von Treibhausgasemissionen und Entzug von Treibhausgasen auf Organisationsebene"
+                    },
+                    {"standard": "DIN EN ISO 50001:2018-12", "description": "Energiemanagementsysteme"},
+                    {"standard": "DIN EN ISO 14046:2016-07", "description": "Wasser-Fußabdruck"},
+                    {
+                        "standard": "DIN EN ISO 14007:2021-03",
+                        "description": "Leitlinien zur Ermittlung von Umweltkosten und -nutzen"
+                    },
+                    {
+                        "standard": "DIN EN ISO 14008:2021-03",
+                        "description": "Monetäre Bewertung von Umweltauswirkungen und damit verbundenen Umweltaspekten"
+                    },
+                    {"standard": "ISO 46001:2019-07",
+                     "description": "Managementsysteme zur wirtschaftlichen Nutzung von Wasser"}
+                ]
+            },
+            {
+                "name": "Soziales",
+                "points": [
+                    {"standard": "DIN EN ISO 26000:2021-04",
+                     "description": "Leitfaden zur gesellschaftlichen Verantwortung"},
+                    {"standard": "DIN EN ISO 45001:2023-12",
+                     "description": "Managementsysteme für Sicherheit und Gesundheit bei der Arbeit"},
+                    {"standard": "DIN ISO 20400:2021-02", "description": "Nachhaltiges Beschaffungswesen"}
+                ]
+            },
+            {
+                "name": "Unternehmensführung",
+                "points": [
+                    {"standard": "DIN ISO 37301:2021-11", "description": "Compliance-Managementsysteme"},
+                    {
+                        "standard": "DIN EN ISO/IEC 27001:2024-01",
+                        "description": "Informationssicherheit, Cybersicherheit und Datenschutz"
+                    },
+                    {"standard": "DIN ISO 37001:2025-09 - Entwurf",
+                     "description": "Managementsysteme zur Korruptionsbekämpfung"},
+                    {"standard": "DIN EN ISO 9001:2025-09 - Entwurf", "description": "Qualitätsmanagementsysteme"},
+                    {
+                        "standard": "ISO/UNDP DIS 53001:2025-09 - Entwurf",
+                        "description": "Managementsystem für die nachhaltigen Entwicklungsziele der Vereinten Nationen (SDGs)"
+                    }
+                ]
+            }
+        ]
+
+        tables = {}
+        header = ["**Standard**", "**Beschreibung**"]
+
+        for category in iso_data:
+            table_data = [header]
+            for point in category["points"]:
+                table_data.append([point["standard"], point["description"]])
+
+            tables[category["name"]] = ReportCreator.create_markdown_table(table_data)
+
+        return tables.get("Umwelt", ""), tables.get("Soziales", ""), tables.get("Unternehmensführung", "")
 
     @staticmethod
     def sort_by_topic_code(objects):

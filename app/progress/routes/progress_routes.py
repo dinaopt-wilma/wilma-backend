@@ -2,46 +2,60 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func, or_, and_
 from sqlmodel import Session, select
 
-from app.ratings.models.rating import Rating
 from app.database import get_session
 from app.iros.models.iros import IRO, IROType
-from app.topics.models.topics import FullTopic
+from app.matrix.routes.matrix_routes import get_threshold
+from app.ratings.models.rating import Rating
+from app.topics.models.topics import FullTopic, TopicType
+from app.topics.routes.topic_routes import get_chosen_type
+from app.util.data_helpers import append_type_filter
 
 router = APIRouter(prefix="/progress", tags=["progress"])
 
 
 @router.get("/topic")
 def get_topic_progress(session: Session = Depends(get_session)):
-    current_statement = (
-        select(func.count(FullTopic.id))
-        .where(FullTopic.status >= 0)
-    )
+    chosen_type = get_chosen_type(session).type
 
-    total_statement = (
-        select(func.count(FullTopic.id))
-    )
+    if not chosen_type:
+        return {"current": 0, "total": 10}
 
-    current = session.execute(current_statement).first()
-    total = session.execute(total_statement).first()
-    return {"current": current[0], "total": total[0]}
+    # VSME_BASE and VSME_EXTRA don't require any counting
+    if chosen_type in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
+        return {"current": 1, "total": 1}
+
+    current_statement = append_type_filter((
+        select(func.count(FullTopic.id))
+        .where(and_(FullTopic.status >= 0))
+    ), session)
+
+    total_statement = append_type_filter((
+        select(func.count(FullTopic.id))
+    ), session)
+
+    current = session.exec(current_statement).first()
+    total = session.exec(total_statement).first()
+
+    return {"current": current, "total": total}
 
 
 @router.get("/iro")
 def get_iro_progress(session: Session = Depends(get_session)):
-    current_statement = (
+    current_statement = append_type_filter((
         select(func.count(func.distinct(FullTopic.id)))
         .join(IRO, IRO.fulltopic_id == FullTopic.id)
-        .where(FullTopic.status == 1)
-    )
+        .where(and_(FullTopic.status == 1))
+    ), session)
 
-    total_statement = (
-        select(func.count(FullTopic.id)).
-        where(FullTopic.status == 1)
-    )
+    total_statement = append_type_filter((
+        select(func.count(FullTopic.id))
+        .where(and_(FullTopic.status == 1))
+    ), session)
 
-    current = session.execute(current_statement).first()
-    total = session.execute(total_statement).first()
-    return {"current": current[0], "total": total[0]}
+    current = session.exec(current_statement).first()
+    total = session.exec(total_statement).first()
+
+    return {"current": current, "total": total}
 
 
 @router.get("/rating")
@@ -83,20 +97,34 @@ def get_rating_progress(session: Session = Depends(get_session)):
         *[build_case(pos, real) for pos in [True, False] for real in [True, False]]
     ]
 
-    total_statement = (
+    total_statement = append_type_filter((
         select(func.count(FullTopic.id))
         .join(IRO, IRO.fulltopic_id == FullTopic.id)
-        .where(FullTopic.status == 1)
-    )
+        .where(and_(FullTopic.status == 1))
+    ), session)
 
     current = session.exec(
-        select(func.count(Rating.id))
-        .join(IRO, Rating.iro_id == IRO.id)
-        .filter(or_(*cases))
-    ).first()
+        append_type_filter((
+            select(func.count(Rating.id))
+            .join(IRO, Rating.iro_id == IRO.id)
+            .join(FullTopic, IRO.fulltopic_id == FullTopic.id)
+            .filter(or_(*cases))
+        ), session)).first()
     total = session.exec(total_statement).first()
 
     return {"current": current, "total": total}
+
+
+def is_matrix_filled(session: Session):
+    chosen_type = get_chosen_type(session).type
+    if chosen_type in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
+        return True
+
+    threshold = get_threshold(session)
+    if threshold.outside_in_threshold_reason != "" and threshold.inside_out_threshold_reason != "":
+        return True
+
+    return False
 
 
 @router.get("/total")
@@ -105,14 +133,17 @@ def get_total_progress(session: Session = Depends(get_session)):
     current_step = 1
 
     if response_topic["current"] == response_topic["total"]:
-        current_step = current_step + 1
+        current_step += 1
 
         response_iro = get_iro_progress(session)
-        if response_iro["current"] == response_iro["total"]:
-            current_step = current_step + 1
+        if response_iro["current"] == response_iro["total"] and response_iro["total"] > 0:
+            current_step += 1
 
             response_rating = get_rating_progress(session)
-            if response_rating["current"] == response_rating["total"]:
-                current_step = current_step + 1
+            if response_rating["current"] == response_rating["total"] and response_rating["total"] > 0:
+                current_step += 1
+
+                if is_matrix_filled(session):
+                    current_step += 1
 
     return {"current": current_step, "total": 4}
