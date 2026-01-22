@@ -17,6 +17,9 @@ router = APIRouter(prefix="/progress", tags=["progress"])
 def get_topic_progress(session: Session = Depends(get_session)):
     chosen_type = get_chosen_type(session).type
 
+    if not chosen_type:
+        return {"current": 0, "total": 10}
+
     # VSME_BASE and VSME_EXTRA don't require any counting
     if chosen_type in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
         return {"current": 1, "total": 1}
@@ -133,11 +136,11 @@ def get_total_progress(session: Session = Depends(get_session)):
         current_step += 1
 
         response_iro = get_iro_progress(session)
-        if response_iro["current"] == response_iro["total"]:
+        if response_iro["current"] == response_iro["total"] and response_iro["total"] > 0:
             current_step += 1
 
             response_rating = get_rating_progress(session)
-            if response_rating["current"] == response_rating["total"]:
+            if response_rating["current"] == response_rating["total"] and response_rating["total"] > 0:
                 current_step += 1
 
                 if is_matrix_filled(session):
