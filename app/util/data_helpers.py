@@ -137,24 +137,29 @@ def refresh_essential_topics(session: Session):
         topic.is_active = False
         session.add(topic)
 
-    for topic_id in relevant_topic_ids:
-        existing_topic = session.exec(
-            select(EssentialTopic).where(EssentialTopic.topic_id == topic_id)
-        ).first()
+    existing_topics = session.exec(
+        select(EssentialTopic).where(EssentialTopic.topic_id.in_(relevant_topic_ids))
+    ).all()
 
-        if existing_topic and not existing_topic.is_active:
-            existing_topic.is_active = True
-            session.add(existing_topic)
-        else:
-            new_topic = EssentialTopic(
-                topic_id=topic_id,
-                is_active=True,
-                goal="",
-                task="",
-                responsibility="",
-                deadline=""
-            )
-            session.add(new_topic)
+    existing_topic_ids = set()
+    for topic in existing_topics:
+        existing_topic_ids.add(topic.topic_id)
+        if not topic.is_active:
+            topic.is_active = True
+            session.add(topic)
+
+    missing_topic_ids = relevant_topic_ids - existing_topic_ids
+
+    for topic_id in missing_topic_ids:
+        new_topic = EssentialTopic(
+            topic_id=topic_id,
+            is_active=True,
+            goal="",
+            task="",
+            responsibility="",
+            deadline=""
+        )
+        session.add(new_topic)
 
     session.commit()
 
@@ -184,4 +189,36 @@ def refresh_risk_details(session: Session, iro: IRO):
         if current_risk and current_risk.is_active:
             current_risk.is_active = False
             session.add(current_risk)
+    session.commit()
+
+
+def refresh_all_risk_details(session: Session):
+    active_iro_query = select(IRO.id).join(FullTopic, IRO.fulltopic_id == FullTopic.id).where(
+        IRO.type == IROType.Risiko)
+    active_iro_query = append_type_filter(active_iro_query, session)
+
+    active_iro_ids = set(session.exec(active_iro_query).all())
+
+    existing_risk_details = session.exec(select(RiskDetail)).all()
+    existing_risk_detail_iro_ids = set()
+
+    for risk_detail in existing_risk_details:
+        existing_risk_detail_iro_ids.add(risk_detail.iro_id)
+
+        should_be_active = risk_detail.iro_id in active_iro_ids
+        if risk_detail.is_active != should_be_active:
+            risk_detail.is_active = should_be_active
+            session.add(risk_detail)
+
+    missing_active_iro_ids = active_iro_ids - existing_risk_detail_iro_ids
+
+    for iro_id in missing_active_iro_ids:
+        new_risk_detail = RiskDetail(
+            iro_id=iro_id,
+            measures="",
+            notes="",
+            is_active=True
+        )
+        session.add(new_risk_detail)
+
     session.commit()

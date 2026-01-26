@@ -11,7 +11,7 @@ from alembic import op
 import sqlalchemy as sa
 import sqlmodel # added
 from sqlmodel import Session, select
-from app.util.data_helpers import refresh_essential_topics, refresh_risk_details
+from app.util.data_helpers import refresh_essential_topics, refresh_risk_details, refresh_all_risk_details
 from app.iros.models.iros import IRO
 
 
@@ -39,9 +39,7 @@ def upgrade() -> None:
     session = Session(bind)
     refresh_essential_topics(session)
 
-    iros = session.exec(select(IRO)).all()
-    for iro in iros:
-        refresh_risk_details(session, iro)
+    refresh_all_risk_details(session)
     # ### end Alembic commands ###
 
 
