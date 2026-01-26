@@ -142,9 +142,10 @@ def refresh_essential_topics(session: Session):
             select(EssentialTopic).where(EssentialTopic.topic_id == topic_id)
         ).first()
 
-        if existing_topic and not existing_topic.is_active:
-            existing_topic.is_active = True
-            session.add(existing_topic)
+        if existing_topic:
+            if not existing_topic.is_active:
+                existing_topic.is_active = True
+                session.add(existing_topic)
         else:
             new_topic = EssentialTopic(
                 topic_id=topic_id,
