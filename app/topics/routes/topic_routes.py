@@ -9,7 +9,7 @@ from app.iros.models.iros import IRO
 from app.topics.models.chosen_type import ChosenType
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
 from app.util.crud_helpers import update_model
-from app.util.data_helpers import append_type_filter
+from app.util.data_helpers import append_type_filter, refresh_essential_topics, refresh_risk_details
 
 router = APIRouter(prefix='/topics', tags=['topics'])
 
@@ -36,6 +36,11 @@ def get_chosen_type(session: Session = Depends(get_session)):
 @router.put("/type")
 def put_chosen_type(chosen: ChosenType, session: Session = Depends(get_session)):
     update_model(ChosenType, 0, chosen, session)
+    refresh_essential_topics(session)
+    iros = session.exec(select(IRO)).all()
+
+    for iro in iros:
+        refresh_risk_details(session, iro)
 
 
 @router.get("/chosen")
