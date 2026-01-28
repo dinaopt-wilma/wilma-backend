@@ -4,6 +4,7 @@ from sqlmodel import SQLModel, Field
 class CompanyProfile(SQLModel, table=True):
     id: int = Field(default=None, primary_key=True)
     company_name: str = Field(default=None, nullable=True)
+    voluntary_report: bool = Field(default=False, nullable=True)
     legal_form: str = Field(default=None, nullable=True)
     employee_count: int = Field(default=None, nullable=True)
     revenue: float = Field(default=None, nullable=True)
@@ -16,6 +17,7 @@ class CompanyProfile(SQLModel, table=True):
     awards: str = Field(default=None, nullable=True)
     contact_information: str = Field(default=None, nullable=True)
     additional_info: str = Field(default=None, nullable=True)
+    company_structure: str = Field(default=None, nullable=True)
 
 
 class WorkGroup(SQLModel, table=True):
