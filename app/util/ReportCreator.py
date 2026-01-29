@@ -274,11 +274,15 @@ class ReportCreator:
         stakeholders: list[Stakeholder] = stakeholder_crud.get_all(session)
 
         stakeholder_data = [
-            ["**Bezeichnung**", "**Kategorie**", "**Einfluss (1-5)**", "**Interesse (1-5)**", "**Bemerkungen**"]
+            ["**Nr.**", "**Bezeichnung**", "**Kategorie**", "**Einfluss (1-5)**", "**Interesse (1-5)**",
+             "**Bemerkungen**"]
         ]
 
-        for stakeholder in stakeholders:
+        stakeholder_index_map = {}
+        for i, stakeholder in enumerate(stakeholders, 1):
+            stakeholder_index_map[stakeholder.id] = i
             stakeholder_data.append([
+                str(i),
                 stakeholder.type,
                 {"internal": "Intern", "external": "Extern", "quiet": "Still"}[stakeholder.category.value],
                 str(stakeholder.impact),
@@ -303,7 +307,7 @@ class ReportCreator:
             fig_stakeholder.add_trace(go.Scatter(
                 x=[d['x_jittered'] for d in jittered_internal],
                 y=[d['y_jittered'] for d in jittered_internal],
-                text=[d['data'].type for d in jittered_internal],
+                text=[str(stakeholder_index_map[d['data'].id]) for d in jittered_internal],
                 mode='markers+text',
                 textposition='top center',
                 name='Intern',
@@ -319,7 +323,7 @@ class ReportCreator:
             fig_stakeholder.add_trace(go.Scatter(
                 x=[d['x_jittered'] for d in jittered_external],
                 y=[d['y_jittered'] for d in jittered_external],
-                text=[d['data'].type for d in jittered_external],
+                text=[str(stakeholder_index_map[d['data'].id]) for d in jittered_external],
                 mode='markers+text',
                 textposition='top center',
                 name='Extern',
@@ -335,7 +339,7 @@ class ReportCreator:
             fig_stakeholder.add_trace(go.Scatter(
                 x=[d['x_jittered'] for d in jittered_quiet],
                 y=[d['y_jittered'] for d in jittered_quiet],
-                text=[d['data'].type for d in jittered_quiet],
+                text=[str(stakeholder_index_map[d['data'].id]) for d in jittered_quiet],
                 mode='markers+text',
                 textposition='top center',
                 name='Still',
@@ -349,15 +353,15 @@ class ReportCreator:
             paper_bgcolor=COLOR_PLOT_BACKGROUND,
             xaxis=dict(
                 title='Interesse',
-                range=[0.5, 5.5],
-                tickvals=[1, 2, 3, 4, 5],
+                range=[0.3, 5.7],
+                tickvals=[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5],
                 showgrid=False,
                 zeroline=False
             ),
             yaxis=dict(
                 title='Einfluss',
-                range=[0.5, 5.5],
-                tickvals=[1, 2, 3, 4, 5],
+                range=[0.3, 5.7],
+                tickvals=[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5],
                 showgrid=False,
                 zeroline=False
             ),
@@ -467,6 +471,7 @@ class ReportCreator:
         chosen = get_chosen_topics(session)
 
         all_topics = ReportCreator.sort_by_topic_code(all_topics)
+        chosen = ReportCreator.sort_by_topic_code(chosen)
 
         rejected = [topic for topic in all_topics if topic not in chosen]
 
@@ -563,8 +568,14 @@ class ReportCreator:
         iros = get_all_iros(session)
         topics = get_chosen_type_topics(session)
 
+        topic_iro_pairs = []
         for iro in iros:
             topic = [topic for topic in topics if topic.FullTopic.id == iro.fulltopic_id][0]
+            topic_iro_pairs.append((topic, iro))
+
+        topic_iro_pairs = ReportCreator.sort_by_topic_code(topic_iro_pairs, key_func=lambda x: x[0].Topic.code)
+
+        for topic, iro in topic_iro_pairs:
             topic_string = f"(**{topic.Topic.code}**) " + topic.Topic.name
 
             if topic.SubTopic is not None:
@@ -587,7 +598,7 @@ class ReportCreator:
     @staticmethod
     def generate_iro_rating(session: Session):
         topics = get_chosen_type_topics(session)
-        topics = sorted(topics, key=lambda x: SORT_ORDER[x.Topic.code[0]])
+        topics = ReportCreator.sort_by_topic_code(topics)
 
         iros = get_all_iros(session)
         ratings = get_ratings(session)
@@ -690,9 +701,9 @@ class ReportCreator:
         return "\n\n".join(additional_info) if additional_info else ""
 
     @staticmethod
-    def calculate_jittered_data(data, x_accessor, y_accessor):
+    def calculate_jittered_data(data, x_accessor, y_accessor, x_jitter_scale=1.0, y_jitter_scale=1.0):
         counts = {}
-        jitter_factor = 0.05
+        jitter_factor = 0.15
         jittered_data = []
 
         for d in data:
@@ -722,11 +733,12 @@ class ReportCreator:
                 count = counts[key]
                 counts[key] = count + 1
 
-                offset = (count * jitter_factor) - (jitter_factor * (counts[key] - 1) / 2)
-                sign = -1 if count % 2 == 0 else 1
+                steps = (count + 1) // 2
+                sign = 1 if count % 2 != 0 else -1
+                offset = steps * jitter_factor / 2
 
-                x_jittered = x_num + sign * offset
-                y_jittered = y_num + sign * offset
+                x_jittered = x_num + sign * offset * x_jitter_scale
+                y_jittered = y_num + sign * offset * y_jitter_scale
 
             jittered_data.append({
                 "data": d,
@@ -742,6 +754,8 @@ class ReportCreator:
             reporting_standard_value = get_chosen_type(session).type.value
 
         matrix_data = get_matrix(session)
+        matrix_data = ReportCreator.sort_by_topic_code(matrix_data, key_func=lambda x: x.get('code', ''))
+
         jittered_matrix_data = ReportCreator.calculate_jittered_data(
             matrix_data,
             lambda d: d['external_impact'],
@@ -800,18 +814,18 @@ class ReportCreator:
             paper_bgcolor=COLOR_PLOT_BACKGROUND,
             xaxis=dict(
                 title=dict(text='Inside-Out', font=dict(size=18)),
-                range=[-0.3, 5.3],
+                range=[-0.5, 5.5],
                 showgrid=True,
                 zeroline=True,
-                dtick=0.5,
+                tickvals=[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5],
                 fixedrange=True
             ),
             yaxis=dict(
                 title=dict(text='Outside-In', font=dict(size=18)),
-                range=[-0.3, 5.3],
+                range=[-0.5, 5.5],
                 showgrid=True,
                 zeroline=True,
-                dtick=0.5,
+                tickvals=[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5],
                 fixedrange=True
             ),
             shapes=[
@@ -857,6 +871,11 @@ class ReportCreator:
     @staticmethod
     def generate_sustainability_section(session: Session):
         essential_topics = get_essential_topics(session)
+
+        essential_topics = ReportCreator.sort_by_topic_code(
+            essential_topics,
+            key_func=lambda x: x.topic_name[1:].split(')')[0] if x.topic_name and x.topic_name.startswith('(') else ""
+        )
 
         table_data = [
             ["**Wesentliches Thema**", "**Ziele**", "**Aufgaben/ Maßnahmen**", "**Verantwortlichkeiten**",
@@ -905,6 +924,11 @@ class ReportCreator:
                         strategy_text += f"    - **{sub_name}**: {sub_description}{sub_status_text}\n\n"
 
         risk_details = get_risk_details(session)
+        risk_details = ReportCreator.sort_by_topic_code(
+            risk_details,
+            key_func=lambda x: x.topic_name[1:].split(')')[0] if x.topic_name and x.topic_name.startswith('(') else ""
+        )
+
         risk_table_data = [
             ["**Bereich**", "**Risikobezeichnung**", "**Ausmaß**", "**Eintrittswahrscheinlichkeit**",
              "**Geplante Maßnahmen**", "**Notizen**"]
@@ -962,31 +986,44 @@ class ReportCreator:
                     layer="below"
                 ))
 
+        jittered_risks = ReportCreator.calculate_jittered_data(
+            risks,
+            lambda r: r.risk_probability,
+            lambda r: r.risk_impact,
+            x_jitter_scale=20.0
+        )
+
         marker_colors = []
         marker_texts = []
-        for r in risks:
-            if r.risk_probability is None or r.risk_impact is None:
+        x_values = []
+        y_values = []
+
+        for jittered_risk in jittered_risks:
+            risk = jittered_risk['data']
+            if risk.risk_probability is None or risk.risk_impact is None:
                 continue
 
-            col = min(int(r.risk_probability / 20), 4)
-            row = int(r.risk_impact) - 1
+            col = min(int(risk.risk_probability / 20), 4)
+            row = int(risk.risk_impact) - 1
 
             row = max(0, min(row, 4))
 
             marker_colors.append(matrix_colors[row][col])
 
             text = ""
-            if r.topic_name and "(" in r.topic_name and ")" in r.topic_name:
-                start = r.topic_name.find("(") + 1
-                end = r.topic_name.find(")")
-                text = r.topic_name[start:end]
+            if risk.topic_name and "(" in risk.topic_name and ")" in risk.topic_name:
+                start = risk.topic_name.find("(") + 1
+                end = risk.topic_name.find(")")
+                text = risk.topic_name[start:end]
             marker_texts.append(text)
+            x_values.append(jittered_risk['x_jittered'])
+            y_values.append(jittered_risk['y_jittered'])
 
         fig = go.Figure()
 
         fig.add_trace(go.Scatter(
-            x=[r.risk_probability for r in risks],
-            y=[r.risk_impact for r in risks],
+            x=x_values,
+            y=y_values,
             mode='markers+text',
             text=marker_texts,
             textposition='top center',
@@ -1006,7 +1043,7 @@ class ReportCreator:
                     text='<b>Eintrittswahrscheinlichkeit</b>',
                     font=dict(size=22, color='black')
                 ),
-                range=[0, 100],
+                range=[-5, 105],
                 ticksuffix='%',
                 showgrid=False,
                 zeroline=False,
@@ -1018,7 +1055,7 @@ class ReportCreator:
                     text='<b>Auswirkung</b>',
                     font=dict(size=22, color='black')
                 ),
-                range=[0.5, 5.5],
+                range=[0.3, 5.7],
                 tickvals=[1, 2, 3, 4, 5],
                 showgrid=False,
                 zeroline=False,
@@ -1101,9 +1138,12 @@ class ReportCreator:
         return tables.get("Umwelt", ""), tables.get("Soziales", ""), tables.get("Unternehmensführung", "")
 
     @staticmethod
-    def sort_by_topic_code(objects):
+    def sort_by_topic_code(objects, key_func=None):
         def get_sort_key(obj):
-            code = obj.Topic.code
+            if key_func:
+                code = key_func(obj)
+            else:
+                code = obj.Topic.code
 
             letter = code[0] if code else ""
             number = int(code[1:]) if len(code) > 1 and code[1:].isdigit() else 0
