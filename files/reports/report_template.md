@@ -54,7 +54,6 @@ Diese teilen sich wie folgt auf:
 {own_topics_text}
 <br/>
 
-Begründung, warum die anderen Themen aussortiert wurden: <br/>
 
 {table_rejected_topics}
 

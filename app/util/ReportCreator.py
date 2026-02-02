@@ -30,8 +30,8 @@ from app.ratings.routes.rating_routes import get_ratings
 from app.sustainability.routes.essential_topic_routes import get_essential_topics
 from app.sustainability.routes.risk_management_routes import get_risk_details
 from app.topics.models.topics import TopicType
-from app.topics.routes.topic_routes import get_chosen_topics, get_chosen_type
-from app.util.data_helpers import get_chosen_type_topics, get_matrix
+from app.topics.routes.topic_routes import get_chosen_type
+from app.util.data_helpers import get_chosen_type_topics, get_matrix, sort_by_topic_code
 
 with open("files/reports/report_template.md", "r") as file:
     template = file.read()
@@ -40,10 +40,6 @@ COLOR_ENVIRONMENT = "#B01E45"
 COLOR_SOCIAL = "#71b127"
 COLOR_GOVERNANCE = "#3892B0"
 FOCUS_COLORS = [COLOR_ENVIRONMENT, COLOR_SOCIAL, COLOR_GOVERNANCE]
-
-COLOR_STAKEHOLDER_INTERNAL = "rgb(75, 192, 192)"
-COLOR_STAKEHOLDER_EXTERNAL = "rgb(255, 159, 64)"
-COLOR_STAKEHOLDER_QUIET = "rgb(153, 102, 255)"
 
 COLOR_PLOT_BACKGROUND = "white"
 
@@ -141,13 +137,14 @@ class ReportCreator:
         render_matrix = f"![]({matrix_image_path})"
 
         if reporting_standard_value in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
-            matrix_section = f"{render_matrix}\n\n{matrix_table}\n\nBemerkungen: {remark if remark else ''}"
+            matrix_section = f"{render_matrix}\n\n{matrix_table} \n\n <br/> \n\n Bemerkungen: {remark if remark else ''}"
         else:
             matrix_section = (
-                "Um den Schwellenwert festzulegen, wird ein einfaches Bewertungsschema der Skalen 1 bis 5 verwendet. <br/>\n"
+                "Um den Schwellenwert festzulegen, wird ein einfaches Bewertungsschema der Skalen 1 bis 5 verwendet."
                 "1 = sehr gering, 2 = gering, 3 = mittel, 4 = hoch, 5 = sehr hoch.\n\n"
                 f"{render_matrix}\n\n"
-                f"{matrix_table}\n\n"
+                f"{matrix_table}"
+                f"\n\n <br/> \n\n"
                 f"Begründung Schwellenwert Inside-Out: {explanation_inside_out if explanation_inside_out else ''}\n\n"
                 f"Begründung Schwellenwert Outside-In: {explanation_outside_in if explanation_outside_in else ''}"
             )
@@ -233,6 +230,7 @@ class ReportCreator:
 
         profile_data: list = [
             ["**Angaben**", "**Vom Unternehmen auszufüllen**"],
+            ["Angabe Berichtspflicht", "Freiwillig" if profile.voluntary_report else "Pflicht"],
             ["Unternehmensname", profile.company_name if profile.company_name else ""],
             ["Rechtsform", profile.legal_form if profile.legal_form else ""],
             ["Mitarbeiterzahl", str(profile.employee_count) if profile.employee_count else ""],
@@ -240,6 +238,7 @@ class ReportCreator:
             ["Bilanzsumme", str(profile.balance_sum) if profile.balance_sum else ""],
             ["Branche / NACE-Code", profile.industry if profile.industry else ""],
             ["Sitz der Firma bzw. Standorte", profile.sites if profile.sites else ""],
+            ["Unternehmensstruktur", profile.company_structure if profile.company_structure else ""],
             ["Kontaktinformationen",
              profile.contact_information.replace("\n", "   ") if profile.contact_information else ""],
             ["Produkte / Dienstleistungen", profile.products_services if profile.products_services else ''],
@@ -311,7 +310,7 @@ class ReportCreator:
                 mode='markers+text',
                 textposition='top center',
                 name='Intern',
-                marker=dict(size=12, color=COLOR_STAKEHOLDER_INTERNAL),
+                marker=dict(size=12, color=COLOR_ENVIRONMENT),
             ))
 
         if external_stakeholders:
@@ -327,7 +326,7 @@ class ReportCreator:
                 mode='markers+text',
                 textposition='top center',
                 name='Extern',
-                marker=dict(size=12, color=COLOR_STAKEHOLDER_EXTERNAL),
+                marker=dict(size=12, color=COLOR_SOCIAL),
             ))
 
         if quiet_stakeholders:
@@ -343,7 +342,7 @@ class ReportCreator:
                 mode='markers+text',
                 textposition='top center',
                 name='Still',
-                marker=dict(size=12, color=COLOR_STAKEHOLDER_QUIET),
+                marker=dict(size=12, color=COLOR_GOVERNANCE),
             ))
 
         fig_stakeholder.update_layout(
@@ -468,21 +467,20 @@ class ReportCreator:
             reporting_standard = "ESRS"
 
         all_topics = get_chosen_type_topics(session)
-        chosen = get_chosen_topics(session)
-
-        all_topics = ReportCreator.sort_by_topic_code(all_topics)
-        chosen = ReportCreator.sort_by_topic_code(chosen)
-
-        rejected = [topic for topic in all_topics if topic not in chosen]
+        all_topics = sort_by_topic_code(all_topics)
 
         if reporting_standard_value in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
             custom = [topic for topic in all_topics if topic.FullTopic.type == TopicType.VSME_CUSTOM]
-            num_standard_topics = len([topic for topic in all_topics if topic.FullTopic.type != TopicType.VSME_CUSTOM])
+            standard_topics = [topic for topic in all_topics if topic.FullTopic.type != TopicType.VSME_CUSTOM]
         else:
             custom = [topic for topic in all_topics if topic.SubTopic is None]
-            num_standard_topics = len([topic for topic in all_topics if topic.SubTopic is not None])
+            standard_topics = [topic for topic in all_topics if topic.SubTopic is not None]
 
-        chosen = [topic for topic in chosen if topic not in custom]
+        rejected = [topic for topic in standard_topics if topic.FullTopic.status != 1]
+
+        chosen = [topic for topic in standard_topics if topic.FullTopic.status == 1]
+
+        num_standard_topics = len(standard_topics)
 
         table_selected = [
             ["**Environment (E)**", "**Social (S)**", "**Governance (G)**"]
@@ -534,26 +532,33 @@ class ReportCreator:
 
             text_custom += ReportCreator.create_markdown_table(table_custom)
 
-        table_rejected = [
-            ["Thema", "Begründung"]
-        ]
+        if not rejected:
+            table_rejected = "Keine Themen ausgeschlossen."
+        else:
+            table_rejected = "Begründung, warum die anderen Themen aussortiert wurden: \n\n"
+            table_rejected_data = [
+                ["Thema", "Begründung"]
+            ]
 
-        for topic in rejected:
-            full_topic = f"(**{topic.Topic.code}**) " + topic.Topic.name
+            for topic in rejected:
+                full_topic = f"(**{topic.Topic.code}**) " + topic.Topic.name
 
-            if topic.SubTopic is not None:
-                full_topic += f": {topic.SubTopic.name}"
+                if topic.SubTopic is not None:
+                    full_topic += f": {topic.SubTopic.name}"
 
-            if topic.SubSubTopic is not None:
-                full_topic += f": {topic.SubSubTopic.name}"
+                if topic.SubSubTopic is not None:
+                    full_topic += f": {topic.SubSubTopic.name}"
 
-            table_rejected.append([full_topic, topic.FullTopic.comment if topic.FullTopic.comment is not None else ""])
+                table_rejected_data.append(
+                    [full_topic, topic.FullTopic.comment if topic.FullTopic.comment is not None else ""])
+
+            table_rejected += ReportCreator.create_markdown_table(table_rejected_data)
 
         return (num_standard_topics,
                 len(chosen),
                 ReportCreator.create_markdown_table(table_selected),
                 text_custom,
-                ReportCreator.create_markdown_table(table_rejected),
+                table_rejected,
                 reporting_standard, reporting_standard_value)
 
     @staticmethod
@@ -573,7 +578,7 @@ class ReportCreator:
             topic = [topic for topic in topics if topic.FullTopic.id == iro.fulltopic_id][0]
             topic_iro_pairs.append((topic, iro))
 
-        topic_iro_pairs = ReportCreator.sort_by_topic_code(topic_iro_pairs, key_func=lambda x: x[0].Topic.code)
+        topic_iro_pairs = sort_by_topic_code(topic_iro_pairs, key_func=lambda x: x[0].Topic.code)
 
         for topic, iro in topic_iro_pairs:
             topic_string = f"(**{topic.Topic.code}**) " + topic.Topic.name
@@ -598,7 +603,7 @@ class ReportCreator:
     @staticmethod
     def generate_iro_rating(session: Session):
         topics = get_chosen_type_topics(session)
-        topics = ReportCreator.sort_by_topic_code(topics)
+        topics = sort_by_topic_code(topics)
 
         iros = get_all_iros(session)
         ratings = get_ratings(session)
@@ -754,7 +759,7 @@ class ReportCreator:
             reporting_standard_value = get_chosen_type(session).type.value
 
         matrix_data = get_matrix(session)
-        matrix_data = ReportCreator.sort_by_topic_code(matrix_data, key_func=lambda x: x.get('code', ''))
+        matrix_data = sort_by_topic_code(matrix_data, key_func=lambda x: x.get('code', ''))
 
         jittered_matrix_data = ReportCreator.calculate_jittered_data(
             matrix_data,
@@ -872,7 +877,7 @@ class ReportCreator:
     def generate_sustainability_section(session: Session):
         essential_topics = get_essential_topics(session)
 
-        essential_topics = ReportCreator.sort_by_topic_code(
+        essential_topics = sort_by_topic_code(
             essential_topics,
             key_func=lambda x: x.topic_name[1:].split(')')[0] if x.topic_name and x.topic_name.startswith('(') else ""
         )
@@ -924,7 +929,7 @@ class ReportCreator:
                         strategy_text += f"    - **{sub_name}**: {sub_description}{sub_status_text}\n\n"
 
         risk_details = get_risk_details(session)
-        risk_details = ReportCreator.sort_by_topic_code(
+        risk_details = sort_by_topic_code(
             risk_details,
             key_func=lambda x: x.topic_name[1:].split(')')[0] if x.topic_name and x.topic_name.startswith('(') else ""
         )
@@ -1138,32 +1143,20 @@ class ReportCreator:
         return tables.get("Umwelt", ""), tables.get("Soziales", ""), tables.get("Unternehmensführung", "")
 
     @staticmethod
-    def sort_by_topic_code(objects, key_func=None):
-        def get_sort_key(obj):
-            if key_func:
-                code = key_func(obj)
-            else:
-                code = obj.Topic.code
-
-            letter = code[0] if code else ""
-            number = int(code[1:]) if len(code) > 1 and code[1:].isdigit() else 0
-
-            letter_priority = {"E": 0, "S": 1, "G": 2}.get(letter, 3)
-
-            return letter_priority, number
-
-        return sorted(objects, key=get_sort_key)
-
-    @staticmethod
     def create_markdown_table(data):
         if not data or len(data) < 2:
             return ""
 
-        md_table = "| " + " | ".join(data[0]) + " |\n"
+        def clean_cell(cell):
+            return str(cell).replace("\n", "<br>").replace("\r", "")
 
-        md_table += "| " + " | ".join(["---"] * len(data[0])) + " |\n"
+        cleaned_data = [[clean_cell(cell) for cell in row] for row in data]
 
-        for row in data[1:]:
+        md_table = "| " + " | ".join(cleaned_data[0]) + " |\n"
+
+        md_table += "| " + " | ".join(["---"] * len(cleaned_data[0])) + " |\n"
+
+        for row in cleaned_data[1:]:
             md_table += "| " + " | ".join(row) + " |\n"
 
         return md_table
