@@ -104,7 +104,7 @@ async def check_auth(request: Request, call_next):
         if not rsa_key:
             return Response(status_code=401, content="Unable to find matching key")
 
-        issuer = f"{KEYCLOAK_BASE_URL}/realms/{KEYCLOAK_REALM}"
+        issuer = f"{KEYCLOAK_BASE_URL if 'wilma-keycloak' not in KEYCLOAK_BASE_URL else 'http://keycloak.localhost'}/realms/{KEYCLOAK_REALM}"
 
         payload = jwt.decode(
             token,
