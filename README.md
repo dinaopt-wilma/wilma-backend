@@ -1,4 +1,7 @@
-# wilma-backend
+# Wilma Backend
+This is Wilma Backend, ready to serve!
+
+If you want a hassle-free, default setup, please consider taking a look at the bootstrap repository.
 
 ## This project can be used in two distinct modes
 
@@ -38,17 +41,12 @@ The database migrations are done with alembic. To update your database,
 change the `sqlalchemy.url` in `alembic.ini` and run:
 > alembic upgrade head
 
-Set up your environment with the following variables:
-
-- `DB_URL` the url of your database
+Set up your environment as defined in the [template](.env.template).
 
 If you don't have a database and need one for testing, run:
-> sh files/db_setup.sh
+> make setup
 
-This is **for development only**
-
-To fill the database, run:
-> python db_setup.py
+This requires `make` installed on the system is **for development only**
 
 After the setup is done, run:
 > fastapi dev app/main.py
@@ -62,10 +60,18 @@ If you wish to deploy this app, please refer to the [docker](#Docker) section.
 Environment:
 
 - `DB_URL`: url of your database. The image has a preset to a postgres running as a container
-  on the same host, port 5432, resolved by host.docker.internal
-
-Note that host.docker.internal may not work on Linux machines. If that's the case, it needs to be
-exposed via the --add-host flag.
+  on the same host, port 5432, resolved by the default Docker IP pointing to the host (172.17.0.1).
+- `SMTP_SERVER`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_TARGET_ADDRESS` are used for Wilma's contact form.
+  They can be ignored if the contact form won't be used.
+- `AUTH_CHECK` : 'true' or 'false', determines if the backend should check for and validate a Bearer Token in all
+  requests. Default is 'true'.
+- `MULTIUSER` : 'true' or 'false', determines whether Wilma will be used with one central database or will need a
+  database per user. If this option is 'true', the container requires access to the host's Docker socket. Consult the
+  first section on how to do that.
+- `KEYCLOAK_BASE_URL`, `KEYCLOAK_REALM`, and `KEYCLOAK_CLIENT_ID` are required if `AUTH_CHECK` is true. They should
+  point to the keycloak used for authentication in Wilma. If a different authentication method is desired, then the code
+  in [main.py](/app/main.py) needs to be adjusted. `KEYCLOAK_REALM` defaults to "wilma" and `KEYCLOAK_CLIENT_ID`
+  defaults to "wilma-frontend".
 
 Build:
 
@@ -79,9 +85,10 @@ Run:
 docker run -d -it --name wilma-backend -p 8000:8000 wilma/backend
 ```
 
-## Some useful commands
+...and append your environment choices with the `-e` flag.
 
-To let alembic automatically detect model changes and create a migration, run:
+## Some useful commands for developers
+
+To let alembic automatically detect model changes and create a migration, add the path to the new model to
+`migrations/env.py`, then run:
 > alembic revision --autogenerate -m "message"
-
-*After* adding the path to `migrations/env.py`
