@@ -9,6 +9,7 @@ from app.ratings.models.rating import Rating
 from app.sustainability.models.risk_management import RiskDetailView, RiskDetail
 from app.topics.models.topics import Topic, FullTopic, SubTopic
 from app.util.crud_helpers import update_model
+from app.util.data_helpers import sort_by_topic_code
 
 router = APIRouter(prefix="/risk-details", tags=["risk-details"])
 
@@ -24,17 +25,17 @@ def get_risk_details(session: Session = Depends(get_session)):
         .outerjoin(Rating, IRO.id == Rating.iro_id)
         .outerjoin(SubTopic, FullTopic.sub_topic_id == SubTopic.id)
         .where(IRO.type == IROType.Risiko)
-        .where(RiskDetail.is_active == True)
-        .order_by(RiskDetail.id))
+        .where(RiskDetail.is_active == True))
 
     results = session.exec(statement).all()
+    results = sort_by_topic_code(results, key_func=lambda x: x[2])
 
     risk_details_view = []
     for essential_topic, topic_name, topic_code, iro_text, rating_impact, rating_probability, subtopic_name in results:
         risk_data = essential_topic.model_dump()
         risk_data['is_active'] = bool(essential_topic.is_active)
         risk_read = RiskDetailView.model_validate(risk_data)
-        risk_read.topic_name = f"({topic_code}) {topic_name} - {subtopic_name}"
+        risk_read.topic_name = f"({topic_code}) {topic_name} - {subtopic_name}" if subtopic_name else f"({topic_code}) {topic_name}"
         risk_read.iro_text = iro_text
         risk_read.risk_impact = rating_impact
         risk_read.risk_probability = rating_probability
