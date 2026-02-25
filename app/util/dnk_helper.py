@@ -2,6 +2,7 @@ import os
 from collections import defaultdict
 
 from dotenv import load_dotenv, find_dotenv
+from openpyxl.reader.excel import load_workbook
 from sqlalchemy import create_engine
 from sqlmodel import Session
 
@@ -62,7 +63,32 @@ def generate_dnk_file(session: Session):
                     relevant_topics.append(entry)
                     break
 
-    print(relevant_topics)
+    wb = load_workbook(TEMPLATE)
+    sheet = wb.active
+
+    last_topic = ""
+    last_sub_topic = ""
+
+    for topic in relevant_topics:
+        for row in sheet.iter_rows(min_row=6):
+            cur_topic = row[0].value.replace("\n", "").replace("ESRS ", "") or last_topic
+            last_topic = cur_topic
+
+            cur_sub_topic = row[1].value or last_sub_topic
+            last_sub_topic = cur_sub_topic
+
+            topic_match = topic["topic"]["name"] in last_topic
+            sub_topic_match = last_sub_topic == topic["sub_topic"]["name"]
+            sub_sub_topic = topic["sub_sub_topic"]
+            sub_sub_topic_match = (
+                    sub_sub_topic is None or row[2].value == sub_sub_topic["name"]
+            )
+
+            if topic_match and sub_topic_match and sub_sub_topic_match:
+                row[4].value = "ja"
+                break
+
+    wb.save("output.xlsx")
 
 
 if __name__ == "__main__":
