@@ -1,5 +1,6 @@
 import os
 from collections import defaultdict
+from io import BytesIO
 
 from dotenv import load_dotenv, find_dotenv
 from openpyxl.reader.excel import load_workbook
@@ -11,7 +12,7 @@ from app.matrix.routes.matrix_routes import get_matrix, get_threshold
 
 load_dotenv(find_dotenv())
 
-TEMPLATE = "../../files/dnk.xlsx"
+TEMPLATE = "./files/dnk.xlsx"
 
 
 def generate_dnk_file(session: Session):
@@ -88,7 +89,11 @@ def generate_dnk_file(session: Session):
                 row[4].value = "ja"
                 break
 
-    wb.save("output.xlsx")
+    buffer = BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+
+    return buffer
 
 
 if __name__ == "__main__":
