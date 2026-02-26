@@ -72,10 +72,10 @@ def generate_dnk_file(session: Session):
 
     for topic in relevant_topics:
         for row in sheet.iter_rows(min_row=6):
-            cur_topic = row[0].value.replace("\n", "").replace("ESRS ", "") or last_topic
+            cur_topic = row[0].value.replace("\n", "").replace("ESRS ", "") if row[0].value is not None else last_topic
             last_topic = cur_topic
 
-            cur_sub_topic = row[1].value or last_sub_topic
+            cur_sub_topic = row[1].value if row[1].value is not None else last_sub_topic
             last_sub_topic = cur_sub_topic
 
             topic_match = topic["topic"]["name"] in last_topic
