@@ -1,3 +1,4 @@
+import re
 from sqlmodel import Session
 from sqlmodel import select
 
@@ -222,3 +223,34 @@ def refresh_all_risk_details(session: Session):
         session.add(new_risk_detail)
 
     session.commit()
+
+
+def sort_by_topic_code(objects, key_func=None):
+    def get_sort_key(obj):
+        if key_func:
+            code = key_func(obj)
+        else:
+            code = obj.Topic.code
+
+        if not code:
+            return 4, "", 0, ""
+
+        letter = code[0]
+        letter_priority = {"E": 0, "S": 1, "G": 2}.get(letter, 3)
+
+        suffix = code[1:]
+        if suffix.startswith('-'):
+            suffix = suffix[1:]
+
+        match = re.match(r"^([A-Za-z]*)(\d*)(.*)$", suffix)
+        if match:
+            prefix = match.group(1)
+            number_str = match.group(2)
+            number = int(number_str) if number_str else 0
+            remainder = match.group(3)
+
+            return letter_priority, prefix, number, remainder
+
+        return letter_priority, suffix, 0, ""
+
+    return sorted(objects, key=get_sort_key)

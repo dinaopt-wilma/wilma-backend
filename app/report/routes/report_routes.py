@@ -3,9 +3,11 @@ import os.path
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import FileResponse
 from sqlmodel import Session
+from starlette.responses import StreamingResponse
 
 from app.database import get_session, user_id_context
 from app.util.ReportCreator import ReportCreator
+from app.util.dnk_helper import generate_dnk_file
 
 router = APIRouter(prefix='/reports', tags=['reports'])
 
@@ -16,6 +18,16 @@ FORMAT_INFO = {
     "tex": {"ext": "tex", "media_type": "application/x-tex"},
     "md": {"ext": "md", "media_type": "text/markdown"}
 }
+
+
+@router.get('/dnk')
+async def get_dnk_report(session: Session = Depends(get_session)):
+    buffer = generate_dnk_file(session)
+    return StreamingResponse(
+        buffer,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=dnk_export.xlsx"}
+    )
 
 
 @router.get('/generate')
