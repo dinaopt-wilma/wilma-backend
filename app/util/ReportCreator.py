@@ -310,7 +310,7 @@ class ReportCreator:
                 mode='markers+text',
                 textposition='top center',
                 name='Intern',
-                marker=dict(size=12, color=COLOR_ENVIRONMENT),
+                marker=dict(size=12, color=COLOR_ENVIRONMENT, line=dict(width=1, color="black")),
             ))
 
         if external_stakeholders:
@@ -326,7 +326,7 @@ class ReportCreator:
                 mode='markers+text',
                 textposition='top center',
                 name='Extern',
-                marker=dict(size=12, color=COLOR_SOCIAL),
+                marker=dict(size=12, color=COLOR_SOCIAL, line=dict(width=1, color="black")),
             ))
 
         if quiet_stakeholders:
@@ -342,7 +342,7 @@ class ReportCreator:
                 mode='markers+text',
                 textposition='top center',
                 name='Still',
-                marker=dict(size=12, color=COLOR_GOVERNANCE),
+                marker=dict(size=12, color=COLOR_GOVERNANCE, line=dict(width=1, color="black")),
             ))
 
         fig_stakeholder.update_layout(
@@ -783,7 +783,7 @@ class ReportCreator:
                 textposition='top center',
                 textfont=dict(color='black', size=10),
                 name='Environment',
-                marker=dict(size=18, color=COLOR_ENVIRONMENT, symbol='circle'),
+                marker=dict(size=18, color=COLOR_ENVIRONMENT, symbol='circle', line=dict(width=1, color="black")),
             ))
 
         if social_data:
@@ -795,7 +795,7 @@ class ReportCreator:
                 textposition='top center',
                 textfont=dict(color='black', size=10),
                 name='Social',
-                marker=dict(size=18, color=COLOR_SOCIAL, symbol='circle'),
+                marker=dict(size=18, color=COLOR_SOCIAL, symbol='circle', line=dict(width=1, color="black")),
             ))
 
         if governance_data:
@@ -807,7 +807,7 @@ class ReportCreator:
                 textposition='top center',
                 textfont=dict(color='black', size=10),
                 name='Governance',
-                marker=dict(size=18, color=COLOR_GOVERNANCE, symbol='circle'),
+                marker=dict(size=18, color=COLOR_GOVERNANCE, symbol='circle', line=dict(width=1, color="black")),
             ))
 
         fig.update_layout(
