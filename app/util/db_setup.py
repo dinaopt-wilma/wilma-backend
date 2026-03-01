@@ -8,6 +8,7 @@ from app.matrix.models.matrix import Threshold
 from app.preparation.models.preparation import CompanyProfile
 from app.preparation.models.strategy import StrategyCategory, StrategyPoint
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
+from app.util.data_helpers import refresh_essential_topics
 
 load_dotenv(find_dotenv())
 
@@ -324,6 +325,11 @@ def prefill_strategy_point(engine) -> None:
              strategy_point6, strategy_point7, strategy_point8, strategy_point9, strategy_point10, strategy_point11,
              strategy_point12, strategy_point13, strategy_point14, strategy_point15])
         session.commit()
+
+def update_essential_topics(engine):
+    with (Session(engine) as session):
+        refresh_essential_topics(session)
+        print("Refreshed essential topics")
 
 
 if __name__ == '__main__':

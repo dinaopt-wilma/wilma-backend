@@ -84,7 +84,7 @@ def get_matrix(session: Session):
                 external_values.append(value)
 
         financial_impact = max(financial_values) if financial_values else 0
-        external_impact = sum(external_values) / len(external_values) if external_values else 0
+        external_impact = max(external_values) if external_values else 0
 
         if financial_impact != 0 or external_impact != 0:
             final_results.append({
