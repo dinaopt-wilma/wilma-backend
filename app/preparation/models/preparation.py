@@ -1,4 +1,14 @@
+from typing import Optional
+from enum import Enum
 from sqlmodel import SQLModel, Field
+
+
+class Weight(int, Enum):
+    very_low = 1
+    low = 2
+    medium = 3
+    high = 4
+    very_high = 5
 
 
 class CompanyProfile(SQLModel, table=True):
@@ -41,13 +51,25 @@ class CommunicationPlan(SQLModel, table=True):
     comment: str = Field(default=None, nullable=True)
 
 
-class CorporateAnalysis(SQLModel, table=True):
+class InternalStrength(SQLModel, table=True):
     id: int = Field(default=None, primary_key=True)
-    internalStrength: str = Field()
-    internalWeakness: str = Field()
+    internalStrength: Optional[str] = Field(default=None, nullable=True)
+    weight: Optional[Weight] = Field(default=None, nullable=True)
 
 
-class EnvironmentalAnalysis(SQLModel, table=True):
+class InternalWeakness(SQLModel, table=True):
     id: int = Field(default=None, primary_key=True)
-    externalChance: str = Field(default=None, nullable=True)
-    externalRisk: str = Field(default=None, nullable=True)
+    internalWeakness: Optional[str] = Field(default=None, nullable=True)
+    weight: Optional[Weight] = Field(default=None, nullable=True)
+
+
+class ExternalChance(SQLModel, table=True):
+    id: int = Field(default=None, primary_key=True)
+    externalChance: Optional[str] = Field(default=None, nullable=True)
+    weight: Optional[Weight] = Field(default=None, nullable=True)
+
+
+class ExternalRisk(SQLModel, table=True):
+    id: int = Field(default=None, primary_key=True)
+    externalRisk: Optional[str] = Field(default=None, nullable=True)
+    weight: Optional[Weight] = Field(default=None, nullable=True)
