@@ -30,15 +30,19 @@ Nachhaltigkeitssteuerung.
 
 #### Unternehmensanalyse
 
-{table_company_analysis_1}
+{table_internal_strength}
+
+{table_internal_weakness}
 
 #### Umfeldanalyse
 
-{table_company_analysis_2}
+{table_external_chance}
+
+{table_external_risk}
 
 #### SWOT-Analyse
 
-{table_company_analysis_3}
+{table_company_analysis_swot}
 
 ## Wesentlichkeitsanalyse
 

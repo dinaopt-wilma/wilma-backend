@@ -15,14 +15,16 @@ from app.iros.routes.iro_routes import get_all_iros
 from app.matrix.models.matrix import Threshold
 from app.matrix.routes.matrix_routes import get_threshold
 from app.preparation.models.preparation import CompanyProfile, WorkGroup, CommunicationPlan, \
-    CorporateAnalysis, EnvironmentalAnalysis
+    InternalStrength, InternalWeakness, ExternalChance, ExternalRisk
 from app.preparation.models.stakeholder import Stakeholder, StakeholderCategory
 from app.preparation.models.strategy import StrategyCategory
 from app.preparation.models.swot import SwotAnalysisPoint
 from app.preparation.routes.communication_plan_routes import crud as com_plan_crud
 from app.preparation.routes.company_profile_routes import get_company_profile
-from app.preparation.routes.corporate_analysis_routes import crud as cor_analysis_crud
-from app.preparation.routes.environmental_analysis_routes import crud as environmental_analysis_crud
+from app.preparation.routes.internal_strength_routes import crud as internal_strength_crud
+from app.preparation.routes.internal_weakness_routes import crud as internal_weakness_crud
+from app.preparation.routes.external_chance_routes import crud as external_chance_crud
+from app.preparation.routes.external_risk_routes import crud as external_risk_crud
 from app.preparation.routes.stakeholder_routes import crud as stakeholder_crud
 from app.preparation.routes.swot_analysis_routes import crud as swot_analysis_crud
 from app.preparation.routes.workgroup_routes import crud as workgroup_crud
@@ -49,6 +51,14 @@ COLOR_TEXT_LIGHT = "rgba(150, 150, 150, 0.7)"
 COLOR_THRESHOLD_LINE = "gray"
 
 SORT_ORDER = {"E": 0, "S": 1, "G": 2}
+
+WEIGHT_TRANSLATION = {
+    "very_low": "Sehr niedrig",
+    "low": "Niedrig",
+    "medium": "Mittel",
+    "high": "Hoch",
+    "very_high": "Sehr hoch"
+}
 
 
 class ReportCreator:
@@ -97,9 +107,11 @@ class ReportCreator:
          table_work_group,
          table_stakeholder,
          table_timeplan,
-         table_company_analysis_1,
-         table_company_analysis_2,
-         table_company_analysis_3,
+         table_internal_strength,
+         table_internal_weakness,
+         table_external_chance,
+         table_external_risk,
+         table_company_analysis_swot,
          plot_stakeholder) = ReportCreator.generate_prep_section(
             session)
 
@@ -164,9 +176,11 @@ class ReportCreator:
             num_standard_topics=num_standard_topics,
             plot_stakeholder=plot_stakeholder,
             table_timeplan=table_timeplan,
-            table_company_analysis_1=table_company_analysis_1,
-            table_company_analysis_2=table_company_analysis_2,
-            table_company_analysis_3=table_company_analysis_3,
+            table_internal_strength=table_internal_strength,
+            table_internal_weakness=table_internal_weakness,
+            table_external_chance=table_external_chance,
+            table_external_risk=table_external_risk,
+            table_company_analysis_swot=table_company_analysis_swot,
             img_schema=img_schema,
             table_company_profile=table_company_profile,
             table_work_group=table_work_group,
@@ -406,33 +420,53 @@ class ReportCreator:
 
         communication_plan_table = ReportCreator.create_markdown_table(communication_plan_data)
 
-        corporate_analyses: list[CorporateAnalysis] = cor_analysis_crud.get_all(session)
-
-        corporate_analysis_data = [
-            ["**Welche Stärken hat Ihr Unternehmen?**", "**Welche Schwächen hat Ihr Unternehmen?**"]
+        internal_strengths: list[InternalStrength] = internal_strength_crud.get_all(session)
+        internal_strength_data = [
+            ["**Welche Stärken hat Ihr Unternehmen?**", "**Gewichtung**"]
         ]
-
-        for analysis in corporate_analyses:
-            corporate_analysis_data.append([
-                analysis.internalStrength,
-                analysis.internalWeakness
+        for strength in internal_strengths:
+            weight_value = WEIGHT_TRANSLATION.get(strength.weight.name, "-") if strength.weight else "-"
+            internal_strength_data.append([
+                strength.internalStrength if strength.internalStrength else "",
+                weight_value
             ])
+        table_internal_strength = ReportCreator.create_markdown_table(internal_strength_data)
 
-        table_company_analysis_1 = ReportCreator.create_markdown_table(corporate_analysis_data)
-
-        environmental_analyses: list[EnvironmentalAnalysis] = environmental_analysis_crud.get_all(session)
-
-        environmental_analysis_data = [
-            ["**Welche Chancen bietet das Umfeld?**", "**Welche Risiken birgt das Umfeld?**"]
+        internal_weaknesses: list[InternalWeakness] = internal_weakness_crud.get_all(session)
+        internal_weakness_data = [
+            ["**Welche Schwächen hat Ihr Unternehmen?**", "**Gewichtung**"]
         ]
-
-        for analysis in environmental_analyses:
-            environmental_analysis_data.append([
-                analysis.externalChance if analysis.externalChance else "",
-                analysis.externalRisk if analysis.externalRisk else ""
+        for weakness in internal_weaknesses:
+            weight_value = WEIGHT_TRANSLATION.get(weakness.weight.name, "-") if weakness.weight else "-"
+            internal_weakness_data.append([
+                weakness.internalWeakness if weakness.internalWeakness else "",
+                weight_value
             ])
+        table_internal_weakness = ReportCreator.create_markdown_table(internal_weakness_data)
 
-        table_company_analysis_2 = ReportCreator.create_markdown_table(environmental_analysis_data)
+        external_chances: list[ExternalChance] = external_chance_crud.get_all(session)
+        external_chance_data = [
+            ["**Welche Chancen bietet das Umfeld?**", "**Gewichtung**"]
+        ]
+        for chance in external_chances:
+            weight_value = WEIGHT_TRANSLATION.get(chance.weight.name, "-") if chance.weight else "-"
+            external_chance_data.append([
+                chance.externalChance if chance.externalChance else "",
+                weight_value
+            ])
+        table_external_chance = ReportCreator.create_markdown_table(external_chance_data)
+
+        external_risks: list[ExternalRisk] = external_risk_crud.get_all(session)
+        external_risk_data = [
+            ["**Welche Risiken birgt das Umfeld?**", "**Gewichtung**"]
+        ]
+        for risk in external_risks:
+            weight_value = WEIGHT_TRANSLATION.get(risk.weight.name, "-") if risk.weight else "-"
+            external_risk_data.append([
+                risk.externalRisk if risk.externalRisk else "",
+                weight_value
+            ])
+        table_external_risk = ReportCreator.create_markdown_table(external_risk_data)
 
         swot_points: list[SwotAnalysisPoint] = swot_analysis_crud.get_all(session)
 
@@ -451,10 +485,11 @@ class ReportCreator:
              "• " + "<br>• ".join(wt_points) if wt_points else ""]
         ]
 
-        table_company_analysis_3 = ReportCreator.create_markdown_table(swot_data)
+        table_company_analysis_swot = ReportCreator.create_markdown_table(swot_data)
 
         return (profile_table, work_groups_table, stakeholder_table, communication_plan_table,
-                table_company_analysis_1, table_company_analysis_2, table_company_analysis_3, fig_stakeholder)
+                table_internal_strength, table_internal_weakness, table_external_chance, table_external_risk,
+                table_company_analysis_swot, fig_stakeholder)
 
     @staticmethod
     def generate_topic_choice(session: Session):

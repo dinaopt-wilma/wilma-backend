@@ -13,7 +13,8 @@ from app.iros.routes import iro_routes
 from app.mail.routes import mail_routes
 from app.matrix.routes import matrix_routes
 from app.preparation.routes import stakeholder_routes, company_profile_routes, workgroup_routes, \
-    communication_plan_routes, corporate_analysis_routes, environmental_analysis_routes, swot_analysis_routes, \
+    communication_plan_routes, internal_strength_routes, internal_weakness_routes, \
+    external_chance_routes, external_risk_routes, swot_analysis_routes, \
     strategy_routes
 from app.progress.routes import progress_routes
 from app.ratings.routes import rating_routes
@@ -31,8 +32,9 @@ for route_module in [
     topic_routes, rating_routes, iro_routes, mail_routes,
     progress_routes, matrix_routes, report_routes,
     workgroup_routes, company_profile_routes, stakeholder_routes,
-    communication_plan_routes, corporate_analysis_routes,
-    environmental_analysis_routes, swot_analysis_routes, strategy_routes, essential_topic_routes, risk_management_routes
+    communication_plan_routes, internal_strength_routes, internal_weakness_routes,
+    external_chance_routes, external_risk_routes, swot_analysis_routes, strategy_routes, essential_topic_routes,
+    risk_management_routes
 ]:
     app.include_router(route_module.router)
 
