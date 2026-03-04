@@ -7,7 +7,7 @@ from alembic.config import Config
 from docker.errors import NotFound
 from sqlalchemy import create_engine
 
-from app.util.db_setup import add_topics, prefill_company_profile, prefill_threshold, add_vsme_topics, update_essential_topics
+from app.util.db_setup import add_topics, prefill_company_profile, prefill_threshold, add_vsme_topics, update_essential_topics, move_ocean_water_discharge_topic
 
 PORT_RANGE: list = [5400, 5500]
 
@@ -69,6 +69,7 @@ class DockerHandler:
                         engine = create_engine(
                             f"postgresql://postgres:postgres@{container.name}:5432"
                         )
+                        move_ocean_water_discharge_topic(engine)
                         add_vsme_topics(engine)
                         update_essential_topics(engine)
                         logging.info(f"Migrations applied to the database for user_id {user_id} on port {host_port}")
@@ -118,6 +119,7 @@ class DockerHandler:
         )
 
         add_topics(engine)
+        move_ocean_water_discharge_topic(engine)
         add_vsme_topics(engine)
         prefill_company_profile(engine)
         prefill_threshold(engine)
