@@ -347,7 +347,6 @@ def move_ocean_water_discharge_topic(engine):
 
         sub_sub_topic.sub_topic_id = target_sub_topic.id
         session.add(sub_sub_topic)
-        session.commit()
 
         full_topics = session.exec(
             select(FullTopic).where(FullTopic.sub_sub_topic_id == sub_sub_topic.id)
