@@ -9,7 +9,7 @@ from app.iros.models.iros import IRO
 from app.topics.models.chosen_type import ChosenType
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
 from app.util.crud_helpers import update_model
-from app.util.data_helpers import append_type_filter, refresh_essential_topics, refresh_risk_details, refresh_all_risk_details
+from app.util.data_helpers import append_type_filter, refresh_essential_topics, refresh_all_risk_details, generate_custom_topic_code
 
 router = APIRouter(prefix='/topics', tags=['topics'])
 
@@ -93,8 +93,15 @@ def delete_topic(
 @router.post("/", status_code=status.HTTP_201_CREATED)
 def add_topic(topic: Topic, session: Session = Depends(get_session)):
     chosen_type = get_chosen_type(session).type
+    is_custom = False
+
     if chosen_type in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
         chosen_type = TopicType.VSME_CUSTOM
+        is_custom = True
+
+    if is_custom or chosen_type == TopicType.ESRS:
+        code_prefix = topic.code.strip()[0].upper()
+        topic.code = generate_custom_topic_code(code_prefix, session, chosen_type)
 
     session.add(topic)
     session.commit()
