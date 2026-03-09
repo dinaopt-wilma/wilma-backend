@@ -492,6 +492,21 @@ class ReportCreator:
                 table_company_analysis_swot, fig_stakeholder)
 
     @staticmethod
+    def _format_topic_label(topic, include_subtopics: bool = True) -> str:
+        if not topic:
+            return ""
+
+        label = f"(**{topic.Topic.code}**) {topic.Topic.name}"
+
+        if include_subtopics and topic.SubTopic is not None:
+            label += f": {topic.SubTopic.name}"
+
+        if include_subtopics and topic.SubSubTopic is not None:
+            label += f": {topic.SubSubTopic.name}"
+
+        return label
+
+    @staticmethod
     def generate_topic_choice(session: Session):
         reporting_standard_value = get_chosen_type(session).type
         if reporting_standard_value == TopicType.VSME_BASE:
@@ -525,31 +540,12 @@ class ReportCreator:
         chosen_s = [topic for topic in chosen if topic.Topic.code.startswith("S")]
         chosen_g = [topic for topic in chosen if topic.Topic.code.startswith("G")]
 
-        for topic_e, topic_s, topic_g in zip_longest(chosen_e, chosen_s, chosen_g, fillvalue=""):
-            e = s = g = ""
-            if topic_e != "":
-                e = f"(**{topic_e.Topic.code}**) " + topic_e.Topic.name
-                if topic_e.SubTopic is not None:
-                    e += ": " + topic_e.SubTopic.name
-
-                if topic_e.SubSubTopic is not None:
-                    e += f": {topic_e.SubSubTopic.name}"
-            if topic_s != "":
-                s = f"(**{topic_s.Topic.code}**) " + topic_s.Topic.name
-                if topic_s.SubTopic is not None:
-                    s += ": " + topic_s.SubTopic.name
-
-                if topic_s.SubSubTopic is not None:
-                    s += f": {topic_s.SubSubTopic.name}"
-            if topic_g != "":
-                g = f"(**{topic_g.Topic.code}**) " + topic_g.Topic.name
-                if topic_g.SubTopic is not None:
-                    g += ": " + topic_g.SubTopic.name
-
-                if topic_g.SubSubTopic is not None:
-                    g += f": {topic_g.SubSubTopic.name}"
-
-            table_selected.append([e, s, g])
+        for topic_e, topic_s, topic_g in zip_longest(chosen_e, chosen_s, chosen_g, fillvalue=None):
+            table_selected.append([
+                ReportCreator._format_topic_label(topic_e),
+                ReportCreator._format_topic_label(topic_s),
+                ReportCreator._format_topic_label(topic_g)
+            ])
 
         text_custom = "\nEigene Themen wurden "
 
@@ -576,14 +572,7 @@ class ReportCreator:
             ]
 
             for topic in rejected:
-                full_topic = f"(**{topic.Topic.code}**) " + topic.Topic.name
-
-                if topic.SubTopic is not None:
-                    full_topic += f": {topic.SubTopic.name}"
-
-                if topic.SubSubTopic is not None:
-                    full_topic += f": {topic.SubSubTopic.name}"
-
+                full_topic = ReportCreator._format_topic_label(topic)
                 table_rejected_data.append(
                     [full_topic, topic.FullTopic.comment if topic.FullTopic.comment is not None else ""])
 
@@ -616,13 +605,7 @@ class ReportCreator:
         topic_iro_pairs = sort_by_topic_code(topic_iro_pairs, key_func=lambda x: x[0].Topic.code)
 
         for topic, iro in topic_iro_pairs:
-            topic_string = f"(**{topic.Topic.code}**) " + topic.Topic.name
-
-            if topic.SubTopic is not None:
-                topic_string += f": {topic.SubTopic.name}"
-
-            if topic.SubSubTopic is not None:
-                topic_string += f": {topic.SubSubTopic.name}"
+            topic_string = ReportCreator._format_topic_label(topic)
 
             if topic.Topic.code.startswith("E"):
                 table_e.append([topic_string, iro.type.value, iro.text])
@@ -648,12 +631,7 @@ class ReportCreator:
         g = []
 
         for topic in topics:
-            cur_topic_name = f"(**{topic.Topic.code}**) " + topic.Topic.name
-
-            if topic.SubTopic is not None:
-                cur_topic_name += f": {topic.SubTopic.name}"
-            if topic.SubSubTopic is not None:
-                cur_topic_name += f": {topic.SubSubTopic.name}"
+            cur_topic_name = ReportCreator._format_topic_label(topic)
 
             cur_iros = [iro for iro in iros if iro.fulltopic_id == topic.FullTopic.id]
 
@@ -684,8 +662,8 @@ class ReportCreator:
                               str(rating.impact_extent), str(rating.impact_scope)]
 
                     if not rating.is_positive:
-                        header.extend(["Schweregrad", "Unabänderlichkeit"])
-                        values.extend([str(rating.impact_severity), str(rating.impact_immutability)])
+                        header.append("Unabänderlichkeit")
+                        values.append(str(rating.impact_immutability))
 
                     if not rating.is_reality:
                         header.append("Eintrittswahrscheinlichkeit")
