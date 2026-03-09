@@ -38,6 +38,7 @@ from app.util.data_helpers import get_chosen_type_topics, get_matrix, sort_by_to
 with open("files/reports/report_template.md", "r") as file:
     template = file.read()
 
+WILMA_LIGHT_GREY = "#e9e9e9"
 COLOR_ENVIRONMENT = "#B01E45"
 COLOR_SOCIAL = "#71b127"
 COLOR_GOVERNANCE = "#3892B0"
@@ -997,6 +998,17 @@ class ReportCreator:
         return essential_results, strategy_text, risk_management_table, risk_matrix_fig, iso_table_environment, iso_table_social, iso_table_governance
 
     @staticmethod
+    def _create_rect_shape(x0: float, y0: float, x1: float, y1: float, color: str, opacity: float):
+        return dict(
+            type="rect",
+            x0=x0, y0=y0, x1=x1, y1=y1,
+            fillcolor=color,
+            opacity=opacity,
+            line=dict(width=1, color="black"),
+            layer="below"
+        )
+
+    @staticmethod
     def generate_risk_matrix_plot(risks):
         shapes = []
         matrix_colors = [
@@ -1007,24 +1019,30 @@ class ReportCreator:
             [COLOR_GOVERNANCE, COLOR_GOVERNANCE, COLOR_ENVIRONMENT, COLOR_ENVIRONMENT, COLOR_ENVIRONMENT]
         ]
 
-        for impact_idx in range(5):
-            impact_val = impact_idx + 1
-            row_colors = matrix_colors[impact_idx]
-            for col_idx in range(5):
-                color = row_colors[col_idx]
-                x0 = col_idx * 20
-                x1 = (col_idx + 1) * 20
-                y0 = impact_val - 0.5
-                y1 = impact_val + 0.5
+        for row in range(5):
+            row_colors = matrix_colors[row]
+            for col in range(5):
+                color = row_colors[col]
+                x0 = col * 20
+                x1 = (col + 1) * 20
+                y0 = row
+                y1 = row + 1
 
-                shapes.append(dict(
-                    type="rect",
-                    x0=x0, y0=y0, x1=x1, y1=y1,
-                    fillcolor=color,
-                    opacity=0.6,
-                    line=dict(width=1, color="black"),
-                    layer="below"
-                ))
+                shapes.append(ReportCreator._create_rect_shape(x0,y0,x1,y1,color,0.6))
+
+        for row in range(5):
+            shapes.append(ReportCreator._create_rect_shape(-30, row, 0, row + 1,WILMA_LIGHT_GREY, 0.2))
+
+        for row in range(5):
+            shapes.append(ReportCreator._create_rect_shape(100, row, 130, row + 1,WILMA_LIGHT_GREY, 0.2))
+
+        for col in range(-2, 7):
+            x = col * 20
+            shapes.append(ReportCreator._create_rect_shape(x, 5, x + 20, 6.5, WILMA_LIGHT_GREY, 0.2))
+
+        for col in range(-2, 7):
+            x = col * 20
+            shapes.append(ReportCreator._create_rect_shape(x, -1.5, x + 20, 0, WILMA_LIGHT_GREY, 0.2))
 
         jittered_risks = ReportCreator.calculate_jittered_data(
             risks,
@@ -1095,8 +1113,8 @@ class ReportCreator:
                     text='<b>Auswirkung</b>',
                     font=dict(size=22, color='black')
                 ),
-                range=[0.3, 5.7],
-                tickvals=[1, 2, 3, 4, 5],
+                range=[-0.5, 5.5],
+                tickvals=[0, 1, 2, 3, 4, 5],
                 showgrid=False,
                 zeroline=False,
                 color='black',
