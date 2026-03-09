@@ -14,6 +14,10 @@ Nachhaltigkeitssteuerung.
 
 {table_work_group}
 
+### Festlegung grober Zeit- und Kommunikationsplan
+
+{table_timeplan}
+
 ### Identifikation Stakeholder
 
 {table_stakeholder}
@@ -21,10 +25,6 @@ Nachhaltigkeitssteuerung.
 <br/>
 
 {plot_stakeholder}
-
-### Festlegung grober Zeit- und Kommunikationsplan
-
-{table_timeplan}
 
 ### Betrachtung Unternehmens- und Umfeldanalyse
 
