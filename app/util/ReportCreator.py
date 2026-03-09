@@ -312,6 +312,16 @@ class ReportCreator:
 
         fig_stakeholder = go.Figure()
 
+        fig_stakeholder.add_trace(go.Scatter(
+            x=[2, 4, 2, 4],
+            y=[2, 2, 4, 4],
+            text=['Überwachen', 'Informieren', 'Zufriedenstellen', 'Schlüsselfiguren'],
+            mode='text',
+            textfont=dict(size=16, color=COLOR_TEXT_LIGHT),
+            hoverinfo='skip',
+            showlegend=False
+        ))
+
         if internal_stakeholders:
             jittered_internal = ReportCreator.calculate_jittered_data(
                 internal_stakeholders,
@@ -388,16 +398,6 @@ class ReportCreator:
                      line=dict(color=COLOR_LINE_DARK, width=2)),
                 dict(type='line', x0=0.5, y0=0.5, x1=0.5, y1=5.5,
                      line=dict(color=COLOR_LINE_DARK, width=2))
-            ],
-            annotations=[
-                dict(x=2, y=2, text='Überwachen', showarrow=False,
-                     font=dict(size=16, color=COLOR_TEXT_LIGHT)),
-                dict(x=4, y=2, text='Informieren', showarrow=False,
-                     font=dict(size=16, color=COLOR_TEXT_LIGHT)),
-                dict(x=2, y=4, text='Zufriedenstellen', showarrow=False,
-                     font=dict(size=16, color=COLOR_TEXT_LIGHT)),
-                dict(x=4, y=4, text='Schlüsselfiguren', showarrow=False,
-                     font=dict(size=16, color=COLOR_TEXT_LIGHT))
             ]
         )
 
