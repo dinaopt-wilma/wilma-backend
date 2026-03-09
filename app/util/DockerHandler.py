@@ -6,8 +6,10 @@ from alembic import command
 from alembic.config import Config
 from docker.errors import NotFound
 from sqlalchemy import create_engine
+from sqlmodel import Session
 
 from app.util.db_setup import add_topics, prefill_company_profile, prefill_threshold, add_vsme_topics, update_essential_topics, move_ocean_water_discharge_topic
+from app.util.data_helpers import upgrade_custom_topic_codes
 
 PORT_RANGE: list = [5400, 5500]
 
@@ -72,6 +74,10 @@ class DockerHandler:
                         move_ocean_water_discharge_topic(engine)
                         add_vsme_topics(engine)
                         update_essential_topics(engine)
+
+                        with Session(engine) as session:
+                            upgrade_custom_topic_codes(session)
+
                         logging.info(f"Migrations applied to the database for user_id {user_id} on port {host_port}")
                     except Exception as e:
                         logging.error(f"Failed to apply migrations for user_id {user_id} on port {host_port}: {e}")
