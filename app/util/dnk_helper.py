@@ -52,12 +52,12 @@ def generate_dnk_file(session: Session):
 
                 extent = rating["impact_extent"] or 0
                 scope = rating["impact_scope"] or 0
-                severity = rating["impact_severity"]
+                immutability = rating["impact_immutability"]
 
-                if severity is None:
+                if immutability is None:
                     impact_factor = (extent + scope) / 2
                 else:
-                    impact_factor = (extent + scope + severity) / 3
+                    impact_factor = (extent + scope + immutability) / 3
 
                 value = prob_factor * impact_factor
                 if value >= threshold.outside_in_threshold:
