@@ -49,6 +49,7 @@ class CommunicationPlan(SQLModel, table=True):
     frequency: str = Field(default=None, nullable=True)
     medium: str = Field(default=None, nullable=True)
     comment: str = Field(default=None, nullable=True)
+    sort_order: int = Field(default=None, nullable=True)
 
 
 class InternalStrength(SQLModel, table=True):
