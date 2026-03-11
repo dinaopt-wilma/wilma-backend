@@ -19,7 +19,7 @@ from app.preparation.models.preparation import CompanyProfile, WorkGroup, Commun
 from app.preparation.models.stakeholder import Stakeholder, StakeholderCategory
 from app.preparation.models.strategy import StrategyCategory
 from app.preparation.models.swot import SwotAnalysisPoint
-from app.preparation.routes.communication_plan_routes import crud as com_plan_crud
+from app.preparation.routes import communication_plan_routes as com_plan_crud
 from app.preparation.routes.company_profile_routes import get_company_profile
 from app.preparation.routes.internal_strength_routes import crud as internal_strength_crud
 from app.preparation.routes.internal_weakness_routes import crud as internal_weakness_crud
