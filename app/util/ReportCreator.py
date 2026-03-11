@@ -508,6 +508,25 @@ class ReportCreator:
         return label
 
     @staticmethod
+    def _format_topic_with_notes(topic) -> str:
+        if not topic:
+            return ""
+
+        text = ReportCreator._format_topic_label(topic)
+        notes = []
+
+        if topic.FullTopic.comment:
+            notes.append(f"**Kommentar:** {topic.FullTopic.comment}")
+
+        if topic.FullTopic.supply_chain:
+            notes.append(f"**Lieferkette:** {topic.FullTopic.supply_chain}")
+
+        if notes:
+            text += "<br>" + "<br>".join(notes)
+
+        return text
+
+    @staticmethod
     def generate_topic_choice(session: Session):
         reporting_standard_value = get_chosen_type(session).type
         if reporting_standard_value == TopicType.VSME_BASE:
@@ -543,9 +562,9 @@ class ReportCreator:
 
         for topic_e, topic_s, topic_g in zip_longest(chosen_e, chosen_s, chosen_g, fillvalue=None):
             table_selected.append([
-                ReportCreator._format_topic_label(topic_e),
-                ReportCreator._format_topic_label(topic_s),
-                ReportCreator._format_topic_label(topic_g)
+                ReportCreator._format_topic_with_notes(topic_e),
+                ReportCreator._format_topic_with_notes(topic_s),
+                ReportCreator._format_topic_with_notes(topic_g)
             ])
 
         text_custom = "\nEigene Themen wurden "
@@ -556,11 +575,15 @@ class ReportCreator:
             text_custom += "hinzugefügt: \n\n"
 
             table_custom = [
-                ["**Eigenes Thema**"]
+                ["**Eigenes Thema**", "**Kommentar**", "**Lieferkette**"]
             ]
 
             for topic in custom:
-                table_custom.append([f"(**{topic.Topic.code}**) {topic.Topic.name}"])
+                table_custom.append([
+                    f"(**{topic.Topic.code}**) {topic.Topic.name}",
+                    topic.FullTopic.comment if topic.FullTopic.comment is not None else "",
+                    topic.FullTopic.supply_chain if topic.FullTopic.supply_chain is not None else ""
+                ])
 
             text_custom += ReportCreator.create_markdown_table(table_custom)
 
@@ -569,13 +592,18 @@ class ReportCreator:
         else:
             table_rejected = "Begründung, warum die anderen Themen aussortiert wurden: \n\n"
             table_rejected_data = [
-                ["Thema", "Begründung"]
+                ["Thema", "Begründung", "Lieferkette"]
             ]
 
             for topic in rejected:
                 full_topic = ReportCreator._format_topic_label(topic)
                 table_rejected_data.append(
-                    [full_topic, topic.FullTopic.comment if topic.FullTopic.comment is not None else ""])
+                    [
+                        full_topic,
+                        topic.FullTopic.comment if topic.FullTopic.comment is not None else "",
+                        topic.FullTopic.supply_chain if topic.FullTopic.supply_chain is not None else ""
+                    ]
+                )
 
             table_rejected += ReportCreator.create_markdown_table(table_rejected_data)
 
