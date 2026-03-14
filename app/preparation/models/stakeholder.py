@@ -23,3 +23,4 @@ class Stakeholder(SQLModel, table=True):
     impact: int = Field(default=None, nullable=True)
     interest: int = Field(default=None, nullable=True)
     reason: str = Field(default=None, nullable=True)
+    sort_order: int = Field(default=None, nullable=True)

@@ -1,5 +1,5 @@
 from app.preparation.models.preparation import WorkGroup
-from app.util.crud_factory import CRUDRouter
+from app.util.sortable_crud_factory import SortableCRUDRouter
 
-crud = CRUDRouter(WorkGroup, prefix="/workgroups", tag="workgroups")
+crud = SortableCRUDRouter(WorkGroup, prefix="/workgroups", tag="workgroups")
 router = crud.router

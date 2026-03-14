@@ -38,6 +38,7 @@ class WorkGroup(SQLModel, table=True):
     department: str = Field(default=None, nullable=True)
     comment: str = Field(default=None, nullable=True)
     is_primarily_responsible: bool = Field(default=None, nullable=True)
+    sort_order: int = Field(default=None, nullable=True)
 
 
 class CommunicationPlan(SQLModel, table=True):
