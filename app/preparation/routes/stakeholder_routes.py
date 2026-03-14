@@ -1,5 +1,5 @@
 from app.preparation.models.stakeholder import Stakeholder
-from app.util.crud_factory import CRUDRouter
+from app.util.sortable_crud_factory import SortableCRUDRouter
 
-crud = CRUDRouter(Stakeholder, prefix="/stakeholders", tag="stakeholder")
+crud = SortableCRUDRouter(Stakeholder, prefix="/stakeholders", tag="stakeholder")
 router = crud.router
