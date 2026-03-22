@@ -15,14 +15,16 @@ from app.iros.routes.iro_routes import get_all_iros
 from app.matrix.models.matrix import Threshold
 from app.matrix.routes.matrix_routes import get_threshold
 from app.preparation.models.preparation import CompanyProfile, WorkGroup, CommunicationPlan, \
-    CorporateAnalysis, EnvironmentalAnalysis
+    InternalStrength, InternalWeakness, ExternalChance, ExternalRisk
 from app.preparation.models.stakeholder import Stakeholder, StakeholderCategory
 from app.preparation.models.strategy import StrategyCategory
 from app.preparation.models.swot import SwotAnalysisPoint
-from app.preparation.routes.communication_plan_routes import crud as com_plan_crud
+from app.preparation.routes import communication_plan_routes as com_plan_crud
 from app.preparation.routes.company_profile_routes import get_company_profile
-from app.preparation.routes.corporate_analysis_routes import crud as cor_analysis_crud
-from app.preparation.routes.environmental_analysis_routes import crud as environmental_analysis_crud
+from app.preparation.routes.internal_strength_routes import crud as internal_strength_crud
+from app.preparation.routes.internal_weakness_routes import crud as internal_weakness_crud
+from app.preparation.routes.external_chance_routes import crud as external_chance_crud
+from app.preparation.routes.external_risk_routes import crud as external_risk_crud
 from app.preparation.routes.stakeholder_routes import crud as stakeholder_crud
 from app.preparation.routes.swot_analysis_routes import crud as swot_analysis_crud
 from app.preparation.routes.workgroup_routes import crud as workgroup_crud
@@ -36,6 +38,7 @@ from app.util.data_helpers import get_chosen_type_topics, get_matrix, sort_by_to
 with open("files/reports/report_template.md", "r") as file:
     template = file.read()
 
+WILMA_LIGHT_GREY = "#e9e9e9"
 COLOR_ENVIRONMENT = "#B01E45"
 COLOR_SOCIAL = "#71b127"
 COLOR_GOVERNANCE = "#3892B0"
@@ -49,6 +52,14 @@ COLOR_TEXT_LIGHT = "rgba(150, 150, 150, 0.7)"
 COLOR_THRESHOLD_LINE = "gray"
 
 SORT_ORDER = {"E": 0, "S": 1, "G": 2}
+
+WEIGHT_TRANSLATION = {
+    "very_low": "Sehr niedrig",
+    "low": "Niedrig",
+    "medium": "Mittel",
+    "high": "Hoch",
+    "very_high": "Sehr hoch"
+}
 
 
 class ReportCreator:
@@ -97,9 +108,11 @@ class ReportCreator:
          table_work_group,
          table_stakeholder,
          table_timeplan,
-         table_company_analysis_1,
-         table_company_analysis_2,
-         table_company_analysis_3,
+         table_internal_strength,
+         table_internal_weakness,
+         table_external_chance,
+         table_external_risk,
+         table_company_analysis_swot,
          plot_stakeholder) = ReportCreator.generate_prep_section(
             session)
 
@@ -164,9 +177,11 @@ class ReportCreator:
             num_standard_topics=num_standard_topics,
             plot_stakeholder=plot_stakeholder,
             table_timeplan=table_timeplan,
-            table_company_analysis_1=table_company_analysis_1,
-            table_company_analysis_2=table_company_analysis_2,
-            table_company_analysis_3=table_company_analysis_3,
+            table_internal_strength=table_internal_strength,
+            table_internal_weakness=table_internal_weakness,
+            table_external_chance=table_external_chance,
+            table_external_risk=table_external_risk,
+            table_company_analysis_swot=table_company_analysis_swot,
             img_schema=img_schema,
             table_company_profile=table_company_profile,
             table_work_group=table_work_group,
@@ -297,6 +312,16 @@ class ReportCreator:
 
         fig_stakeholder = go.Figure()
 
+        fig_stakeholder.add_trace(go.Scatter(
+            x=[2, 4, 2, 4],
+            y=[2, 2, 4, 4],
+            text=['Überwachen', 'Informieren', 'Zufriedenstellen', 'Schlüsselfiguren'],
+            mode='text',
+            textfont=dict(size=16, color=COLOR_TEXT_LIGHT),
+            hoverinfo='skip',
+            showlegend=False
+        ))
+
         if internal_stakeholders:
             jittered_internal = ReportCreator.calculate_jittered_data(
                 internal_stakeholders,
@@ -310,7 +335,7 @@ class ReportCreator:
                 mode='markers+text',
                 textposition='top center',
                 name='Intern',
-                marker=dict(size=12, color=COLOR_ENVIRONMENT),
+                marker=dict(size=12, color=COLOR_ENVIRONMENT, line=dict(width=1, color="black")),
             ))
 
         if external_stakeholders:
@@ -326,7 +351,7 @@ class ReportCreator:
                 mode='markers+text',
                 textposition='top center',
                 name='Extern',
-                marker=dict(size=12, color=COLOR_SOCIAL),
+                marker=dict(size=12, color=COLOR_SOCIAL, line=dict(width=1, color="black")),
             ))
 
         if quiet_stakeholders:
@@ -342,7 +367,7 @@ class ReportCreator:
                 mode='markers+text',
                 textposition='top center',
                 name='Still',
-                marker=dict(size=12, color=COLOR_GOVERNANCE),
+                marker=dict(size=12, color=COLOR_GOVERNANCE, line=dict(width=1, color="black")),
             ))
 
         fig_stakeholder.update_layout(
@@ -373,16 +398,6 @@ class ReportCreator:
                      line=dict(color=COLOR_LINE_DARK, width=2)),
                 dict(type='line', x0=0.5, y0=0.5, x1=0.5, y1=5.5,
                      line=dict(color=COLOR_LINE_DARK, width=2))
-            ],
-            annotations=[
-                dict(x=2, y=2, text='Überwachen', showarrow=False,
-                     font=dict(size=16, color=COLOR_TEXT_LIGHT)),
-                dict(x=4, y=2, text='Informieren', showarrow=False,
-                     font=dict(size=16, color=COLOR_TEXT_LIGHT)),
-                dict(x=2, y=4, text='Zufriedenstellen', showarrow=False,
-                     font=dict(size=16, color=COLOR_TEXT_LIGHT)),
-                dict(x=4, y=4, text='Schlüsselfiguren', showarrow=False,
-                     font=dict(size=16, color=COLOR_TEXT_LIGHT))
             ]
         )
 
@@ -406,33 +421,53 @@ class ReportCreator:
 
         communication_plan_table = ReportCreator.create_markdown_table(communication_plan_data)
 
-        corporate_analyses: list[CorporateAnalysis] = cor_analysis_crud.get_all(session)
-
-        corporate_analysis_data = [
-            ["**Welche Stärken hat Ihr Unternehmen?**", "**Welche Schwächen hat Ihr Unternehmen?**"]
+        internal_strengths: list[InternalStrength] = internal_strength_crud.get_all(session)
+        internal_strength_data = [
+            ["**Welche Stärken hat Ihr Unternehmen?**", "**Gewichtung**"]
         ]
-
-        for analysis in corporate_analyses:
-            corporate_analysis_data.append([
-                analysis.internalStrength,
-                analysis.internalWeakness
+        for strength in internal_strengths:
+            weight_value = WEIGHT_TRANSLATION.get(strength.weight.name, "-") if strength.weight else "-"
+            internal_strength_data.append([
+                strength.internalStrength if strength.internalStrength else "",
+                weight_value
             ])
+        table_internal_strength = ReportCreator.create_markdown_table(internal_strength_data)
 
-        table_company_analysis_1 = ReportCreator.create_markdown_table(corporate_analysis_data)
-
-        environmental_analyses: list[EnvironmentalAnalysis] = environmental_analysis_crud.get_all(session)
-
-        environmental_analysis_data = [
-            ["**Welche Chancen bietet das Umfeld?**", "**Welche Risiken birgt das Umfeld?**"]
+        internal_weaknesses: list[InternalWeakness] = internal_weakness_crud.get_all(session)
+        internal_weakness_data = [
+            ["**Welche Schwächen hat Ihr Unternehmen?**", "**Gewichtung**"]
         ]
-
-        for analysis in environmental_analyses:
-            environmental_analysis_data.append([
-                analysis.externalChance if analysis.externalChance else "",
-                analysis.externalRisk if analysis.externalRisk else ""
+        for weakness in internal_weaknesses:
+            weight_value = WEIGHT_TRANSLATION.get(weakness.weight.name, "-") if weakness.weight else "-"
+            internal_weakness_data.append([
+                weakness.internalWeakness if weakness.internalWeakness else "",
+                weight_value
             ])
+        table_internal_weakness = ReportCreator.create_markdown_table(internal_weakness_data)
 
-        table_company_analysis_2 = ReportCreator.create_markdown_table(environmental_analysis_data)
+        external_chances: list[ExternalChance] = external_chance_crud.get_all(session)
+        external_chance_data = [
+            ["**Welche Chancen bietet das Umfeld?**", "**Gewichtung**"]
+        ]
+        for chance in external_chances:
+            weight_value = WEIGHT_TRANSLATION.get(chance.weight.name, "-") if chance.weight else "-"
+            external_chance_data.append([
+                chance.externalChance if chance.externalChance else "",
+                weight_value
+            ])
+        table_external_chance = ReportCreator.create_markdown_table(external_chance_data)
+
+        external_risks: list[ExternalRisk] = external_risk_crud.get_all(session)
+        external_risk_data = [
+            ["**Welche Risiken birgt das Umfeld?**", "**Gewichtung**"]
+        ]
+        for risk in external_risks:
+            weight_value = WEIGHT_TRANSLATION.get(risk.weight.name, "-") if risk.weight else "-"
+            external_risk_data.append([
+                risk.externalRisk if risk.externalRisk else "",
+                weight_value
+            ])
+        table_external_risk = ReportCreator.create_markdown_table(external_risk_data)
 
         swot_points: list[SwotAnalysisPoint] = swot_analysis_crud.get_all(session)
 
@@ -451,10 +486,45 @@ class ReportCreator:
              "• " + "<br>• ".join(wt_points) if wt_points else ""]
         ]
 
-        table_company_analysis_3 = ReportCreator.create_markdown_table(swot_data)
+        table_company_analysis_swot = ReportCreator.create_markdown_table(swot_data)
 
         return (profile_table, work_groups_table, stakeholder_table, communication_plan_table,
-                table_company_analysis_1, table_company_analysis_2, table_company_analysis_3, fig_stakeholder)
+                table_internal_strength, table_internal_weakness, table_external_chance, table_external_risk,
+                table_company_analysis_swot, fig_stakeholder)
+
+    @staticmethod
+    def _format_topic_label(topic, include_subtopics: bool = True) -> str:
+        if not topic:
+            return ""
+
+        label = f"(**{topic.Topic.code}**) {topic.Topic.name}"
+
+        if include_subtopics and topic.SubTopic is not None:
+            label += f": {topic.SubTopic.name}"
+
+        if include_subtopics and topic.SubSubTopic is not None:
+            label += f": {topic.SubSubTopic.name}"
+
+        return label
+
+    @staticmethod
+    def _format_topic_with_notes(topic) -> str:
+        if not topic:
+            return ""
+
+        text = ReportCreator._format_topic_label(topic)
+        notes = []
+
+        if topic.FullTopic.comment:
+            notes.append(f"**Kommentar:** {topic.FullTopic.comment}")
+
+        if topic.FullTopic.supply_chain:
+            notes.append(f"**Lieferkette:** {topic.FullTopic.supply_chain}")
+
+        if notes:
+            text += "<br>" + "<br>".join(notes)
+
+        return text
 
     @staticmethod
     def generate_topic_choice(session: Session):
@@ -490,31 +560,12 @@ class ReportCreator:
         chosen_s = [topic for topic in chosen if topic.Topic.code.startswith("S")]
         chosen_g = [topic for topic in chosen if topic.Topic.code.startswith("G")]
 
-        for topic_e, topic_s, topic_g in zip_longest(chosen_e, chosen_s, chosen_g, fillvalue=""):
-            e = s = g = ""
-            if topic_e != "":
-                e = f"(**{topic_e.Topic.code}**) " + topic_e.Topic.name
-                if topic_e.SubTopic is not None:
-                    e += ": " + topic_e.SubTopic.name
-
-                if topic_e.SubSubTopic is not None:
-                    e += f": {topic_e.SubSubTopic.name}"
-            if topic_s != "":
-                s = f"(**{topic_s.Topic.code}**) " + topic_s.Topic.name
-                if topic_s.SubTopic is not None:
-                    s += ": " + topic_s.SubTopic.name
-
-                if topic_s.SubSubTopic is not None:
-                    s += f": {topic_s.SubSubTopic.name}"
-            if topic_g != "":
-                g = f"(**{topic_g.Topic.code}**) " + topic_g.Topic.name
-                if topic_g.SubTopic is not None:
-                    g += ": " + topic_g.SubTopic.name
-
-                if topic_g.SubSubTopic is not None:
-                    g += f": {topic_g.SubSubTopic.name}"
-
-            table_selected.append([e, s, g])
+        for topic_e, topic_s, topic_g in zip_longest(chosen_e, chosen_s, chosen_g, fillvalue=None):
+            table_selected.append([
+                ReportCreator._format_topic_with_notes(topic_e),
+                ReportCreator._format_topic_with_notes(topic_s),
+                ReportCreator._format_topic_with_notes(topic_g)
+            ])
 
         text_custom = "\nEigene Themen wurden "
 
@@ -524,11 +575,15 @@ class ReportCreator:
             text_custom += "hinzugefügt: \n\n"
 
             table_custom = [
-                ["**Eigenes Thema**"]
+                ["**Eigenes Thema**", "**Kommentar**", "**Lieferkette**"]
             ]
 
             for topic in custom:
-                table_custom.append([f"(**{topic.Topic.code}**) {topic.Topic.name}"])
+                table_custom.append([
+                    f"(**{topic.Topic.code}**) {topic.Topic.name}",
+                    topic.FullTopic.comment if topic.FullTopic.comment is not None else "",
+                    topic.FullTopic.supply_chain if topic.FullTopic.supply_chain is not None else ""
+                ])
 
             text_custom += ReportCreator.create_markdown_table(table_custom)
 
@@ -537,20 +592,18 @@ class ReportCreator:
         else:
             table_rejected = "Begründung, warum die anderen Themen aussortiert wurden: \n\n"
             table_rejected_data = [
-                ["Thema", "Begründung"]
+                ["Thema", "Begründung", "Lieferkette"]
             ]
 
             for topic in rejected:
-                full_topic = f"(**{topic.Topic.code}**) " + topic.Topic.name
-
-                if topic.SubTopic is not None:
-                    full_topic += f": {topic.SubTopic.name}"
-
-                if topic.SubSubTopic is not None:
-                    full_topic += f": {topic.SubSubTopic.name}"
-
+                full_topic = ReportCreator._format_topic_label(topic)
                 table_rejected_data.append(
-                    [full_topic, topic.FullTopic.comment if topic.FullTopic.comment is not None else ""])
+                    [
+                        full_topic,
+                        topic.FullTopic.comment if topic.FullTopic.comment is not None else "",
+                        topic.FullTopic.supply_chain if topic.FullTopic.supply_chain is not None else ""
+                    ]
+                )
 
             table_rejected += ReportCreator.create_markdown_table(table_rejected_data)
 
@@ -581,13 +634,7 @@ class ReportCreator:
         topic_iro_pairs = sort_by_topic_code(topic_iro_pairs, key_func=lambda x: x[0].Topic.code)
 
         for topic, iro in topic_iro_pairs:
-            topic_string = f"(**{topic.Topic.code}**) " + topic.Topic.name
-
-            if topic.SubTopic is not None:
-                topic_string += f": {topic.SubTopic.name}"
-
-            if topic.SubSubTopic is not None:
-                topic_string += f": {topic.SubSubTopic.name}"
+            topic_string = ReportCreator._format_topic_label(topic)
 
             if topic.Topic.code.startswith("E"):
                 table_e.append([topic_string, iro.type.value, iro.text])
@@ -613,12 +660,7 @@ class ReportCreator:
         g = []
 
         for topic in topics:
-            cur_topic_name = f"(**{topic.Topic.code}**) " + topic.Topic.name
-
-            if topic.SubTopic is not None:
-                cur_topic_name += f": {topic.SubTopic.name}"
-            if topic.SubSubTopic is not None:
-                cur_topic_name += f": {topic.SubSubTopic.name}"
+            cur_topic_name = ReportCreator._format_topic_label(topic)
 
             cur_iros = [iro for iro in iros if iro.fulltopic_id == topic.FullTopic.id]
 
@@ -649,8 +691,8 @@ class ReportCreator:
                               str(rating.impact_extent), str(rating.impact_scope)]
 
                     if not rating.is_positive:
-                        header.extend(["Schweregrad", "Unabänderlichkeit"])
-                        values.extend([str(rating.impact_severity), str(rating.impact_immutability)])
+                        header.append("Unabänderlichkeit")
+                        values.append(str(rating.impact_immutability))
 
                     if not rating.is_reality:
                         header.append("Eintrittswahrscheinlichkeit")
@@ -783,7 +825,7 @@ class ReportCreator:
                 textposition='top center',
                 textfont=dict(color='black', size=10),
                 name='Environment',
-                marker=dict(size=18, color=COLOR_ENVIRONMENT, symbol='circle'),
+                marker=dict(size=18, color=COLOR_ENVIRONMENT, symbol='circle', line=dict(width=1, color="black")),
             ))
 
         if social_data:
@@ -795,7 +837,7 @@ class ReportCreator:
                 textposition='top center',
                 textfont=dict(color='black', size=10),
                 name='Social',
-                marker=dict(size=18, color=COLOR_SOCIAL, symbol='circle'),
+                marker=dict(size=18, color=COLOR_SOCIAL, symbol='circle', line=dict(width=1, color="black")),
             ))
 
         if governance_data:
@@ -807,7 +849,7 @@ class ReportCreator:
                 textposition='top center',
                 textfont=dict(color='black', size=10),
                 name='Governance',
-                marker=dict(size=18, color=COLOR_GOVERNANCE, symbol='circle'),
+                marker=dict(size=18, color=COLOR_GOVERNANCE, symbol='circle', line=dict(width=1, color="black")),
             ))
 
         fig.update_layout(
@@ -962,6 +1004,17 @@ class ReportCreator:
         return essential_results, strategy_text, risk_management_table, risk_matrix_fig, iso_table_environment, iso_table_social, iso_table_governance
 
     @staticmethod
+    def _create_rect_shape(x0: float, y0: float, x1: float, y1: float, color: str, opacity: float):
+        return dict(
+            type="rect",
+            x0=x0, y0=y0, x1=x1, y1=y1,
+            fillcolor=color,
+            opacity=opacity,
+            line=dict(width=1, color="black"),
+            layer="below"
+        )
+
+    @staticmethod
     def generate_risk_matrix_plot(risks):
         shapes = []
         matrix_colors = [
@@ -972,24 +1025,30 @@ class ReportCreator:
             [COLOR_GOVERNANCE, COLOR_GOVERNANCE, COLOR_ENVIRONMENT, COLOR_ENVIRONMENT, COLOR_ENVIRONMENT]
         ]
 
-        for impact_idx in range(5):
-            impact_val = impact_idx + 1
-            row_colors = matrix_colors[impact_idx]
-            for col_idx in range(5):
-                color = row_colors[col_idx]
-                x0 = col_idx * 20
-                x1 = (col_idx + 1) * 20
-                y0 = impact_val - 0.5
-                y1 = impact_val + 0.5
+        for row in range(5):
+            row_colors = matrix_colors[row]
+            for col in range(5):
+                color = row_colors[col]
+                x0 = col * 20
+                x1 = (col + 1) * 20
+                y0 = row
+                y1 = row + 1
 
-                shapes.append(dict(
-                    type="rect",
-                    x0=x0, y0=y0, x1=x1, y1=y1,
-                    fillcolor=color,
-                    opacity=0.6,
-                    line=dict(width=1, color="black"),
-                    layer="below"
-                ))
+                shapes.append(ReportCreator._create_rect_shape(x0,y0,x1,y1,color,0.6))
+
+        for row in range(5):
+            shapes.append(ReportCreator._create_rect_shape(-30, row, 0, row + 1,WILMA_LIGHT_GREY, 0.2))
+
+        for row in range(5):
+            shapes.append(ReportCreator._create_rect_shape(100, row, 130, row + 1,WILMA_LIGHT_GREY, 0.2))
+
+        for col in range(-2, 7):
+            x = col * 20
+            shapes.append(ReportCreator._create_rect_shape(x, 5, x + 20, 6.5, WILMA_LIGHT_GREY, 0.2))
+
+        for col in range(-2, 7):
+            x = col * 20
+            shapes.append(ReportCreator._create_rect_shape(x, -1.5, x + 20, 0, WILMA_LIGHT_GREY, 0.2))
 
         jittered_risks = ReportCreator.calculate_jittered_data(
             risks,
@@ -1060,8 +1119,8 @@ class ReportCreator:
                     text='<b>Auswirkung</b>',
                     font=dict(size=22, color='black')
                 ),
-                range=[0.3, 5.7],
-                tickvals=[1, 2, 3, 4, 5],
+                range=[-0.5, 5.5],
+                tickvals=[0, 1, 2, 3, 4, 5],
                 showgrid=False,
                 zeroline=False,
                 color='black',

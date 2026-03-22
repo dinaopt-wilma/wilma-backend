@@ -11,6 +11,8 @@ from app.iros.models.iros import *
 from app.matrix.models.matrix import *
 from app.topics.models.chosen_type import *
 from app.preparation.models.preparation import *
+from app.preparation.models.stakeholder import *
+from app.preparation.models.swot import *
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

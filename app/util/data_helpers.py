@@ -11,6 +11,62 @@ from app.topics.models.chosen_type import ChosenType
 from app.topics.models.topics import FullTopic, Topic, SubTopic, SubSubTopic, TopicType
 
 
+def generate_custom_topic_code(code_prefix: str, session: Session, topic_type: TopicType = TopicType.VSME_CUSTOM) -> str:
+    query = select(Topic.code).join(FullTopic, Topic.id == FullTopic.topic_id)
+
+    if topic_type == TopicType.ESRS:
+        query = query.where(
+            (FullTopic.type == TopicType.ESRS) & (FullTopic.sub_topic_id == None)
+        )
+    else:
+        query = query.where(FullTopic.type == topic_type)
+
+    topic_codes = session.exec(query).all()
+
+    max_number = 0
+    pattern = rf"^{code_prefix}-ET(\d+)$"
+
+    for topic_code in topic_codes:
+        if not topic_code:
+            continue
+
+        match = re.match(pattern, topic_code)
+        if match:
+            number = int(match.group(1))
+            max_number = max(max_number, number)
+
+    new_number = max_number + 1
+    return f"{code_prefix}-ET{new_number}"
+
+
+def upgrade_custom_topic_codes(session: Session) -> None:
+    vsme_custom_topics = session.exec(
+        select(Topic)
+        .join(FullTopic, Topic.id == FullTopic.topic_id)
+        .where(FullTopic.type == TopicType.VSME_CUSTOM)
+    ).all()
+
+    esrs_custom_topics = session.exec(
+        select(Topic)
+        .join(FullTopic, Topic.id == FullTopic.topic_id)
+        .where((FullTopic.type == TopicType.ESRS) & (FullTopic.sub_topic_id == None))
+    ).all()
+
+    for topic in vsme_custom_topics:
+        if len(topic.code) == 1 and topic.code.upper() in ['E', 'S', 'G']:
+            new_code = generate_custom_topic_code(topic.code.upper(), session, TopicType.VSME_CUSTOM)
+            topic.code = new_code
+            session.add(topic)
+
+    for topic in esrs_custom_topics:
+        if len(topic.code) == 1 and topic.code.upper() in ['E', 'S', 'G']:
+            new_code = generate_custom_topic_code(topic.code.upper(), session, TopicType.ESRS)
+            topic.code = new_code
+            session.add(topic)
+
+    session.commit()
+
+
 def append_type_filter(statement, session: Session):
     chosen_type = session.exec(select(ChosenType)).first().type
 
@@ -73,18 +129,19 @@ def get_matrix(session: Session):
 
                 extent = rating.impact_extent or 0
                 scope = rating.impact_scope or 0
-                severity = rating.impact_severity
+                immutability = rating.impact_immutability
 
-                if severity is None:
+
+                if immutability is None:
                     impact_factor = (extent + scope) / 2
                 else:
-                    impact_factor = (extent + scope + severity) / 3
+                    impact_factor = (extent + scope + immutability) / 3
 
                 value = prob_factor * impact_factor
                 external_values.append(value)
 
         financial_impact = max(financial_values) if financial_values else 0
-        external_impact = sum(external_values) / len(external_values) if external_values else 0
+        external_impact = max(external_values) if external_values else 0
 
         if financial_impact != 0 or external_impact != 0:
             final_results.append({

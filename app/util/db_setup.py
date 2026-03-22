@@ -8,6 +8,7 @@ from app.matrix.models.matrix import Threshold
 from app.preparation.models.preparation import CompanyProfile
 from app.preparation.models.strategy import StrategyCategory, StrategyPoint
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
+from app.util.data_helpers import refresh_essential_topics
 
 load_dotenv(find_dotenv())
 
@@ -325,6 +326,44 @@ def prefill_strategy_point(engine) -> None:
              strategy_point12, strategy_point13, strategy_point14, strategy_point15])
         session.commit()
 
+def move_ocean_water_discharge_topic(engine):
+    with (Session(engine) as session):
+        sub_sub_topic = session.exec(
+            select(SubSubTopic).where(SubSubTopic.name == "Ableitung von Wasser in die Ozeane")
+        ).first()
+
+        if not sub_sub_topic:
+            return
+
+        target_sub_topic = session.exec(
+            select(SubTopic).where(SubTopic.name == "Meeresressourcen")
+        ).first()
+
+        if not target_sub_topic:
+            return
+
+        if sub_sub_topic.sub_topic_id == target_sub_topic.id:
+            return
+
+        sub_sub_topic.sub_topic_id = target_sub_topic.id
+        session.add(sub_sub_topic)
+
+        full_topics = session.exec(
+            select(FullTopic).where(FullTopic.sub_sub_topic_id == sub_sub_topic.id)
+        ).all()
+
+        for full_topic in full_topics:
+            full_topic.sub_topic_id = target_sub_topic.id
+            session.add(full_topic)
+
+        session.commit()
+
+
+def update_essential_topics(engine):
+    with (Session(engine) as session):
+        refresh_essential_topics(session)
+        print("Refreshed essential topics")
+
 
 if __name__ == '__main__':
     engine = create_engine(
@@ -347,3 +386,4 @@ if __name__ == '__main__':
     if is_strategy_point_empty(engine):
         print("Filling Strategy Point table")
         prefill_strategy_point(engine)
+    move_ocean_water_discharge_topic(engine)

@@ -2,7 +2,7 @@ fastapi~=0.115.12
 sqlalchemy~=2.0.40
 python-dotenv~=1.1.0
 uvicorn
-sqlmodel~=0.0.24
+sqlmodel==0.0.37
 psycopg2-binary
 alembic~=1.15.2
 pandas~=2.2.3

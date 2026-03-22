@@ -1,5 +1,5 @@
 from app.preparation.models.preparation import CommunicationPlan
-from app.util.crud_factory import CRUDRouter
+from app.util.sortable_crud_factory import SortableCRUDRouter
 
-crud = CRUDRouter(CommunicationPlan, prefix="/communication-plan", tag="communication-plan")
-router = crud.router
+router_factory = SortableCRUDRouter(model=CommunicationPlan, prefix="/communication-plan", tag="communication-plan")
+router = router_factory.router

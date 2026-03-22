@@ -71,10 +71,9 @@ def get_rating_progress(session: Session = Depends(get_session)):
         conditions = [field_is_valid_range(f) for f in base_fields]
 
         if not is_positive:
-            conditions.extend([
-                field_is_valid_range(Rating.impact_severity),
+            conditions.extend(
                 field_is_valid_range(Rating.impact_immutability)
-            ])
+            )
 
         if not is_reality:
             conditions.append(field_is_valid_percentage(Rating.impact_probability))
