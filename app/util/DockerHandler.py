@@ -8,6 +8,7 @@ from docker.errors import NotFound
 from sqlalchemy import create_engine
 from sqlmodel import Session
 
+from app.util.db_setup import fill_e_learn_quiz
 from app.util.db_setup import add_topics, prefill_company_profile, prefill_threshold, add_vsme_topics, update_essential_topics, move_ocean_water_discharge_topic, prefill_smart_goal
 from app.util.data_helpers import upgrade_custom_topic_codes
 
@@ -74,6 +75,7 @@ class DockerHandler:
                         move_ocean_water_discharge_topic(engine)
                         add_vsme_topics(engine)
                         update_essential_topics(engine)
+                        fill_e_learn_quiz(engine)
                         prefill_smart_goal(engine)
 
 
@@ -131,4 +133,3 @@ class DockerHandler:
         add_vsme_topics(engine)
         prefill_company_profile(engine)
         prefill_threshold(engine)
-        prefill_smart_goal(engine)

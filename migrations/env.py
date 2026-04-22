@@ -15,6 +15,7 @@ from app.matrix.models.matrix import *
 from app.topics.models.chosen_type import *
 from app.preparation.models.preparation import *
 from app.preparation.models.stakeholder import *
+from app.elearning.models.elearning import *
 from app.preparation.models.swot import *
 
 # this is the Alembic Config object, which provides

@@ -4,6 +4,7 @@ import pandas as pd
 from dotenv import load_dotenv, find_dotenv
 from sqlmodel import create_engine, Session, select
 
+from app.elearning.models.elearning import Question, Answer
 from app.matrix.models.matrix import Threshold
 from app.preparation.models.preparation import CompanyProfile
 from app.preparation.models.strategy import StrategyCategory, StrategyPoint
@@ -327,6 +328,7 @@ def prefill_strategy_point(engine) -> None:
              strategy_point12, strategy_point13, strategy_point14, strategy_point15])
         session.commit()
 
+
 def move_ocean_water_discharge_topic(engine):
     with (Session(engine) as session):
         sub_sub_topic = session.exec(
@@ -378,6 +380,72 @@ def prefill_smart_goal(engine) -> None:
         session.commit()
 
 
+def fill_e_learn_quiz(engine):
+    data = [
+        {
+            "question": "Welche drei Dimensionen werden typischerweise in einer doppelten Wesentlichkeitsanalyse berücksichtigt?",
+            "answers": [
+                {"text": "Umwelt, Soziales und Governance (ESG)", "is_correct": True},
+                {"text": "Strategie, Struktur und Kultur", "is_correct": False},
+                {"text": "Ökonomie, Ökologie und Effizienz", "is_correct": False},
+                {"text": "Input, Output und Outcome", "is_correct": False},
+            ],
+        },
+        {
+            "question": "Was sind IROs im Kontext der doppelten Wesentlichkeitsanalyse?",
+            "answers": [
+                {"text": "Impacts, Risks and Opportunities (Auswirkungen, Risiken und Chancen)", "is_correct": True},
+                {"text": "Ironman", "is_correct": False},
+                {"text": "Impact Reporting Optimierung", "is_correct": False},
+                {"text": "Ironie", "is_correct": False},
+            ],
+        },
+        {
+            "question": "Welche Kriterien zur Formulierung von IROs gibt es?",
+            "answers": [
+                {"text": "Alphabetische Reihenfolge, Zeilenanzahl und Schriftart", "is_correct": False},
+                {"text": "Gewinnmaximierung, Kundenzufriedenheit und Marktanteil", "is_correct": False},
+                {"text": "Wortanzahl, grammatikalische Korrektheit und Reimschema", "is_correct": False},
+                {"text": "Eindeutigkeit, Differenzierung, Nachvollziehbarkeit und Bewertbarkeit", "is_correct": True},
+            ],
+        },
+        {
+            "question": "Aus welchen zwei Perspektiven setzt sich die doppelte Wesentlichkeitsanalyse zusammen?",
+            "answers": [
+                {"text": "Brutto- und Nettoperspektive", "is_correct": False},
+                {"text": "Inside-Out und Outside-In", "is_correct": True},
+                {"text": "Anbieter- und Nachfragesicht", "is_correct": False},
+                {"text": "Oben und unten", "is_correct": False},
+            ],
+        },
+        {
+            "question": "Welche Perspektive betrachtet die Auswirkungswesentlichkeit?",
+            "answers": [
+                {"text": "Backstage-Perspektive", "is_correct": False},
+                {"text": "Top-Down Perspektive", "is_correct": False},
+                {"text": "360-Grad Perspektive", "is_correct": False},
+                {"text": "Die Auswirkungen der Unternehmenstätigkeit auf Umwelt und Gesellschaft", "is_correct": True},
+            ],
+        },
+    ]
+
+    with (Session(engine) as session):
+        questions = session.exec(select(Question)).all()
+        if not questions:
+
+            for entry in data:
+                question = Question(text=entry["question"])
+                session.add(question)
+                session.flush()
+
+                for a in entry["answers"]:
+                    answer = Answer(question_id=question.id, text=a["text"], is_correct=a["is_correct"])
+                    session.add(answer)
+
+            session.commit()
+            print("Filled e-learn quiz")
+
+
 if __name__ == '__main__':
     engine = create_engine(
         os.environ.get("DB_URL")
@@ -403,3 +471,4 @@ if __name__ == '__main__':
         print("Filling Smart Goals table")
         prefill_smart_goal(engine)
     move_ocean_water_discharge_topic(engine)
+    fill_e_learn_quiz(engine)
