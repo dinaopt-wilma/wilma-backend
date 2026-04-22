@@ -9,6 +9,7 @@ from app.preparation.models.preparation import CompanyProfile
 from app.preparation.models.strategy import StrategyCategory, StrategyPoint
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
 from app.util.data_helpers import refresh_essential_topics
+from app.sustainability.models.smart_goals import SmartGoal
 
 load_dotenv(find_dotenv())
 
@@ -364,6 +365,18 @@ def update_essential_topics(engine):
         refresh_essential_topics(session)
         print("Refreshed essential topics")
 
+def is_smart_goal_empty(engine) -> bool:
+    with (Session(engine) as session):
+        if len(session.exec(select(SmartGoal)).all()) == 0:
+            return True
+        return False
+
+def prefill_smart_goal(engine) -> None:
+    with (Session(engine) as session):
+        new_goal = SmartGoal()
+        session.add(new_goal)
+        session.commit()
+
 
 if __name__ == '__main__':
     engine = create_engine(
@@ -386,4 +399,7 @@ if __name__ == '__main__':
     if is_strategy_point_empty(engine):
         print("Filling Strategy Point table")
         prefill_strategy_point(engine)
+    if is_smart_goal_empty(engine):
+        print("Filling Smart Goals table")
+        prefill_smart_goal(engine)
     move_ocean_water_discharge_topic(engine)

@@ -29,6 +29,7 @@ from app.preparation.routes.stakeholder_routes import crud as stakeholder_crud
 from app.preparation.routes.swot_analysis_routes import crud as swot_analysis_crud
 from app.preparation.routes.workgroup_routes import crud as workgroup_crud
 from app.ratings.routes.rating_routes import get_ratings
+from app.sustainability.models.smart_goals import SmartGoal
 from app.sustainability.routes.essential_topic_routes import get_essential_topics
 from app.sustainability.routes.risk_management_routes import get_risk_details
 from app.topics.models.topics import TopicType
@@ -166,7 +167,7 @@ class ReportCreator:
          strategy_section,
          risk_management_table,
          risk_matrix_fig, iso_table_environment,
-         iso_table_social, iso_table_governance) = ReportCreator.generate_sustainability_section(
+         iso_table_social, iso_table_governance, smart_goals_section) = ReportCreator.generate_sustainability_section(
             session)
 
         risk_matrix_image_path = os.path.join(file_path, "risk_matrix.png")
@@ -204,7 +205,8 @@ class ReportCreator:
             iso_table_environment=iso_table_environment,
             iso_table_social=iso_table_social,
             iso_table_governance=iso_table_governance,
-            risk_matrix=risk_matrix
+            risk_matrix=risk_matrix,
+            smart_goals_section=smart_goals_section
         )
 
         with open(md_path, 'w', encoding='utf-8') as md_file:
@@ -1001,7 +1003,19 @@ class ReportCreator:
 
         iso_table_environment, iso_table_social, iso_table_governance = ReportCreator.generate_iso_tables()
 
-        return essential_results, strategy_text, risk_management_table, risk_matrix_fig, iso_table_environment, iso_table_social, iso_table_governance
+        smart_goal = session.exec(select(SmartGoal)).first()
+
+        smart_data = [
+            ["**S**", f"Spezifisch: Was genau ist das Ziel?<br><br>{smart_goal.specific if smart_goal and smart_goal.specific else ''}"],
+            ["**M**", f"Messbar: Wie wird der Erfolg bewertet?<br><br>{smart_goal.measurable if smart_goal and smart_goal.measurable else ''}"],
+            ["**A**", f"Attraktiv: Was ist die Motivation?<br><br>{smart_goal.attractive if smart_goal and smart_goal.attractive else ''}"],
+            ["**R**", f"Realistisch: Ist das Ziel innerhalb der Rahmenbedingungen umsetzbar?<br><br>{smart_goal.realistic if smart_goal and smart_goal.realistic else ''}"],
+            ["**T**", f"Terminiert: Bis wann genau muss das Ziel erreicht sein?<br><br>{smart_goal.time_bound if smart_goal and smart_goal.time_bound else ''}"]
+        ]
+
+        smart_goals_section = ReportCreator.create_markdown_table(smart_data)
+
+        return essential_results, strategy_text, risk_management_table, risk_matrix_fig, iso_table_environment, iso_table_social, iso_table_governance, smart_goals_section
 
     @staticmethod
     def _create_rect_shape(x0: float, y0: float, x1: float, y1: float, color: str, opacity: float):
