@@ -21,6 +21,7 @@ from app.ratings.routes import rating_routes
 from app.report.routes import report_routes
 from app.sustainability.routes import essential_topic_routes
 from app.sustainability.routes import risk_management_routes
+from app.sustainability.routes import smart_goals_routes
 from app.topics.routes import topic_routes
 from app.util.DockerHandler import DockerHandler
 
@@ -34,7 +35,7 @@ for route_module in [
     workgroup_routes, company_profile_routes, stakeholder_routes,
     communication_plan_routes, internal_strength_routes, internal_weakness_routes,
     external_chance_routes, external_risk_routes, swot_analysis_routes, strategy_routes, essential_topic_routes,
-    risk_management_routes
+    risk_management_routes, smart_goals_routes
 ]:
     app.include_router(route_module.router)
 

@@ -157,7 +157,13 @@ sich hin-sichtlich der Nachhaltigkeit weiterentwickeln wollen. Sie legt unter an
 welche Ziele verfolgt werden, wie diese erreicht werden sollen und wie Erfolge überprüft
 werden können. <br/>
 
+#### Checkliste
+
 {strategy_section}
+
+#### Smart-Ziele
+
+{smart_goals_section}
 
 ### Risikomanagement
 
