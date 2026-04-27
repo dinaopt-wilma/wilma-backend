@@ -15,4 +15,5 @@ class SmartGoalRouter(CRUDRouter[SmartGoal]):
         raise HTTPException(status_code=405, detail="Das Löschen von Smart Goals ist nicht erlaubt.")
 
 
-router = SmartGoalRouter().router
+crud = SmartGoalRouter()
+router = crud.router
