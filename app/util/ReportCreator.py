@@ -29,7 +29,7 @@ from app.preparation.routes.stakeholder_routes import crud as stakeholder_crud
 from app.preparation.routes.swot_analysis_routes import crud as swot_analysis_crud
 from app.preparation.routes.workgroup_routes import crud as workgroup_crud
 from app.ratings.routes.rating_routes import get_ratings
-from app.sustainability.models.smart_goals import SmartGoal
+from app.sustainability.routes.smart_goals_routes import crud as smart_goals_crud
 from app.sustainability.routes.essential_topic_routes import get_essential_topics
 from app.sustainability.routes.risk_management_routes import get_risk_details
 from app.topics.models.topics import TopicType
@@ -1003,7 +1003,8 @@ class ReportCreator:
 
         iso_table_environment, iso_table_social, iso_table_governance = ReportCreator.generate_iso_tables()
 
-        smart_goal = session.exec(select(SmartGoal)).first()
+        smart_goals_list = smart_goals_crud.get_all(session)
+        smart_goal = smart_goals_list[0] if smart_goals_list else None
 
         smart_data = [
             ["**S**", f"Spezifisch: Was genau ist das Ziel?<br><br>{smart_goal.specific if smart_goal and smart_goal.specific else ''}"],
