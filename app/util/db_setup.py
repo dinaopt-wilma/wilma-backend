@@ -8,6 +8,7 @@ from app.elearning.models.elearning import Question, Answer
 from app.matrix.models.matrix import Threshold
 from app.preparation.models.preparation import CompanyProfile
 from app.preparation.models.strategy import StrategyCategory, StrategyPoint
+from app.sustainability.models.pdca import PDCA, PDCAPhase
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
 from app.util.data_helpers import refresh_essential_topics
 from app.sustainability.models.smart_goals import SmartGoal
@@ -367,11 +368,13 @@ def update_essential_topics(engine):
         refresh_essential_topics(session)
         print("Refreshed essential topics")
 
+
 def is_smart_goal_empty(engine) -> bool:
     with (Session(engine) as session):
         if len(session.exec(select(SmartGoal)).all()) == 0:
             return True
         return False
+
 
 def prefill_smart_goal(engine) -> None:
     with (Session(engine) as session):
@@ -446,6 +449,17 @@ def fill_e_learn_quiz(engine):
             print("Filled e-learn quiz")
 
 
+def fill_pdca(engine):
+    with Session(engine) as session:
+        existing_phases = {pdca.sector for pdca in session.exec(select(PDCA)).all()}
+        missing_phases = [phase for phase in PDCAPhase if phase not in existing_phases]
+        if missing_phases:
+            for sector in missing_phases:
+                session.add(PDCA(sector=sector, text=None))
+            session.commit()
+            print("Filled PDCA entries")
+
+
 if __name__ == '__main__':
     engine = create_engine(
         os.environ.get("DB_URL")
@@ -472,3 +486,4 @@ if __name__ == '__main__':
         prefill_smart_goal(engine)
     move_ocean_water_discharge_topic(engine)
     fill_e_learn_quiz(engine)
+    fill_pdca(engine)
