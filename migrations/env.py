@@ -8,6 +8,7 @@ from sqlalchemy import pool
 from app.sustainability.models.essential_topic import *
 from app.sustainability.models.risk_management import *
 from app.sustainability.models.smart_goals import *
+from app.sustainability.models.pdca import *
 from app.topics.models.topics import *
 from app.ratings.models.rating import *
 from app.iros.models.iros import *
