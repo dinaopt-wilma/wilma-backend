@@ -149,6 +149,12 @@ Weitere Best Practices nachfolgend aufgeführt:
 
 {essential_results}
 
+#### PDCA-Zyklus
+
+{img_pdca}
+
+{pdca_table}
+
 ### Nachhaltigkeitsstrategie
 
 Mit Hilfe einer Nachhaltigkeitsstrategie können Unternehmen einen langfristigen Beitrag
