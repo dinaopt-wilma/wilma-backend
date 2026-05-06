@@ -251,7 +251,7 @@ heruntergeladen werden. <br/>
 [https://www.efrag.org/en](https://www.efrag.org/en)
 
 
-# Ausblick KPIs
+#### Ausblick KPIs
 
 Nachfolgend finden Sie eine Übersicht über zentrale KPIs in den Bereichen Environment (E), Social (S) und Governance (G):
 
