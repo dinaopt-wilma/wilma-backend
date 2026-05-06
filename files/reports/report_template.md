@@ -251,17 +251,6 @@ heruntergeladen werden. <br/>
 [https://www.efrag.org/en](https://www.efrag.org/en)
 
 
-<br/>
-<br/>
-
-Erstellt von: ______________
-
-Datum/Unterschrift:
-
-{{ iro_matrix }}
-
-{{ roadmap }}
-
 # Ausblick KPIs
 
 Nachfolgend finden Sie eine Übersicht über zentrale KPIs in den Bereichen Environment (E), Social (S) und Governance (G):
@@ -365,3 +354,12 @@ Nachfolgend finden Sie eine Übersicht über zentrale KPIs in den Bereichen Envi
 - Fördert Vertrauen bei Mitarbeitenden und Partnern
 
 **Anschlussfähigkeit an Berichtsstandard:** ESRS G1-4, VSME B11
+
+
+<br/>
+<br/>
+
+Erstellt von: ______________
+
+
+Datum/Unterschrift: ______________
