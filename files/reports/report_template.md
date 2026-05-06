@@ -257,3 +257,111 @@ heruntergeladen werden. <br/>
 Erstellt von: ______________
 
 Datum/Unterschrift:
+
+{{ iro_matrix }}
+
+{{ roadmap }}
+
+# Ausblick KPIs
+
+Nachfolgend finden Sie eine Übersicht über zentrale KPIs in den Bereichen Environment (E), Social (S) und Governance (G):
+
+| Environment (E) | Social (S) | Governance (G) |
+| --- | --- | --- |
+| Energieverbrauch | Diversität der Belegschaft | Datenschutz |
+| CO²-Fußabdruck | Fluktuationsrate | Diversität des Leitungsorgans |
+| Abfallaufkommen und Recyclingquote | Sicherheit am Arbeitsplatz | Bekämpfung von Korruption und Bestechung |
+
+### Energieverbrauch
+**Was es misst:** Energieverbrauch pro Standort / Produkt / Prozess in MWh, Anteil erneuerbarer Energien in %  
+**Warum es wichtig ist:**
+
+- Energie- und Kosten sparen
+- Emissionen reduzieren
+- Effizienzpotenziale erkennen
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS E1-5, VSME B3
+
+### CO²-Fußabdruck
+**Was es misst:** Treibhausgasemissionen aus dem direkten Betrieb (Scope 1), der eingekauften Energie (Scope 2) und ggf. den Wertschöpfungskettenaktivitäten (Scope 3) in tCO₂-e  
+**Warum es wichtig ist:**
+
+- Emissionen entlang der Wertschöpfungskette sichtbar machen
+- Gezielte Reduktionsmaßnahmen ableiten
+- Klimaeinfluss von Produkten transparent machen
+- Unterstützt Einhaltung regulatorischer Anforderungen
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS E1-6, VSME B3
+
+### Abfallaufkommen und Recyclingquote
+**Was es misst:** Gesamtabfall in kg / t, nach Kategorie (gefährlich / nicht gefährlich) und Standorten, sowie Anteil, welcher recycelt / wiederverwertet wird  
+**Warum es wichtig ist:**
+
+- Senkt Entsorgungs- und Materialkosten
+- Reduziert Umweltbelastungen
+- Stärkt die Kreislaufwirtschaft
+- Zeigt Potenziale für Wiederverwendung und Recycling
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS E5-5, VSME B7
+
+### Diversität der Belegschaft
+**Was es misst:** Zusammensetzung der Belegschaft nach Geschlecht sowie die Verteilung in Führung und Fachfunktionen  
+**Warum es wichtig ist:**
+
+- Fördert Innovation und neue Perspektiven
+- Verbessert die Zusammenarbeit
+- Stärkt eine offene Unternehmenskultur
+- Unterstützt faire und inklusive Prozesse
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS S1-6, ESRS S1-9, VSME B8
+
+### Fluktuationsrate
+**Was es misst:** Anzahl der Beschäftigten, die im Berichtsjahr ausgeschieden sind / Durchschnittliche Anzahl der Beschäftigten im Berichtsjahr x 100  
+**Warum es wichtig ist:**
+
+- Zeigt Veränderungen in der Belegschaft
+- Misst Zu- und Abgänge von Beschäftigten
+- Gibt Hinweise auf Zufriedenheit und Arbeitsbedingungen
+- Macht strukturelle Entwicklungen sichtbar
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS S1-6, ESRS S1-9, VSME B8
+
+### Sicherheit am Arbeitsplatz
+**Was es misst:** Anzahl der gemeldeten Arbeitsunfälle und Verletzungen  
+**Warum es wichtig ist:**
+
+- Macht Risiken frühzeitig sichtbar
+- Verbessert gezielt Schutzmaßnahmen
+- Reduziert Arbeitsunfälle
+- Steigert Produktivität und Vertrauen im Betrieb
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS S1-9, VSME B9
+
+### Datenschutz
+**Was es misst:** Datenschutz- und Cybersicherheitsvorfälle  
+**Warum es wichtig ist:**
+
+- Macht Sicherheitsrisiken sichtbar
+- Verbessert den Schutz sensibler Daten
+- Stärkt Vertrauen und Stabilität im Unternehmen
+
+**Anschlussfähigkeit an Berichtsstandard:** /
+
+### Diversität des Leitungsorgans
+**Was es misst:** Geschlechterverhältnisquote des Leitungs- und / oder Aufsichtsgremium  
+**Warum es wichtig ist:**
+
+- Bringt unterschiedliche Perspektiven ein
+- Verbessert strategische Entscheidungen
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS 2 GOV-1, VSME B9
+
+### Bekämpfung von Korruption und Bestechung
+**Was es misst:** Gesamtzahl der Verurteilungen wegen Verstößen gegen Rechtsvorschriften zur Bekämpfung von Korruption und Bestechung  
+**Warum es wichtig ist:**
+
+- Stärkt Transparenz und Integrität
+- Reduziert rechtliche und finanzielle Risiken
+- Fördert Vertrauen bei Mitarbeitenden und Partnern
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS G1-4, VSME B11
