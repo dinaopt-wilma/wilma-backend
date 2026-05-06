@@ -253,7 +253,8 @@ heruntergeladen werden. <br/>
 
 #### Ausblick KPIs
 
-Nachfolgend finden Sie eine Übersicht über zentrale KPIs in den Bereichen Environment (E), Social (S) und Governance (G):
+Es werden KPIs exemplarisch und in vereinfachter Art und Weise aufgeführt.
+Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht weiter erläutert.
 
 | Environment (E) | Social (S) | Governance (G) |
 | --- | --- | --- |
@@ -261,7 +262,11 @@ Nachfolgend finden Sie eine Übersicht über zentrale KPIs in den Bereichen Envi
 | CO²-Fußabdruck | Fluktuationsrate | Diversität des Leitungsorgans |
 | Abfallaufkommen und Recyclingquote | Sicherheit am Arbeitsplatz | Bekämpfung von Korruption und Bestechung |
 
-### Energieverbrauch
+<br/>
+<br/>
+
+**Energieverbrauch**
+
 **Was es misst:** Energieverbrauch pro Standort / Produkt / Prozess in MWh, Anteil erneuerbarer Energien in %  
 **Warum es wichtig ist:**
 
@@ -271,7 +276,11 @@ Nachfolgend finden Sie eine Übersicht über zentrale KPIs in den Bereichen Envi
 
 **Anschlussfähigkeit an Berichtsstandard:** ESRS E1-5, VSME B3
 
-### CO²-Fußabdruck
+<br/>
+<br/>
+
+**CO²-Fußabdruck**
+
 **Was es misst:** Treibhausgasemissionen aus dem direkten Betrieb (Scope 1), der eingekauften Energie (Scope 2) und ggf. den Wertschöpfungskettenaktivitäten (Scope 3) in tCO₂-e  
 **Warum es wichtig ist:**
 
@@ -282,7 +291,11 @@ Nachfolgend finden Sie eine Übersicht über zentrale KPIs in den Bereichen Envi
 
 **Anschlussfähigkeit an Berichtsstandard:** ESRS E1-6, VSME B3
 
-### Abfallaufkommen und Recyclingquote
+<br/>
+<br/>
+
+**Abfallaufkommen und Recyclingquote**
+
 **Was es misst:** Gesamtabfall in kg / t, nach Kategorie (gefährlich / nicht gefährlich) und Standorten, sowie Anteil, welcher recycelt / wiederverwertet wird  
 **Warum es wichtig ist:**
 
@@ -293,7 +306,11 @@ Nachfolgend finden Sie eine Übersicht über zentrale KPIs in den Bereichen Envi
 
 **Anschlussfähigkeit an Berichtsstandard:** ESRS E5-5, VSME B7
 
-### Diversität der Belegschaft
+<br/>
+<br/>
+
+**Diversität der Belegschaft**
+
 **Was es misst:** Zusammensetzung der Belegschaft nach Geschlecht sowie die Verteilung in Führung und Fachfunktionen  
 **Warum es wichtig ist:**
 
@@ -304,7 +321,11 @@ Nachfolgend finden Sie eine Übersicht über zentrale KPIs in den Bereichen Envi
 
 **Anschlussfähigkeit an Berichtsstandard:** ESRS S1-6, ESRS S1-9, VSME B8
 
-### Fluktuationsrate
+<br/>
+<br/>
+
+**Fluktuationsrate**
+
 **Was es misst:** Anzahl der Beschäftigten, die im Berichtsjahr ausgeschieden sind / Durchschnittliche Anzahl der Beschäftigten im Berichtsjahr x 100  
 **Warum es wichtig ist:**
 
@@ -315,7 +336,11 @@ Nachfolgend finden Sie eine Übersicht über zentrale KPIs in den Bereichen Envi
 
 **Anschlussfähigkeit an Berichtsstandard:** ESRS S1-6, ESRS S1-9, VSME B8
 
-### Sicherheit am Arbeitsplatz
+<br/>
+<br/>
+
+**Sicherheit am Arbeitsplatz**
+
 **Was es misst:** Anzahl der gemeldeten Arbeitsunfälle und Verletzungen  
 **Warum es wichtig ist:**
 
@@ -326,7 +351,11 @@ Nachfolgend finden Sie eine Übersicht über zentrale KPIs in den Bereichen Envi
 
 **Anschlussfähigkeit an Berichtsstandard:** ESRS S1-9, VSME B9
 
-### Datenschutz
+<br/>
+<br/>
+
+**Datenschutz**
+
 **Was es misst:** Datenschutz- und Cybersicherheitsvorfälle  
 **Warum es wichtig ist:**
 
@@ -336,7 +365,11 @@ Nachfolgend finden Sie eine Übersicht über zentrale KPIs in den Bereichen Envi
 
 **Anschlussfähigkeit an Berichtsstandard:** /
 
-### Diversität des Leitungsorgans
+<br/>
+<br/>
+
+**Diversität des Leitungsorgans**
+
 **Was es misst:** Geschlechterverhältnisquote des Leitungs- und / oder Aufsichtsgremium  
 **Warum es wichtig ist:**
 
@@ -345,7 +378,11 @@ Nachfolgend finden Sie eine Übersicht über zentrale KPIs in den Bereichen Envi
 
 **Anschlussfähigkeit an Berichtsstandard:** ESRS 2 GOV-1, VSME B9
 
-### Bekämpfung von Korruption und Bestechung
+<br/>
+<br/>
+
+**Bekämpfung von Korruption und Bestechung**
+
 **Was es misst:** Gesamtzahl der Verurteilungen wegen Verstößen gegen Rechtsvorschriften zur Bekämpfung von Korruption und Bestechung  
 **Warum es wichtig ist:**
 
