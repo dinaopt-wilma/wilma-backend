@@ -229,37 +229,30 @@ AA1000: Verifizierung von Nachhaltigkeitsberichten
 
 ### Weiteres Vorgehen
 
-Vom Ergebnis der Wesentlichkeitsanalyse hin zum Nachhaltigkeitsbericht:
-
-Wir verweisen an dieser Stelle auf die kostenlose DNK-Webplattform. Diese bietet Unternehmen
-Unterstützung unter anderem für die Auswahl der relevanten Datenpunkte bis zur Erstellung
-eines Nachhaltigkeitsberichts. Auf der DNK-Webplattform können Sie aktuell zwischen den
-folgenden Berichtsstandards auswählen:
-
-- Unternehmen ist berichtspflichtig im Sinne der CSRD
-- Unternehmen berichtet freiwillig nach ESRS Set1
-- Unternehmen berichtet freiwillig im Sinne der VSME
-
-Für eine verpflichtende Berichterstattung im Sinne der CSRD müssen die Ergebnisse der
-doppelten Wesentlichkeitsanalyse zwingend vorliegen. Weitere Informationen finden Sie unter: <br/>
-[https://www.deutscher-nachhaltigkeitskodex.de/](https://www.deutscher-nachhaltigkeitskodex.de/)
-
-Zudem hat die European Financial Reporting Advisory Group (EFRAG) ein VSME digital Template
-(Excel basiert, Deutsch verfügbar) für die Erfassung der Daten und Kennzahlen
-veröffentlicht. Eine aktuelle Version kann auf den Seiten der EFRAG kostenlos
-heruntergeladen werden. <br/>
-[https://www.efrag.org/en](https://www.efrag.org/en)
-
-
 #### Ausblick KPIs
 
 Es werden KPIs exemplarisch und in vereinfachter Art und Weise aufgeführt.
 Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht weiter erläutert.
 
-| Environment (E) | Social (S) | Governance (G) |
-| --- | --- | --- |
-| Energieverbrauch | Diversität der Belegschaft | Datenschutz |
-| CO²-Fußabdruck | Fluktuationsrate | Diversität des Leitungsorgans |
+**Warum sind KPIs wichtig?**
+
+- Machen Fortschritte messbar
+- Zeigen Verbesserungspotenzial auf
+- Unterstützen datenbasierte Entscheidungen
+- Schaffen Transparenz und Vergleichbarkeit
+- Basis für Nachhaltigkeitsberichterstattung
+- Einsetzen als Frühwarnsystem
+
+**Worauf man achten sollte?**
+
+- Fokus auf zentrale Nachhaltigkeitsthemen
+- Messbarkeit durch klare, verlässliche Daten
+- Konsistente Definition für bessere Vergleichbarkeit
+
+| **Environment (E)**                | **Social (S)**             | **Governance (G)**                       |
+|------------------------------------|----------------------------|------------------------------------------|
+| Energieverbrauch                   | Diversität der Belegschaft | Datenschutz                              |
+| CO²-Fußabdruck                     | Fluktuationsrate           | Diversität des Leitungsorgans            |
 | Abfallaufkommen und Recyclingquote | Sicherheit am Arbeitsplatz | Bekämpfung von Korruption und Bestechung |
 
 <br/>
@@ -392,6 +385,28 @@ Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht wei
 
 **Anschlussfähigkeit an Berichtsstandard:** ESRS G1-4, VSME B11
 
+#### Weiteres Vorgehen
+
+Vom Ergebnis der Wesentlichkeitsanalyse hin zum Nachhaltigkeitsbericht:
+
+Wir verweisen an dieser Stelle auf die kostenlose DNK-Webplattform. Diese bietet Unternehmen
+Unterstützung unter anderem für die Auswahl der relevanten Datenpunkte bis zur Erstellung
+eines Nachhaltigkeitsberichts. Auf der DNK-Webplattform können Sie aktuell zwischen den
+folgenden Berichtsstandards auswählen:
+
+- Unternehmen ist berichtspflichtig im Sinne der CSRD
+- Unternehmen berichtet freiwillig nach ESRS Set1
+- Unternehmen berichtet freiwillig im Sinne der VSME
+
+Für eine verpflichtende Berichterstattung im Sinne der CSRD müssen die Ergebnisse der
+doppelten Wesentlichkeitsanalyse zwingend vorliegen. Weitere Informationen finden Sie unter: <br/>
+[https://www.deutscher-nachhaltigkeitskodex.de/](https://www.deutscher-nachhaltigkeitskodex.de/)
+
+Zudem hat die European Financial Reporting Advisory Group (EFRAG) ein VSME digital Template
+(Excel basiert, Deutsch verfügbar) für die Erfassung der Daten und Kennzahlen
+veröffentlicht. Eine aktuelle Version kann auf den Seiten der EFRAG kostenlos
+heruntergeladen werden. <br/>
+[https://www.efrag.org/en](https://www.efrag.org/en)
 
 <br/>
 <br/>
