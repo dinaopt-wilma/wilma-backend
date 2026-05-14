@@ -30,7 +30,9 @@ from app.preparation.routes.swot_analysis_routes import crud as swot_analysis_cr
 from app.preparation.routes.workgroup_routes import crud as workgroup_crud
 from app.ratings.routes.rating_routes import get_ratings
 from app.sustainability.models.pdca import PDCAPhase
+from app.sustainability.models.pyramid import PyramidSection
 from app.sustainability.routes.pdca_routes import crud as pdca_crud
+from app.sustainability.routes.pyramid_routes import crud as pyramid_crud
 from app.sustainability.routes.smart_goals_routes import crud as smart_goals_crud
 from app.sustainability.routes.essential_topic_routes import get_essential_topics
 from app.sustainability.routes.risk_management_routes import get_risk_details
@@ -169,13 +171,15 @@ class ReportCreator:
          strategy_section,
          risk_management_table,
          risk_matrix_fig, iso_table_environment,
-         iso_table_social, iso_table_governance, smart_goals_section, pdca_table) = ReportCreator.generate_sustainability_section(
+         iso_table_social, iso_table_governance,
+         smart_goals_section, pdca_table, pyramid_table) = ReportCreator.generate_sustainability_section(
             session)
 
         risk_matrix_image_path = os.path.join(file_path, "risk_matrix.png")
         write_image(risk_matrix_fig, risk_matrix_image_path)
         risk_matrix = f"![]({risk_matrix_image_path})"
         img_pdca = "![](files/reports/PDCA.svg)"
+        img_pyramid = "![](files/reports/pyramid.png)"
 
         report = template.format(
             num_standard_topics=num_standard_topics,
@@ -211,7 +215,9 @@ class ReportCreator:
             risk_matrix=risk_matrix,
             smart_goals_section=smart_goals_section,
             pdca_table=pdca_table,
-            img_pdca=img_pdca
+            img_pdca=img_pdca,
+            img_pyramid=img_pyramid,
+            pyramid_table=pyramid_table
         )
 
         with open(md_path, 'w', encoding='utf-8') as md_file:
@@ -1033,6 +1039,18 @@ class ReportCreator:
 
         pdca_table = ReportCreator.create_markdown_table(pdca_data)
 
+        pyramid_entries = list(pyramid_crud.get_all(session))
+        pyramid_section = list(PyramidSection)
+        pyramid_entries.sort(key=lambda x: pyramid_section.index(x.section)
+        if x.section in pyramid_section else len(pyramid_section))
+
+        pyramid_data = [["**Abschnitt**", "**Bemerkung**"]]
+        for pyramid in pyramid_entries:
+            pyramid_data.append([ReportCreator._get_display_name(pyramid.section) if pyramid.section else "",
+                              pyramid.text if pyramid.text else ""])
+
+        pyramid_table = ReportCreator.create_markdown_table(pyramid_data)
+
         return (essential_results,
                 strategy_text,
                 risk_management_table,
@@ -1041,7 +1059,27 @@ class ReportCreator:
                 iso_table_social,
                 iso_table_governance,
                 smart_goals_section,
-                pdca_table)
+                pdca_table,
+                pyramid_table)
+
+    @staticmethod
+    def _get_display_name(section: PyramidSection):
+        match section:
+            case PyramidSection.MISSION_STATEMENT:
+                return "Leitbild"
+            case PyramidSection.VISION:
+                return "Struktur"
+            case PyramidSection.MISSION:
+                return "Mission"
+            case PyramidSection.VALUES:
+                return "Werte"
+            case PyramidSection.STRATEGY:
+                return "Strategie"
+            case PyramidSection.OPERATIONAL_GOALS:
+                return "Operative Ziele"
+            case PyramidSection.ACTION_PLANS:
+                return "Maßnahmenpläne"
+
 
     @staticmethod
     def _create_rect_shape(x0: float, y0: float, x1: float, y1: float, color: str, opacity: float):

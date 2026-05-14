@@ -9,6 +9,7 @@ from app.matrix.models.matrix import Threshold
 from app.preparation.models.preparation import CompanyProfile
 from app.preparation.models.strategy import StrategyCategory, StrategyPoint
 from app.sustainability.models.pdca import PDCA, PDCAPhase
+from app.sustainability.models.pyramid import Pyramid, PyramidSection
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
 from app.util.data_helpers import refresh_essential_topics
 from app.sustainability.models.smart_goals import SmartGoal
@@ -459,6 +460,16 @@ def fill_pdca(engine):
             session.commit()
             print("Filled PDCA entries")
 
+def fill_pyramid(engine):
+    with Session(engine) as session:
+        existing_sections = {pyramid.section for pyramid in session.exec(select(Pyramid)).all()}
+        missing_sections = [section for section in PyramidSection if section not in existing_sections]
+        if missing_sections:
+            for section in missing_sections:
+                session.add(Pyramid(section=section, text=None))
+            session.commit()
+            print("Filled Pyramid entries")
+
 
 if __name__ == '__main__':
     engine = create_engine(
@@ -487,3 +498,4 @@ if __name__ == '__main__':
     move_ocean_water_discharge_topic(engine)
     fill_e_learn_quiz(engine)
     fill_pdca(engine)
+    fill_pyramid(engine)
