@@ -167,6 +167,12 @@ werden können. <br/>
 
 {strategy_section}
 
+#### Pyramide
+
+{img_pyramid}
+
+{pyramid_table}
+
 #### Smart-Ziele
 
 {smart_goals_section}

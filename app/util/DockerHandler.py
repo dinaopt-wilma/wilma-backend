@@ -9,7 +9,7 @@ from sqlalchemy import create_engine
 from sqlmodel import Session
 
 from app.util.db_setup import fill_e_learn_quiz, fill_pdca
-from app.util.db_setup import add_topics, prefill_company_profile, prefill_threshold, add_vsme_topics, update_essential_topics, move_ocean_water_discharge_topic, prefill_smart_goal
+from app.util.db_setup import add_topics, prefill_company_profile, prefill_threshold, add_vsme_topics, update_essential_topics, move_ocean_water_discharge_topic, prefill_smart_goal,fill_pyramid
 from app.util.data_helpers import upgrade_custom_topic_codes
 
 PORT_RANGE: list = [5400, 5500]
@@ -78,6 +78,7 @@ class DockerHandler:
                         fill_e_learn_quiz(engine)
                         prefill_smart_goal(engine)
                         fill_pdca(engine)
+                        fill_pyramid(engine)
 
 
                         with Session(engine) as session:
