@@ -173,6 +173,10 @@ werden können. <br/>
 
 {pyramid_table}
 
+#### Sustainability Balanced Scorecard
+
+{sbsc_tables}
+
 #### Smart-Ziele
 
 {smart_goals_section}
