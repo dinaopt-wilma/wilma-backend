@@ -31,8 +31,10 @@ from app.preparation.routes.workgroup_routes import crud as workgroup_crud
 from app.ratings.routes.rating_routes import get_ratings
 from app.sustainability.models.pdca import PDCAPhase
 from app.sustainability.models.pyramid import PyramidSection
+from app.sustainability.models.balanced_scorecard import BSCPerspective
 from app.sustainability.routes.pdca_routes import crud as pdca_crud
 from app.sustainability.routes.pyramid_routes import crud as pyramid_crud
+from app.sustainability.routes.balanced_scorecard_routes import crud as sbsc_crud
 from app.sustainability.routes.smart_goals_routes import crud as smart_goals_crud
 from app.sustainability.routes.essential_topic_routes import get_essential_topics
 from app.sustainability.routes.risk_management_routes import get_risk_details
@@ -172,7 +174,7 @@ class ReportCreator:
          risk_management_table,
          risk_matrix_fig, iso_table_environment,
          iso_table_social, iso_table_governance,
-         smart_goals_section, pdca_table, pyramid_table) = ReportCreator.generate_sustainability_section(
+         smart_goals_section, pdca_table, pyramid_table, sbsc_tables) = ReportCreator.generate_sustainability_section(
             session)
 
         risk_matrix_image_path = os.path.join(file_path, "risk_matrix.png")
@@ -217,7 +219,8 @@ class ReportCreator:
             pdca_table=pdca_table,
             img_pdca=img_pdca,
             img_pyramid=img_pyramid,
-            pyramid_table=pyramid_table
+            pyramid_table=pyramid_table,
+            sbsc_tables=sbsc_tables
         )
 
         with open(md_path, 'w', encoding='utf-8') as md_file:
@@ -1046,10 +1049,28 @@ class ReportCreator:
 
         pyramid_data = [["**Abschnitt**", "**Bemerkung**"]]
         for pyramid in pyramid_entries:
-            pyramid_data.append([ReportCreator._get_display_name(pyramid.section) if pyramid.section else "",
+            pyramid_data.append([ReportCreator._get_pyramid_section_display_name(pyramid.section) if pyramid.section else "",
                               pyramid.text if pyramid.text else ""])
 
         pyramid_table = ReportCreator.create_markdown_table(pyramid_data)
+
+        sbsc_entries = list(sbsc_crud.get_all(session))
+        sbsc_tables_str = ""
+
+        for perspective in BSCPerspective:
+            sbsc_tables_str += f"**{ReportCreator._get_bsc_perspective_display_name(perspective)}**\n\n"
+            sbsc_table_data = [["**Ziel**", "**Kennzahl**", "**Vorgabe**", "**Maßnahme**"]]
+
+            perspective_entries = [e for e in sbsc_entries if e.perspective == perspective]
+            for e in perspective_entries:
+                sbsc_table_data.append([
+                    e.goal if e.goal else "",
+                    e.indicator if e.indicator else "",
+                    e.requirement if e.requirement else "",
+                    e.action if e.action else ""
+                ])
+
+            sbsc_tables_str += ReportCreator.create_markdown_table(sbsc_table_data) + "\n\n"
 
         return (essential_results,
                 strategy_text,
@@ -1060,10 +1081,13 @@ class ReportCreator:
                 iso_table_governance,
                 smart_goals_section,
                 pdca_table,
-                pyramid_table)
+                pyramid_table,
+                sbsc_tables_str)
+
+
 
     @staticmethod
-    def _get_display_name(section: PyramidSection):
+    def _get_pyramid_section_display_name(section: PyramidSection):
         match section:
             case PyramidSection.MISSION_STATEMENT:
                 return "Leitbild"
@@ -1080,6 +1104,17 @@ class ReportCreator:
             case PyramidSection.ACTION_PLANS:
                 return "Maßnahmenpläne"
 
+    @staticmethod
+    def _get_bsc_perspective_display_name(perspective: BSCPerspective):
+        match perspective:
+            case BSCPerspective.CUSTOMER:
+                return "Kunde"
+            case BSCPerspective.FINANCE:
+                return "Finanzen"
+            case BSCPerspective.PROCESS:
+                return "Prozess"
+            case BSCPerspective.EMPLOYEE:
+                return "Mitarbeiter"
 
     @staticmethod
     def _create_rect_shape(x0: float, y0: float, x1: float, y1: float, color: str, opacity: float):
