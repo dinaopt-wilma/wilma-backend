@@ -11,6 +11,7 @@ from app.sustainability.models.smart_goals import *
 from app.sustainability.models.pdca import *
 from app.sustainability.models.pyramid import *
 from app.sustainability.models.balanced_scorecard import *
+from app.sustainability.models.pre_check import *
 from app.topics.models.topics import *
 from app.ratings.models.rating import *
 from app.iros.models.iros import *

@@ -401,6 +401,12 @@ Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht wei
 
 **Anschlussfähigkeit an Berichtsstandard:** ESRS G1-4, VSME B11
 
+#### Vorab Check: VSME Basismodul
+
+{pre_check_text}
+
+{pre_check_plot}
+
 #### Weiteres Vorgehen
 
 Vom Ergebnis der Wesentlichkeitsanalyse hin zum Nachhaltigkeitsbericht:

@@ -9,6 +9,7 @@ from app.matrix.models.matrix import Threshold
 from app.preparation.models.preparation import CompanyProfile
 from app.preparation.models.strategy import StrategyCategory, StrategyPoint
 from app.sustainability.models.pdca import PDCA, PDCAPhase
+from app.sustainability.models.pre_check import PreCheckQuestion, PreCheckSection, PreCheckAnswerOption
 from app.sustainability.models.pyramid import Pyramid, PyramidSection
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
 from app.util.data_helpers import refresh_essential_topics
@@ -460,6 +461,7 @@ def fill_pdca(engine):
             session.commit()
             print("Filled PDCA entries")
 
+
 def fill_pyramid(engine):
     with Session(engine) as session:
         existing_sections = {pyramid.section for pyramid in session.exec(select(Pyramid)).all()}
@@ -469,6 +471,95 @@ def fill_pyramid(engine):
                 session.add(Pyramid(section=section, text=None))
             session.commit()
             print("Filled Pyramid entries")
+
+
+def fill_pre_check(engine):
+    questions = [
+        PreCheckQuestion(
+            section=PreCheckSection.GENERAL,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B1: Grundlagen der Erstellung",
+            question="Hat Ihr Unternehmen allgemeine Informationen zur Erstellung des VSME-Berichts erfasst?",
+            helpText="Offenlegung von Informationen zur Erstellung (Basismodul, Basismodul und umfassendes Modul, Angabe unterlassene Offenlegung, individuelle oder konsolidierte Basis (mit Tochterunternehmen und Anschrift), Rechtsform, NACE-Code, Umfang der Bilanz, Umsatz, Anzahl der Beschäftigten, Land der Haupttätigkeit und Standorte, Nachhaltigkeitszertifizierung, Nachhaltigkeitssiegel)."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.GENERAL,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B2: Praktiken, Politiken und zukünftige Initiativen für den Übergang zu einer nachhaltigeren Wirtschaft",
+            question="Hat Ihr Unternehmen nachhaltigkeitsbezogene Aktivitäten erfasst?",
+            helpText="Angabe, ob und welche spezifischen Praktiken, Strategien oder künftige Initiativen für den Übergang zu einer nachhaltigeren Wirtschaft es gibt."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.ENVIRONMENT,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B3: Energie- und Treibhausgasemissionen",
+            question="Hat Ihr Unternehmen den Gesamtenergieverbrauch und direkte sowie indirekte Treibhausgasemissionen erfasst?",
+            helpText="Angabe Gesamtenergieverbrauch (erneuerbare Energien, nicht erneuerbare, insgesamt, sowie Elektrizität, Kraftstoffe und insgesamt) in MWh, geschätzte direkte und indirekte Treibhausgasemissionen."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.ENVIRONMENT,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B4: Verschmutzung von Luft, Wasser und Boden",
+            question="Hat Ihr Unternehmen Schadstoffmengen, die es bei seinen eigenen Tätigkeiten in Luft, Wasser und Boden emittiert erfasst?",
+            helpText="Erfassung der Schadstoffmengen, die es bei seinen eigenen Tätigkeiten in Luft, Wasser und Boden emittiert."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.ENVIRONMENT,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B5: Biologische Vielfalt",
+            question="Hat Ihr Unternehmen Kennzahlen zu Flächenverbrauch- und Nutzung erfasst?",
+            helpText="Anzahl und Fläche von Grundstücken in biodiversitätsempfindlichen Gebieten, Metriken zur Flächennutzung (gesamte Flächennutzung in Hektar, gesamte versiegelte Fläche, gesamte naturnahe Fläche vor Ort sowie außerhalb des Geländes)."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.ENVIRONMENT,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B6: Wasser",
+            question="Hat Ihr Unternehmen Kennzahlen zum Wasserverbrauch erfasst?",
+            helpText="Angabe der gesamten Wasserentnahme zusätzlich an Standorten mit hohem Wasserstress, Differenz Wasserentnahme und Wasserabgabe aus Produktionsprozessen."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.ENVIRONMENT,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B7: Ressourcennutzung, Kreislaufwirtschaft und Abfallmanagement",
+            question="Hat Ihr Unternehmen Kennzahlen zum gesamten jährlichen Abfallaufkommen und jährlichen Materialflüssen erfasst?",
+            helpText="Angabe, ob und wie Grundsätze der Kreislaufwirtschaft berücksichtigt werden, dass gesamte jährliche Abfallaufkommen nach Abfallarten, die gesamte jährliche Abfallmenge bezogen auf Zuführung Recycling und Wiederverwendung und jährlicher Massenstrom der verwendeten Materialien."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.SOCIAL,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B8: Arbeitskräfte – Allgemeine Merkmale",
+            question="Hat Ihr Unternehmen Kennzahlen zu allgemeinen Merkmalen seiner Arbeitskräfte erfasst?",
+            helpText="Zahl der Beschäftigten in Kopfzahlen oder Vollzeitäquivalenten (Art des Arbeitsvertrags, Geschlecht, Land des Arbeitsvertrags, Fluktuationsrate bei mehr als 50 Beschäftigten)."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.SOCIAL,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B9: Arbeitskräfte – Gesundheit und Sicherheit",
+            question="Hat Ihr Unternehmen Kennzahlen zu Gesundheitsschutz und Sicherheit erfasst?",
+            helpText="Anzahl und Rate der meldepflichtigen Arbeitsunfälle und die Anzahl der Todesfälle infolge von arbeitsbedingten Verletzungen und arbeitsbedingten Erkrankungen."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.SOCIAL,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B10: Arbeitskräfte – Entlohnung, Tarifverhandlungen und Ausbildung",
+            question="Hat Ihr Unternehmen Kennzahlen zu Arbeitsbedingungen und Gleichbehandlung sowie Chancengleichheit im eigenen Betrieb erfasst?",
+            helpText="Angaben zu Beschäftigungsentgelt unter Berücksichtigung des Mindestlohns, prozentuales Lohngefälle zwischen weiblichen und männlichen Beschäftigten, Prozentsatz der Beschäftigten, die unter Tarifverträge fallen und die durchschnittliche Zahl der jährlichen Weiterbildungsstunden pro Arbeitnehmende – aufgeschlüsselt nach Geschlecht."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.GOVERNANCE,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B11: Verurteilungen und Geldstrafen wegen Korruption und Bestechung",
+            question="Hat Ihr Unternehmen Kennzahlen zu Verurteilungen und Geldstrafen wegen Korruption und Bestechung erfasst?",
+            helpText="Anzahl von Verurteilungen und Gesamtbetrag der Geldstrafen für Verstöße gegen die Gesetze zur Korruptions- und Bestechungsbekämpfung."
+        ),
+    ]
+
+    with Session(engine) as session:
+        existing = session.exec(select(PreCheckQuestion)).first()
+        if not existing:
+            session.add_all(questions)
+            session.commit()
+            print("Filled PreCheck entries")
 
 
 if __name__ == '__main__':
@@ -499,3 +590,4 @@ if __name__ == '__main__':
     fill_e_learn_quiz(engine)
     fill_pdca(engine)
     fill_pyramid(engine)
+    fill_pre_check(engine)
