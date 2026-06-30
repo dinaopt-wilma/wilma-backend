@@ -4,11 +4,16 @@ import pandas as pd
 from dotenv import load_dotenv, find_dotenv
 from sqlmodel import create_engine, Session, select
 
+from app.elearning.models.elearning import Question, Answer
 from app.matrix.models.matrix import Threshold
 from app.preparation.models.preparation import CompanyProfile
 from app.preparation.models.strategy import StrategyCategory, StrategyPoint
+from app.sustainability.models.pdca import PDCA, PDCAPhase
+from app.sustainability.models.pre_check import PreCheckQuestion, PreCheckSection, PreCheckAnswerOption
+from app.sustainability.models.pyramid import Pyramid, PyramidSection
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
 from app.util.data_helpers import refresh_essential_topics
+from app.sustainability.models.smart_goals import SmartGoal
 
 load_dotenv(find_dotenv())
 
@@ -326,6 +331,7 @@ def prefill_strategy_point(engine) -> None:
              strategy_point12, strategy_point13, strategy_point14, strategy_point15])
         session.commit()
 
+
 def move_ocean_water_discharge_topic(engine):
     with (Session(engine) as session):
         sub_sub_topic = session.exec(
@@ -365,6 +371,197 @@ def update_essential_topics(engine):
         print("Refreshed essential topics")
 
 
+def is_smart_goal_empty(engine) -> bool:
+    with (Session(engine) as session):
+        if len(session.exec(select(SmartGoal)).all()) == 0:
+            return True
+        return False
+
+
+def prefill_smart_goal(engine) -> None:
+    with (Session(engine) as session):
+        new_goal = SmartGoal()
+        session.add(new_goal)
+        session.commit()
+
+
+def fill_e_learn_quiz(engine):
+    data = [
+        {
+            "question": "Welche drei Dimensionen werden typischerweise in einer doppelten Wesentlichkeitsanalyse berücksichtigt?",
+            "answers": [
+                {"text": "Umwelt, Soziales und Governance (ESG)", "is_correct": True},
+                {"text": "Strategie, Struktur und Kultur", "is_correct": False},
+                {"text": "Ökonomie, Ökologie und Effizienz", "is_correct": False},
+                {"text": "Input, Output und Outcome", "is_correct": False},
+            ],
+        },
+        {
+            "question": "Was sind IROs im Kontext der doppelten Wesentlichkeitsanalyse?",
+            "answers": [
+                {"text": "Impacts, Risks and Opportunities (Auswirkungen, Risiken und Chancen)", "is_correct": True},
+                {"text": "Ironman", "is_correct": False},
+                {"text": "Impact Reporting Optimierung", "is_correct": False},
+                {"text": "Ironie", "is_correct": False},
+            ],
+        },
+        {
+            "question": "Welche Kriterien zur Formulierung von IROs gibt es?",
+            "answers": [
+                {"text": "Alphabetische Reihenfolge, Zeilenanzahl und Schriftart", "is_correct": False},
+                {"text": "Gewinnmaximierung, Kundenzufriedenheit und Marktanteil", "is_correct": False},
+                {"text": "Wortanzahl, grammatikalische Korrektheit und Reimschema", "is_correct": False},
+                {"text": "Eindeutigkeit, Differenzierung, Nachvollziehbarkeit und Bewertbarkeit", "is_correct": True},
+            ],
+        },
+        {
+            "question": "Aus welchen zwei Perspektiven setzt sich die doppelte Wesentlichkeitsanalyse zusammen?",
+            "answers": [
+                {"text": "Brutto- und Nettoperspektive", "is_correct": False},
+                {"text": "Inside-Out und Outside-In", "is_correct": True},
+                {"text": "Anbieter- und Nachfragesicht", "is_correct": False},
+                {"text": "Oben und unten", "is_correct": False},
+            ],
+        },
+        {
+            "question": "Welche Perspektive betrachtet die Auswirkungswesentlichkeit?",
+            "answers": [
+                {"text": "Backstage-Perspektive", "is_correct": False},
+                {"text": "Top-Down Perspektive", "is_correct": False},
+                {"text": "360-Grad Perspektive", "is_correct": False},
+                {"text": "Die Auswirkungen der Unternehmenstätigkeit auf Umwelt und Gesellschaft", "is_correct": True},
+            ],
+        },
+    ]
+
+    with (Session(engine) as session):
+        questions = session.exec(select(Question)).all()
+        if not questions:
+
+            for entry in data:
+                question = Question(text=entry["question"])
+                session.add(question)
+                session.flush()
+
+                for a in entry["answers"]:
+                    answer = Answer(question_id=question.id, text=a["text"], is_correct=a["is_correct"])
+                    session.add(answer)
+
+            session.commit()
+            print("Filled e-learn quiz")
+
+
+def fill_pdca(engine):
+    with Session(engine) as session:
+        existing_phases = {pdca.sector for pdca in session.exec(select(PDCA)).all()}
+        missing_phases = [phase for phase in PDCAPhase if phase not in existing_phases]
+        if missing_phases:
+            for sector in missing_phases:
+                session.add(PDCA(sector=sector, text=None))
+            session.commit()
+            print("Filled PDCA entries")
+
+
+def fill_pyramid(engine):
+    with Session(engine) as session:
+        existing_sections = {pyramid.section for pyramid in session.exec(select(Pyramid)).all()}
+        missing_sections = [section for section in PyramidSection if section not in existing_sections]
+        if missing_sections:
+            for section in missing_sections:
+                session.add(Pyramid(section=section, text=None))
+            session.commit()
+            print("Filled Pyramid entries")
+
+
+def fill_pre_check(engine):
+    questions = [
+        PreCheckQuestion(
+            section=PreCheckSection.GENERAL,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B1: Grundlagen der Erstellung",
+            question="Hat Ihr Unternehmen allgemeine Informationen zur Erstellung des VSME-Berichts erfasst?",
+            helpText="Offenlegung von Informationen zur Erstellung (Basismodul, Basismodul und umfassendes Modul, Angabe unterlassene Offenlegung, individuelle oder konsolidierte Basis (mit Tochterunternehmen und Anschrift), Rechtsform, NACE-Code, Umfang der Bilanz, Umsatz, Anzahl der Beschäftigten, Land der Haupttätigkeit und Standorte, Nachhaltigkeitszertifizierung, Nachhaltigkeitssiegel)."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.GENERAL,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B2: Praktiken, Politiken und zukünftige Initiativen für den Übergang zu einer nachhaltigeren Wirtschaft",
+            question="Hat Ihr Unternehmen nachhaltigkeitsbezogene Aktivitäten erfasst?",
+            helpText="Angabe, ob und welche spezifischen Praktiken, Strategien oder künftige Initiativen für den Übergang zu einer nachhaltigeren Wirtschaft es gibt."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.ENVIRONMENT,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B3: Energie- und Treibhausgasemissionen",
+            question="Hat Ihr Unternehmen den Gesamtenergieverbrauch und direkte sowie indirekte Treibhausgasemissionen erfasst?",
+            helpText="Angabe Gesamtenergieverbrauch (erneuerbare Energien, nicht erneuerbare, insgesamt, sowie Elektrizität, Kraftstoffe und insgesamt) in MWh, geschätzte direkte und indirekte Treibhausgasemissionen."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.ENVIRONMENT,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B4: Verschmutzung von Luft, Wasser und Boden",
+            question="Hat Ihr Unternehmen Schadstoffmengen, die es bei seinen eigenen Tätigkeiten in Luft, Wasser und Boden emittiert erfasst?",
+            helpText="Erfassung der Schadstoffmengen, die es bei seinen eigenen Tätigkeiten in Luft, Wasser und Boden emittiert."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.ENVIRONMENT,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B5: Biologische Vielfalt",
+            question="Hat Ihr Unternehmen Kennzahlen zu Flächenverbrauch- und Nutzung erfasst?",
+            helpText="Anzahl und Fläche von Grundstücken in biodiversitätsempfindlichen Gebieten, Metriken zur Flächennutzung (gesamte Flächennutzung in Hektar, gesamte versiegelte Fläche, gesamte naturnahe Fläche vor Ort sowie außerhalb des Geländes)."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.ENVIRONMENT,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B6: Wasser",
+            question="Hat Ihr Unternehmen Kennzahlen zum Wasserverbrauch erfasst?",
+            helpText="Angabe der gesamten Wasserentnahme zusätzlich an Standorten mit hohem Wasserstress, Differenz Wasserentnahme und Wasserabgabe aus Produktionsprozessen."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.ENVIRONMENT,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B7: Ressourcennutzung, Kreislaufwirtschaft und Abfallmanagement",
+            question="Hat Ihr Unternehmen Kennzahlen zum gesamten jährlichen Abfallaufkommen und jährlichen Materialflüssen erfasst?",
+            helpText="Angabe, ob und wie Grundsätze der Kreislaufwirtschaft berücksichtigt werden, dass gesamte jährliche Abfallaufkommen nach Abfallarten, die gesamte jährliche Abfallmenge bezogen auf Zuführung Recycling und Wiederverwendung und jährlicher Massenstrom der verwendeten Materialien."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.SOCIAL,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B8: Arbeitskräfte – Allgemeine Merkmale",
+            question="Hat Ihr Unternehmen Kennzahlen zu allgemeinen Merkmalen seiner Arbeitskräfte erfasst?",
+            helpText="Zahl der Beschäftigten in Kopfzahlen oder Vollzeitäquivalenten (Art des Arbeitsvertrags, Geschlecht, Land des Arbeitsvertrags, Fluktuationsrate bei mehr als 50 Beschäftigten)."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.SOCIAL,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B9: Arbeitskräfte – Gesundheit und Sicherheit",
+            question="Hat Ihr Unternehmen Kennzahlen zu Gesundheitsschutz und Sicherheit erfasst?",
+            helpText="Anzahl und Rate der meldepflichtigen Arbeitsunfälle und die Anzahl der Todesfälle infolge von arbeitsbedingten Verletzungen und arbeitsbedingten Erkrankungen."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.SOCIAL,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B10: Arbeitskräfte – Entlohnung, Tarifverhandlungen und Ausbildung",
+            question="Hat Ihr Unternehmen Kennzahlen zu Arbeitsbedingungen und Gleichbehandlung sowie Chancengleichheit im eigenen Betrieb erfasst?",
+            helpText="Angaben zu Beschäftigungsentgelt unter Berücksichtigung des Mindestlohns, prozentuales Lohngefälle zwischen weiblichen und männlichen Beschäftigten, Prozentsatz der Beschäftigten, die unter Tarifverträge fallen und die durchschnittliche Zahl der jährlichen Weiterbildungsstunden pro Arbeitnehmende – aufgeschlüsselt nach Geschlecht."
+        ),
+        PreCheckQuestion(
+            section=PreCheckSection.GOVERNANCE,
+            answer=PreCheckAnswerOption.EMPTY,
+            title="B11: Verurteilungen und Geldstrafen wegen Korruption und Bestechung",
+            question="Hat Ihr Unternehmen Kennzahlen zu Verurteilungen und Geldstrafen wegen Korruption und Bestechung erfasst?",
+            helpText="Anzahl von Verurteilungen und Gesamtbetrag der Geldstrafen für Verstöße gegen die Gesetze zur Korruptions- und Bestechungsbekämpfung."
+        ),
+    ]
+
+    with Session(engine) as session:
+        existing = session.exec(select(PreCheckQuestion)).first()
+        if not existing:
+            session.add_all(questions)
+            session.commit()
+            print("Filled PreCheck entries")
+
+
 if __name__ == '__main__':
     engine = create_engine(
         os.environ.get("DB_URL")
@@ -386,4 +583,11 @@ if __name__ == '__main__':
     if is_strategy_point_empty(engine):
         print("Filling Strategy Point table")
         prefill_strategy_point(engine)
+    if is_smart_goal_empty(engine):
+        print("Filling Smart Goals table")
+        prefill_smart_goal(engine)
     move_ocean_water_discharge_topic(engine)
+    fill_e_learn_quiz(engine)
+    fill_pdca(engine)
+    fill_pyramid(engine)
+    fill_pre_check(engine)

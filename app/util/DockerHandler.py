@@ -8,7 +8,9 @@ from docker.errors import NotFound
 from sqlalchemy import create_engine
 from sqlmodel import Session
 
-from app.util.db_setup import add_topics, prefill_company_profile, prefill_threshold, add_vsme_topics, update_essential_topics, move_ocean_water_discharge_topic
+from app.util.db_setup import fill_e_learn_quiz, fill_pdca, fill_pre_check
+from app.util.db_setup import add_topics, prefill_company_profile, prefill_threshold, add_vsme_topics, \
+    update_essential_topics, move_ocean_water_discharge_topic, prefill_smart_goal, fill_pyramid
 from app.util.data_helpers import upgrade_custom_topic_codes
 
 PORT_RANGE: list = [5400, 5500]
@@ -74,6 +76,11 @@ class DockerHandler:
                         move_ocean_water_discharge_topic(engine)
                         add_vsme_topics(engine)
                         update_essential_topics(engine)
+                        fill_e_learn_quiz(engine)
+                        prefill_smart_goal(engine)
+                        fill_pdca(engine)
+                        fill_pyramid(engine)
+                        fill_pre_check(engine)
 
                         with Session(engine) as session:
                             upgrade_custom_topic_codes(session)

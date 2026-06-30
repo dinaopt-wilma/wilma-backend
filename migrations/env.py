@@ -5,6 +5,13 @@ from alembic import context
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
+from app.sustainability.models.essential_topic import *
+from app.sustainability.models.risk_management import *
+from app.sustainability.models.smart_goals import *
+from app.sustainability.models.pdca import *
+from app.sustainability.models.pyramid import *
+from app.sustainability.models.balanced_scorecard import *
+from app.sustainability.models.pre_check import *
 from app.topics.models.topics import *
 from app.ratings.models.rating import *
 from app.iros.models.iros import *
@@ -12,6 +19,7 @@ from app.matrix.models.matrix import *
 from app.topics.models.chosen_type import *
 from app.preparation.models.preparation import *
 from app.preparation.models.stakeholder import *
+from app.elearning.models.elearning import *
 from app.preparation.models.swot import *
 
 # this is the Alembic Config object, which provides
