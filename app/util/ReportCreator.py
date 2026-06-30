@@ -21,16 +21,24 @@ from app.preparation.models.strategy import StrategyCategory
 from app.preparation.models.swot import SwotAnalysisPoint
 from app.preparation.routes.communication_plan_routes import crud as com_plan_crud
 from app.preparation.routes.company_profile_routes import get_company_profile
-from app.preparation.routes.internal_strength_routes import crud as internal_strength_crud
-from app.preparation.routes.internal_weakness_routes import crud as internal_weakness_crud
 from app.preparation.routes.external_chance_routes import crud as external_chance_crud
 from app.preparation.routes.external_risk_routes import crud as external_risk_crud
+from app.preparation.routes.internal_strength_routes import crud as internal_strength_crud
+from app.preparation.routes.internal_weakness_routes import crud as internal_weakness_crud
 from app.preparation.routes.stakeholder_routes import crud as stakeholder_crud
 from app.preparation.routes.swot_analysis_routes import crud as swot_analysis_crud
 from app.preparation.routes.workgroup_routes import crud as workgroup_crud
 from app.ratings.routes.rating_routes import get_ratings
+from app.sustainability.models.balanced_scorecard import BSCPerspective
+from app.sustainability.models.pdca import PDCAPhase
+from app.sustainability.models.pre_check import PreCheckQuestion, PreCheckAnswerOption, PreCheckSection
+from app.sustainability.models.pyramid import PyramidSection
+from app.sustainability.routes.balanced_scorecard_routes import crud as sbsc_crud
 from app.sustainability.routes.essential_topic_routes import get_essential_topics
+from app.sustainability.routes.pdca_routes import crud as pdca_crud
+from app.sustainability.routes.pyramid_routes import crud as pyramid_crud
 from app.sustainability.routes.risk_management_routes import get_risk_details
+from app.sustainability.routes.smart_goals_routes import crud as smart_goals_crud
 from app.topics.models.topics import TopicType
 from app.topics.routes.topic_routes import get_chosen_type
 from app.util.data_helpers import get_chosen_type_topics, get_matrix, sort_by_topic_code
@@ -166,12 +174,16 @@ class ReportCreator:
          strategy_section,
          risk_management_table,
          risk_matrix_fig, iso_table_environment,
-         iso_table_social, iso_table_governance) = ReportCreator.generate_sustainability_section(
-            session)
+         iso_table_social, iso_table_governance,
+         smart_goals_section, pdca_table, pyramid_table, sbsc_tables,
+         pre_check_text, pre_check_plot) = ReportCreator.generate_sustainability_section(
+            session, file_path)
 
         risk_matrix_image_path = os.path.join(file_path, "risk_matrix.png")
         write_image(risk_matrix_fig, risk_matrix_image_path)
         risk_matrix = f"![]({risk_matrix_image_path})"
+        img_pdca = "![](files/reports/PDCA.svg)"
+        img_pyramid = "![](files/reports/pyramid.png)"
 
         report = template.format(
             num_standard_topics=num_standard_topics,
@@ -204,7 +216,15 @@ class ReportCreator:
             iso_table_environment=iso_table_environment,
             iso_table_social=iso_table_social,
             iso_table_governance=iso_table_governance,
-            risk_matrix=risk_matrix
+            risk_matrix=risk_matrix,
+            smart_goals_section=smart_goals_section,
+            pdca_table=pdca_table,
+            img_pdca=img_pdca,
+            img_pyramid=img_pyramid,
+            pyramid_table=pyramid_table,
+            sbsc_tables=sbsc_tables,
+            pre_check_text=pre_check_text,
+            pre_check_plot=pre_check_plot
         )
 
         with open(md_path, 'w', encoding='utf-8') as md_file:
@@ -916,7 +936,7 @@ class ReportCreator:
         return fig, threshold.inside_out_threshold_reason, threshold.outside_in_threshold_reason, threshold.remark, matrix_table
 
     @staticmethod
-    def generate_sustainability_section(session: Session):
+    def generate_sustainability_section(session: Session, file_path: str = "files/reports"):
         essential_topics = get_essential_topics(session)
 
         essential_topics = sort_by_topic_code(
@@ -1001,7 +1021,115 @@ class ReportCreator:
 
         iso_table_environment, iso_table_social, iso_table_governance = ReportCreator.generate_iso_tables()
 
-        return essential_results, strategy_text, risk_management_table, risk_matrix_fig, iso_table_environment, iso_table_social, iso_table_governance
+        smart_goals_list = smart_goals_crud.get_all(session)
+        smart_goal = smart_goals_list[0] if smart_goals_list else None
+
+        smart_data = [
+            ["**S**",
+             f"Spezifisch: Was genau ist das Ziel?<br><br>{smart_goal.specific if smart_goal and smart_goal.specific else ''}"],
+            ["**M**",
+             f"Messbar: Wie wird der Erfolg bewertet?<br><br>{smart_goal.measurable if smart_goal and smart_goal.measurable else ''}"],
+            ["**A**",
+             f"Attraktiv: Was ist die Motivation?<br><br>{smart_goal.attractive if smart_goal and smart_goal.attractive else ''}"],
+            ["**R**",
+             f"Realistisch: Ist das Ziel innerhalb der Rahmenbedingungen umsetzbar?<br><br>{smart_goal.realistic if smart_goal and smart_goal.realistic else ''}"],
+            ["**T**",
+             f"Terminiert: Bis wann genau muss das Ziel erreicht sein?<br><br>{smart_goal.time_bound if smart_goal and smart_goal.time_bound else ''}"]
+        ]
+
+        smart_goals_section = ReportCreator.create_markdown_table(smart_data)
+
+        pdca_entries = list(pdca_crud.get_all(session))
+        pdca_phases = list(PDCAPhase)
+        pdca_entries.sort(key=lambda x: pdca_phases.index(x.sector)
+        if x.sector in pdca_phases else len(pdca_phases))
+
+        pdca_data = [["**Phase**", "**Bemerkung**"]]
+        for pdca in pdca_entries:
+            pdca_data.append([pdca.sector.value if pdca.sector else "",
+                              pdca.text if pdca.text else ""])
+
+        pdca_table = ReportCreator.create_markdown_table(pdca_data)
+
+        pyramid_entries = list(pyramid_crud.get_all(session))
+        pyramid_section = list(PyramidSection)
+        pyramid_entries.sort(key=lambda x: pyramid_section.index(x.section)
+        if x.section in pyramid_section else len(pyramid_section))
+
+        pyramid_data = [["**Abschnitt**", "**Bemerkung**"]]
+        for pyramid in pyramid_entries:
+            pyramid_data.append(
+                [ReportCreator._get_pyramid_section_display_name(pyramid.section) if pyramid.section else "",
+                 pyramid.text if pyramid.text else ""])
+
+        pyramid_table = ReportCreator.create_markdown_table(pyramid_data)
+
+        sbsc_entries = list(sbsc_crud.get_all(session))
+        sbsc_tables_str = ""
+
+        for perspective in BSCPerspective:
+            sbsc_tables_str += f"**{ReportCreator._get_bsc_perspective_display_name(perspective)}**\n\n"
+            sbsc_table_data = [["**Ziel**", "**Kennzahl**", "**Vorgabe**", "**Maßnahme**"]]
+
+            perspective_entries = [e for e in sbsc_entries if e.perspective == perspective]
+            for e in perspective_entries:
+                sbsc_table_data.append([
+                    e.goal if e.goal else "",
+                    e.indicator if e.indicator else "",
+                    e.requirement if e.requirement else "",
+                    e.action if e.action else ""
+                ])
+
+            sbsc_tables_str += ReportCreator.create_markdown_table(sbsc_table_data) + "\n\n"
+
+        try:
+            pre_check_text, pre_check_plot = ReportCreator.generate_pre_check_text(session, file_path)
+        except Exception:
+            pre_check_text, pre_check_plot = "", ""
+
+        return (essential_results,
+                strategy_text,
+                risk_management_table,
+                risk_matrix_fig,
+                iso_table_environment,
+                iso_table_social,
+                iso_table_governance,
+                smart_goals_section,
+                pdca_table,
+                pyramid_table,
+                sbsc_tables_str,
+                pre_check_text,
+                pre_check_plot)
+
+    @staticmethod
+    def _get_pyramid_section_display_name(section: PyramidSection):
+        match section:
+            case PyramidSection.MISSION_STATEMENT:
+                return "Leitbild"
+            case PyramidSection.VISION:
+                return "Struktur"
+            case PyramidSection.MISSION:
+                return "Mission"
+            case PyramidSection.VALUES:
+                return "Werte"
+            case PyramidSection.STRATEGY:
+                return "Strategie"
+            case PyramidSection.OPERATIONAL_GOALS:
+                return "Operative Ziele"
+            case PyramidSection.ACTION_PLANS:
+                return "Maßnahmenpläne"
+
+    @staticmethod
+    def _get_bsc_perspective_display_name(perspective: BSCPerspective):
+        match perspective:
+            case BSCPerspective.CUSTOMER:
+                return "Kunde"
+            case BSCPerspective.FINANCE:
+                return "Finanzen"
+            case BSCPerspective.PROCESS:
+                return "Prozess"
+            case BSCPerspective.EMPLOYEE:
+                return "Mitarbeiter"
 
     @staticmethod
     def _create_rect_shape(x0: float, y0: float, x1: float, y1: float, color: str, opacity: float):
@@ -1034,13 +1162,13 @@ class ReportCreator:
                 y0 = row
                 y1 = row + 1
 
-                shapes.append(ReportCreator._create_rect_shape(x0,y0,x1,y1,color,0.6))
+                shapes.append(ReportCreator._create_rect_shape(x0, y0, x1, y1, color, 0.6))
 
         for row in range(5):
-            shapes.append(ReportCreator._create_rect_shape(-30, row, 0, row + 1,WILMA_LIGHT_GREY, 0.2))
+            shapes.append(ReportCreator._create_rect_shape(-30, row, 0, row + 1, WILMA_LIGHT_GREY, 0.2))
 
         for row in range(5):
-            shapes.append(ReportCreator._create_rect_shape(100, row, 130, row + 1,WILMA_LIGHT_GREY, 0.2))
+            shapes.append(ReportCreator._create_rect_shape(100, row, 130, row + 1, WILMA_LIGHT_GREY, 0.2))
 
         for col in range(-2, 7):
             x = col * 20
@@ -1197,9 +1325,157 @@ class ReportCreator:
             for point in category["points"]:
                 table_data.append([point["standard"], point["description"]])
 
-            tables[category["name"]] = ReportCreator.create_markdown_table(table_data)
+            tables[str(category["name"])] = ReportCreator.create_markdown_table(table_data)
 
         return tables.get("Umwelt", ""), tables.get("Soziales", ""), tables.get("Unternehmensführung", "")
+
+    @staticmethod
+    def generate_pre_check_plot(questions: list[PreCheckQuestion]):
+        radar_scores = {
+            PreCheckAnswerOption.EMPTY: 0,
+            PreCheckAnswerOption.NOT_RECORDED: 33,
+            PreCheckAnswerOption.PARTIALLY_RECORDED: 67,
+            PreCheckAnswerOption.FULLY_RECORDED: 100,
+        }
+
+        axes = [
+            {"section": PreCheckSection.GENERAL, "label": "Allgemein", "deg": 0},
+            {"section": PreCheckSection.ENVIRONMENT, "label": "Environment", "deg": 90},
+            {"section": PreCheckSection.SOCIAL, "label": "Social", "deg": 180},
+            {"section": PreCheckSection.GOVERNANCE, "label": "Governance", "deg": 270},
+        ]
+
+        def calc_section_score(section: PreCheckSection) -> float:
+            qs = [q for q in questions if q.section == section]
+            if not qs:
+                return 0
+            total_score = sum(radar_scores.get(q.answer, 0) if q.answer else 0 for q in qs)
+            return total_score / len(qs)
+
+        scores = []
+        for axis in axes:
+            section = axis["section"]
+            scores.append(calc_section_score(section))
+
+        fig = go.Figure()
+
+        fig.add_trace(go.Scatterpolar(
+            r=scores + [scores[0]],
+            theta=[axis["deg"] for axis in axes] + [axes[0]["deg"]],
+            fill='toself',
+            line=dict(color="#55851f"),
+            fillcolor="rgba(85, 133, 31, 0.3)",
+            marker=dict(size=7),
+            hoverinfo='skip',
+        ))
+
+        fig.add_trace(go.Scatterpolar(
+            mode='text',
+            r=[33, 67, 100],
+            theta=[45, 45, 45],
+            text=['Neuling', 'Auftreibender', 'Vorreiter'],
+            textposition='middle right',
+            textfont=dict(size=11, color='#444'),
+            hoverinfo='skip',
+            showlegend=False,
+            marker=dict(size=0),
+        ))
+
+        fig.update_layout(
+            template="plotly_white",
+            polar=dict(
+                bgcolor="white",
+                radialaxis=dict(
+                    visible=True,
+                    range=[0, 100],
+                    showticklabels=False,
+                    tickvals=[33, 67, 100],
+                    showline=False,
+                    ticks='',
+                    gridcolor="lightgray",
+                    linecolor="gray",
+                ),
+                angularaxis=dict(
+                    type='linear',
+                    tickvals=[axis["deg"] for axis in axes],
+                    ticktext=[axis["label"] for axis in axes],
+                    direction='clockwise',
+                    rotation=90,
+                    gridcolor="lightgray",
+                    linecolor="gray",
+                ),
+            ),
+            showlegend=False,
+            dragmode=False,
+            margin=dict(l=80, r=80, t=50, b=60),
+            paper_bgcolor="white",
+            plot_bgcolor="white",
+        )
+
+        return fig
+
+    @staticmethod
+    def generate_pre_check_text(session: Session, file_path: str = "files/reports") -> tuple[str, str]:
+        statement = select(PreCheckQuestion).order_by(PreCheckQuestion.id)
+        questions: list[PreCheckQuestion] = session.exec(statement).all()
+
+        answer_order = [PreCheckAnswerOption.EMPTY, PreCheckAnswerOption.NOT_RECORDED, PreCheckAnswerOption.PARTIALLY_RECORDED,
+                        PreCheckAnswerOption.FULLY_RECORDED]
+        answer_titles = {
+            PreCheckAnswerOption.EMPTY: "Nicht zugeordnet",
+            PreCheckAnswerOption.NOT_RECORDED: "Noch nicht erfasst",
+            PreCheckAnswerOption.PARTIALLY_RECORDED: "Teilweise erfasst",
+            PreCheckAnswerOption.FULLY_RECORDED: "Vollständig erfasst"
+        }
+
+        section_order = [PreCheckSection.GENERAL, PreCheckSection.ENVIRONMENT, PreCheckSection.SOCIAL,
+                         PreCheckSection.GOVERNANCE]
+        section_titles = {
+            PreCheckSection.GENERAL: "Allgemein",
+            PreCheckSection.ENVIRONMENT: "Environment",
+            PreCheckSection.SOCIAL: "Social",
+            PreCheckSection.GOVERNANCE: "Governance"
+        }
+
+        grouped: dict = {}
+        for q in questions:
+            key = q.answer
+            grouped.setdefault(key, {}).setdefault(q.section, []).append(q)
+
+        parts: list[str] = []
+
+        for ans in answer_order:
+            entries_by_section = grouped.get(ans, {})
+            total_in_ans = sum(len(v) for v in entries_by_section.values())
+            if total_in_ans == 0:
+                continue
+
+            parts.append(f"**<u>{answer_titles.get(ans, str(ans))}</u>**\n\n")
+
+            for sec in section_order:
+                sec_entries = entries_by_section.get(sec, [])
+                if not sec_entries:
+                    continue
+
+                parts.append(f"*{section_titles.get(sec, str(sec))}*\n\n")
+
+                for q in sec_entries:
+                    title_display = q.title if q.title else ""
+                    question_display = q.question if q.question else ""
+                    parts.append(f"- **{title_display}** - {question_display}\n")
+
+                parts.append("\n")
+
+        pre_check_text = "".join(parts)
+
+        pre_check_plot_fig = ReportCreator.generate_pre_check_plot(questions)
+        pre_check_plot = ""
+        if pre_check_plot_fig:
+            plot_image_path = os.path.join(file_path, "pre_check_maturity.png")
+            write_image(pre_check_plot_fig, plot_image_path)
+            pre_check_plot = f"![]({plot_image_path})"
+
+        return pre_check_text, pre_check_plot
 
     @staticmethod
     def create_markdown_table(data):

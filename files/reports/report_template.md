@@ -149,6 +149,12 @@ Weitere Best Practices nachfolgend aufgeführt:
 
 {essential_results}
 
+#### PDCA-Zyklus
+
+{img_pdca}
+
+{pdca_table}
+
 ### Nachhaltigkeitsstrategie
 
 Mit Hilfe einer Nachhaltigkeitsstrategie können Unternehmen einen langfristigen Beitrag
@@ -157,7 +163,23 @@ sich hin-sichtlich der Nachhaltigkeit weiterentwickeln wollen. Sie legt unter an
 welche Ziele verfolgt werden, wie diese erreicht werden sollen und wie Erfolge überprüft
 werden können. <br/>
 
+#### Checkliste
+
 {strategy_section}
+
+#### Pyramide
+
+{img_pyramid}
+
+{pyramid_table}
+
+#### Sustainability Balanced Scorecard
+
+{sbsc_tables}
+
+#### Smart-Ziele
+
+{smart_goals_section}
 
 ### Risikomanagement
 
@@ -223,6 +245,170 @@ AA1000: Verifizierung von Nachhaltigkeitsberichten
 
 ### Weiteres Vorgehen
 
+#### Ausblick KPIs
+
+Es werden KPIs exemplarisch und in vereinfachter Art und Weise aufgeführt.
+Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht weiter erläutert.
+
+**Warum sind KPIs wichtig?**
+
+- Machen Fortschritte messbar
+- Zeigen Verbesserungspotenzial auf
+- Unterstützen datenbasierte Entscheidungen
+- Schaffen Transparenz und Vergleichbarkeit
+- Basis für Nachhaltigkeitsberichterstattung
+- Einsetzen als Frühwarnsystem
+
+**Worauf man achten sollte?**
+
+- Fokus auf zentrale Nachhaltigkeitsthemen
+- Messbarkeit durch klare, verlässliche Daten
+- Konsistente Definition für bessere Vergleichbarkeit
+
+| **Environment (E)**                | **Social (S)**             | **Governance (G)**                       |
+|------------------------------------|----------------------------|------------------------------------------|
+| Energieverbrauch                   | Diversität der Belegschaft | Datenschutz                              |
+| CO²-Fußabdruck                     | Fluktuationsrate           | Diversität des Leitungsorgans            |
+| Abfallaufkommen und Recyclingquote | Sicherheit am Arbeitsplatz | Bekämpfung von Korruption und Bestechung |
+
+<br/>
+<br/>
+
+**Energieverbrauch**
+
+**Was es misst:** Energieverbrauch pro Standort / Produkt / Prozess in MWh, Anteil erneuerbarer Energien in %  
+**Warum es wichtig ist:**
+
+- Energie- und Kosten sparen
+- Emissionen reduzieren
+- Effizienzpotenziale erkennen
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS E1-5, VSME B3
+
+<br/>
+<br/>
+
+**CO²-Fußabdruck**
+
+**Was es misst:** Treibhausgasemissionen aus dem direkten Betrieb (Scope 1), der eingekauften Energie (Scope 2) und ggf. den Wertschöpfungskettenaktivitäten (Scope 3) in tCO₂-e  
+**Warum es wichtig ist:**
+
+- Emissionen entlang der Wertschöpfungskette sichtbar machen
+- Gezielte Reduktionsmaßnahmen ableiten
+- Klimaeinfluss von Produkten transparent machen
+- Unterstützt Einhaltung regulatorischer Anforderungen
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS E1-6, VSME B3
+
+<br/>
+<br/>
+
+**Abfallaufkommen und Recyclingquote**
+
+**Was es misst:** Gesamtabfall in kg / t, nach Kategorie (gefährlich / nicht gefährlich) und Standorten, sowie Anteil, welcher recycelt / wiederverwertet wird  
+**Warum es wichtig ist:**
+
+- Senkt Entsorgungs- und Materialkosten
+- Reduziert Umweltbelastungen
+- Stärkt die Kreislaufwirtschaft
+- Zeigt Potenziale für Wiederverwendung und Recycling
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS E5-5, VSME B7
+
+<br/>
+<br/>
+
+**Diversität der Belegschaft**
+
+**Was es misst:** Zusammensetzung der Belegschaft nach Geschlecht sowie die Verteilung in Führung und Fachfunktionen  
+**Warum es wichtig ist:**
+
+- Fördert Innovation und neue Perspektiven
+- Verbessert die Zusammenarbeit
+- Stärkt eine offene Unternehmenskultur
+- Unterstützt faire und inklusive Prozesse
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS S1-6, ESRS S1-9, VSME B8
+
+<br/>
+<br/>
+
+**Fluktuationsrate**
+
+**Was es misst:** Anzahl der Beschäftigten, die im Berichtsjahr ausgeschieden sind / Durchschnittliche Anzahl der Beschäftigten im Berichtsjahr x 100  
+**Warum es wichtig ist:**
+
+- Zeigt Veränderungen in der Belegschaft
+- Misst Zu- und Abgänge von Beschäftigten
+- Gibt Hinweise auf Zufriedenheit und Arbeitsbedingungen
+- Macht strukturelle Entwicklungen sichtbar
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS S1-6, ESRS S1-9, VSME B8
+
+<br/>
+<br/>
+
+**Sicherheit am Arbeitsplatz**
+
+**Was es misst:** Anzahl der gemeldeten Arbeitsunfälle und Verletzungen  
+**Warum es wichtig ist:**
+
+- Macht Risiken frühzeitig sichtbar
+- Verbessert gezielt Schutzmaßnahmen
+- Reduziert Arbeitsunfälle
+- Steigert Produktivität und Vertrauen im Betrieb
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS S1-9, VSME B9
+
+<br/>
+<br/>
+
+**Datenschutz**
+
+**Was es misst:** Datenschutz- und Cybersicherheitsvorfälle  
+**Warum es wichtig ist:**
+
+- Macht Sicherheitsrisiken sichtbar
+- Verbessert den Schutz sensibler Daten
+- Stärkt Vertrauen und Stabilität im Unternehmen
+
+**Anschlussfähigkeit an Berichtsstandard:** /
+
+<br/>
+<br/>
+
+**Diversität des Leitungsorgans**
+
+**Was es misst:** Geschlechterverhältnisquote des Leitungs- und / oder Aufsichtsgremium  
+**Warum es wichtig ist:**
+
+- Bringt unterschiedliche Perspektiven ein
+- Verbessert strategische Entscheidungen
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS 2 GOV-1, VSME B9
+
+<br/>
+<br/>
+
+**Bekämpfung von Korruption und Bestechung**
+
+**Was es misst:** Gesamtzahl der Verurteilungen wegen Verstößen gegen Rechtsvorschriften zur Bekämpfung von Korruption und Bestechung  
+**Warum es wichtig ist:**
+
+- Stärkt Transparenz und Integrität
+- Reduziert rechtliche und finanzielle Risiken
+- Fördert Vertrauen bei Mitarbeitenden und Partnern
+
+**Anschlussfähigkeit an Berichtsstandard:** ESRS G1-4, VSME B11
+
+#### Vorab Check: VSME Basismodul
+
+{pre_check_text}
+
+{pre_check_plot}
+
+#### Weiteres Vorgehen
+
 Vom Ergebnis der Wesentlichkeitsanalyse hin zum Nachhaltigkeitsbericht:
 
 Wir verweisen an dieser Stelle auf die kostenlose DNK-Webplattform. Diese bietet Unternehmen
@@ -244,10 +430,10 @@ veröffentlicht. Eine aktuelle Version kann auf den Seiten der EFRAG kostenlos
 heruntergeladen werden. <br/>
 [https://www.efrag.org/en](https://www.efrag.org/en)
 
-
 <br/>
 <br/>
 
 Erstellt von: ______________
 
-Datum/Unterschrift:
+
+Datum/Unterschrift: ______________
