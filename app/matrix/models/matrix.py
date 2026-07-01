@@ -9,6 +9,7 @@ class Threshold(SQLModel, table=True):
     inside_out_threshold_reason: str | None = Field(default=None, nullable=True)
     outside_in_threshold_reason: str | None = Field(default=None, nullable=True)
     remark: str | None = Field(default=None, nullable=True)
+    is_enabled: bool = Field(default=True)
 
 
 class ThresholdDTO(BaseModel):
@@ -17,3 +18,4 @@ class ThresholdDTO(BaseModel):
     inside_out_threshold_reason: str | None = None
     outside_in_threshold_reason: str | None = None
     remark: str | None = None
+    is_enabled: bool = Field(default=True)
