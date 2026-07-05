@@ -5,25 +5,33 @@ from app.database import get_session
 from app.iros.models.iros import IRO
 from app.matrix.models.matrix import Threshold, ThresholdDTO
 from app.ratings.models.rating import Rating
-from app.topics.models.topics import FullTopic, Topic, SubTopic, SubSubTopic
+from app.topics.models.chosen_type import ChosenType
+from app.topics.models.topics import FullTopic, Topic, SubTopic, SubSubTopic, TopicType
+from app.topics.routes.topic_routes import get_chosen_type
 from app.util.data_helpers import refresh_essential_topics, append_type_filter
 
 router = APIRouter(prefix='/matrix', tags=['matrix'])
 
-THRESHOLD_ID = 0
+def get_active_threshold_id(session: Session) -> int:
+    chosen = get_chosen_type(session)
+    if chosen and chosen.type == TopicType.ESRS:
+        return 1
+    return 2
 
 
 @router.get("/threshold")
 def get_threshold(session: Session = Depends(get_session)):
-    threshold = session.exec(select(Threshold).where(Threshold.id == THRESHOLD_ID)).first()
+    threshold_id = get_active_threshold_id(session)
+    threshold = session.exec(select(Threshold).where(Threshold.id == threshold_id)).first()
     if not threshold:
         threshold = Threshold(
-            id=THRESHOLD_ID,
+            id=threshold_id,
             inside_out_threshold=3,
             outside_in_threshold=3,
             inside_out_threshold_reason="",
             outside_in_threshold_reason="",
             remark="",
+            is_enabled=(threshold_id == 1)
         )
         session.add(threshold)
         session.commit()
@@ -33,9 +41,10 @@ def get_threshold(session: Session = Depends(get_session)):
 
 @router.put("/threshold")
 def put_threshold(threshold: ThresholdDTO, session: Session = Depends(get_session)):
-    existing_threshold = session.get(Threshold, THRESHOLD_ID)
+    threshold_id = get_active_threshold_id(session)
+    existing_threshold = session.get(Threshold, threshold_id)
     if not existing_threshold:
-        existing_threshold = Threshold(id=THRESHOLD_ID)
+        existing_threshold = Threshold(id=threshold_id)
 
     item_data = threshold.model_dump(exclude_unset=True)
     for key, value in item_data.items():
