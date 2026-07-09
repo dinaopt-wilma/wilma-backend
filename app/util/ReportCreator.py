@@ -550,9 +550,9 @@ class ReportCreator:
     def generate_topic_choice(session: Session):
         reporting_standard_value = get_chosen_type(session).type
         if reporting_standard_value == TopicType.VSME_BASE:
-            reporting_standard = "VSME Basis"
+            reporting_standard = "VS Basis"
         elif reporting_standard_value == TopicType.VSME_EXTRA:
-            reporting_standard = "VSME Umfassend"
+            reporting_standard = "VS Umfassend"
         else:
             reporting_standard = "ESRS"
 
@@ -880,44 +880,50 @@ class ReportCreator:
             plot_bgcolor=COLOR_PLOT_BACKGROUND,
             paper_bgcolor=COLOR_PLOT_BACKGROUND,
             xaxis=dict(
-                title=dict(text='Inside-Out', font=dict(size=18)),
+                title=dict(text='Inside-Out (Finanzielle Wesentlichkeit)', font=dict(size=18)),
                 range=[-0.5, 5.5],
                 showgrid=True,
+                gridcolor='rgba(0, 0, 0, 0.18)',
+                gridwidth=1.2,
                 zeroline=True,
                 tickvals=[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5],
                 fixedrange=True
             ),
             yaxis=dict(
-                title=dict(text='Outside-In', font=dict(size=18)),
+                title=dict(text='Outside-In (Auswirkungswesentlichkeit)', font=dict(size=18)),
                 range=[-0.5, 5.5],
                 showgrid=True,
+                gridcolor='rgba(0, 0, 0, 0.18)',
+                gridwidth=1.2,
                 zeroline=True,
                 tickvals=[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5],
                 fixedrange=True
             ),
-            shapes=[
-                dict(
-                    type='line',
-                    x0=threshold.inside_out_threshold,
-                    x1=threshold.inside_out_threshold,
-                    y0=0,
-                    y1=threshold.outside_in_threshold,
-                    line=dict(color=COLOR_THRESHOLD_LINE, dash='dot', width=2)
-                ),
-                dict(
-                    type='line',
-                    y0=threshold.outside_in_threshold,
-                    y1=threshold.outside_in_threshold,
-                    x0=0,
-                    x1=threshold.inside_out_threshold,
-                    line=dict(color=COLOR_THRESHOLD_LINE, dash='dot', width=2)
-                )
-            ] if reporting_standard_value not in [TopicType.VSME_BASE, TopicType.VSME_EXTRA] else [],
+            shapes=(
+                [] if reporting_standard_value in [TopicType.VSME_BASE, TopicType.VSME_EXTRA] else [
+                    dict(
+                        type='line',
+                        x0=threshold.inside_out_threshold,
+                        x1=threshold.inside_out_threshold,
+                        y0=0,
+                        y1=threshold.outside_in_threshold,
+                        line=dict(color=COLOR_THRESHOLD_LINE, dash='dot', width=2)
+                    ),
+                    dict(
+                        type='line',
+                        y0=threshold.outside_in_threshold,
+                        y1=threshold.outside_in_threshold,
+                        x0=0,
+                        x1=threshold.inside_out_threshold,
+                        line=dict(color=COLOR_THRESHOLD_LINE, dash='dot', width=2)
+                    )
+                ]
+            ),
             margin=dict(l=50, r=50, t=80, b=50),
             showlegend=False
         )
 
-        matrix_table_data = [["**Thema**", "**Inside-Out**", "**Outside-In**"]]
+        matrix_table_data = [["**Thema**", "**Inside-Out (Finanzielle Wesentlichkeit)**", "**Outside-In (Auswirkungswesentlichkeit)**"]]
         for item in matrix_data:
             code = item.get('code', '')
             name = item.get('name', '')

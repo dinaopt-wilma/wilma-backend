@@ -10,7 +10,8 @@ from sqlmodel import Session
 
 from app.util.db_setup import fill_e_learn_quiz, fill_pdca, fill_pre_check
 from app.util.db_setup import add_topics, prefill_company_profile, prefill_threshold, add_vsme_topics, \
-    update_essential_topics, move_ocean_water_discharge_topic, prefill_smart_goal, fill_pyramid
+    update_essential_topics, move_ocean_water_discharge_topic, prefill_smart_goal, fill_pyramid, update_topic_names, \
+    update_pre_check_questions
 from app.util.data_helpers import upgrade_custom_topic_codes
 
 PORT_RANGE: list = [5400, 5500]
@@ -73,6 +74,7 @@ class DockerHandler:
                         engine = create_engine(
                             f"postgresql://postgres:postgres@{container.name}:5432"
                         )
+                        update_topic_names(engine)
                         move_ocean_water_discharge_topic(engine)
                         add_vsme_topics(engine)
                         update_essential_topics(engine)
@@ -81,6 +83,7 @@ class DockerHandler:
                         fill_pdca(engine)
                         fill_pyramid(engine)
                         fill_pre_check(engine)
+                        update_pre_check_questions(engine)
 
                         with Session(engine) as session:
                             upgrade_custom_topic_codes(session)
@@ -132,7 +135,10 @@ class DockerHandler:
         )
 
         add_topics(engine)
+        update_topic_names(engine)
         move_ocean_water_discharge_topic(engine)
         add_vsme_topics(engine)
         prefill_company_profile(engine)
         prefill_threshold(engine)
+        fill_pre_check(engine)
+        update_pre_check_questions(engine)

@@ -248,7 +248,7 @@ AA1000: Verifizierung von Nachhaltigkeitsberichten
 #### Ausblick KPIs
 
 Es werden KPIs exemplarisch und in vereinfachter Art und Weise aufgeführt.
-Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht weiter erläutert.
+Besonderheiten wie z.B. das „if-applicable“-Prinzip im VS werden nicht weiter erläutert.
 
 **Warum sind KPIs wichtig?**
 
@@ -283,7 +283,7 @@ Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht wei
 - Emissionen reduzieren
 - Effizienzpotenziale erkennen
 
-**Anschlussfähigkeit an Berichtsstandard:** ESRS E1-5, VSME B3
+**Anschlussfähigkeit an Berichtsstandard:** ESRS E1-5, VS B3
 
 <br/>
 <br/>
@@ -298,7 +298,7 @@ Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht wei
 - Klimaeinfluss von Produkten transparent machen
 - Unterstützt Einhaltung regulatorischer Anforderungen
 
-**Anschlussfähigkeit an Berichtsstandard:** ESRS E1-6, VSME B3
+**Anschlussfähigkeit an Berichtsstandard:** ESRS E1-6, VS B3
 
 <br/>
 <br/>
@@ -313,7 +313,7 @@ Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht wei
 - Stärkt die Kreislaufwirtschaft
 - Zeigt Potenziale für Wiederverwendung und Recycling
 
-**Anschlussfähigkeit an Berichtsstandard:** ESRS E5-5, VSME B7
+**Anschlussfähigkeit an Berichtsstandard:** ESRS E5-5, VS B7
 
 <br/>
 <br/>
@@ -328,7 +328,7 @@ Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht wei
 - Stärkt eine offene Unternehmenskultur
 - Unterstützt faire und inklusive Prozesse
 
-**Anschlussfähigkeit an Berichtsstandard:** ESRS S1-6, ESRS S1-9, VSME B8
+**Anschlussfähigkeit an Berichtsstandard:** ESRS S1-6, ESRS S1-9, VS B8
 
 <br/>
 <br/>
@@ -343,7 +343,7 @@ Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht wei
 - Gibt Hinweise auf Zufriedenheit und Arbeitsbedingungen
 - Macht strukturelle Entwicklungen sichtbar
 
-**Anschlussfähigkeit an Berichtsstandard:** ESRS S1-6, ESRS S1-9, VSME B8
+**Anschlussfähigkeit an Berichtsstandard:** ESRS S1-6, ESRS S1-9, VS B8
 
 <br/>
 <br/>
@@ -358,7 +358,7 @@ Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht wei
 - Reduziert Arbeitsunfälle
 - Steigert Produktivität und Vertrauen im Betrieb
 
-**Anschlussfähigkeit an Berichtsstandard:** ESRS S1-9, VSME B9
+**Anschlussfähigkeit an Berichtsstandard:** ESRS S1-9, VS B9
 
 <br/>
 <br/>
@@ -385,7 +385,7 @@ Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht wei
 - Bringt unterschiedliche Perspektiven ein
 - Verbessert strategische Entscheidungen
 
-**Anschlussfähigkeit an Berichtsstandard:** ESRS 2 GOV-1, VSME B9
+**Anschlussfähigkeit an Berichtsstandard:** ESRS 2 GOV-1, VS B9
 
 <br/>
 <br/>
@@ -399,9 +399,9 @@ Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht wei
 - Reduziert rechtliche und finanzielle Risiken
 - Fördert Vertrauen bei Mitarbeitenden und Partnern
 
-**Anschlussfähigkeit an Berichtsstandard:** ESRS G1-4, VSME B11
+**Anschlussfähigkeit an Berichtsstandard:** ESRS G1-4, VS B11
 
-#### Vorab Check: VSME Basismodul
+#### Vorab Check: VS Basismodul
 
 {pre_check_text}
 
@@ -418,13 +418,13 @@ folgenden Berichtsstandards auswählen:
 
 - Unternehmen ist berichtspflichtig im Sinne der CSRD
 - Unternehmen berichtet freiwillig nach ESRS Set1
-- Unternehmen berichtet freiwillig im Sinne der VSME
+- Unternehmen berichtet freiwillig im Sinne der VS
 
 Für eine verpflichtende Berichterstattung im Sinne der CSRD müssen die Ergebnisse der
 doppelten Wesentlichkeitsanalyse zwingend vorliegen. Weitere Informationen finden Sie unter: <br/>
 [https://www.deutscher-nachhaltigkeitskodex.de/](https://www.deutscher-nachhaltigkeitskodex.de/)
 
-Zudem hat die European Financial Reporting Advisory Group (EFRAG) ein VSME digital Template
+Zudem hat die European Financial Reporting Advisory Group (EFRAG) ein VS digital Template
 (Excel basiert, Deutsch verfügbar) für die Erfassung der Daten und Kennzahlen
 veröffentlicht. Eine aktuelle Version kann auf den Seiten der EFRAG kostenlos
 heruntergeladen werden. <br/>
