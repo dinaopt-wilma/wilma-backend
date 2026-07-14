@@ -109,6 +109,29 @@ def add_topics(engine):
                 session.commit()
 
 
+def update_topic_names(engine):
+    topic_name_updates = {
+        "E-B3": "Energie und Treibhausgasemissionen",
+        "E-C3": "Treibhausgasreduktionsziele und Klimatransition",
+        "S-C7": "Menschenrechtsvorfälle",
+        "G-C8": "Einnahmen aus bestimmten Aktivitäten",
+    }
+
+    with Session(engine) as session:
+        topics = session.exec(select(Topic).where(Topic.code.in_(topic_name_updates.keys()))).all()
+        updated = False
+
+        for topic in topics:
+            new_name = topic_name_updates.get(topic.code)
+            if new_name and topic.name != new_name:
+                topic.name = new_name
+                session.add(topic)
+                updated = True
+
+        if updated:
+            session.commit()
+
+
 def is_threshold_empty(engine) -> bool:
     with (Session(engine) as session):
         if len(session.exec(select(Threshold)).all()) == 0:
@@ -479,7 +502,7 @@ def fill_pre_check(engine):
             section=PreCheckSection.GENERAL,
             answer=PreCheckAnswerOption.EMPTY,
             title="B1: Grundlagen der Erstellung",
-            question="Hat Ihr Unternehmen allgemeine Informationen zur Erstellung des VSME-Berichts erfasst?",
+            question="Hat Ihr Unternehmen allgemeine Informationen zur Erstellung des VS-Berichts erfasst?",
             helpText="Offenlegung von Informationen zur Erstellung (Basismodul, Basismodul und umfassendes Modul, Angabe unterlassene Offenlegung, individuelle oder konsolidierte Basis (mit Tochterunternehmen und Anschrift), Rechtsform, NACE-Code, Umfang der Bilanz, Umsatz, Anzahl der Beschäftigten, Land der Haupttätigkeit und Standorte, Nachhaltigkeitszertifizierung, Nachhaltigkeitssiegel)."
         ),
         PreCheckQuestion(
@@ -562,6 +585,24 @@ def fill_pre_check(engine):
             print("Filled PreCheck entries")
 
 
+def update_pre_check_questions(engine) -> None:
+    with Session(engine) as session:
+        question = session.exec(
+            select(PreCheckQuestion).where(
+                PreCheckQuestion.title == "B1: Grundlagen der Erstellung"
+            )
+        ).first()
+
+        if not question:
+            return
+
+        new_question = "Hat Ihr Unternehmen allgemeine Informationen zur Erstellung des VS-Berichts erfasst?"
+        if question.question != new_question:
+            question.question = new_question
+            session.add(question)
+            session.commit()
+
+
 if __name__ == '__main__':
     engine = create_engine(
         os.environ.get("DB_URL")
@@ -571,6 +612,7 @@ if __name__ == '__main__':
         print("Filling Topics table")
         add_topics(engine)
         add_vsme_topics(engine)
+    update_topic_names(engine)
     if is_company_profile_empty(engine):
         print("Filling Company Profile table")
         prefill_company_profile(engine)
@@ -591,3 +633,4 @@ if __name__ == '__main__':
     fill_pdca(engine)
     fill_pyramid(engine)
     fill_pre_check(engine)
+    update_pre_check_questions(engine)

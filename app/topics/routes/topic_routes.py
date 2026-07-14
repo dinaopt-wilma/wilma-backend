@@ -2,10 +2,11 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, status
-from sqlmodel import Session, select
+from sqlmodel import Session, delete, select
 
 from app.database import get_session
 from app.iros.models.iros import IRO
+from app.sustainability.models.essential_topic import EssentialTopic
 from app.topics.models.chosen_type import ChosenType
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
 from app.util.crud_helpers import update_model
@@ -86,6 +87,7 @@ def delete_topic(
 
     session.delete(full_topic)
     if topic:
+        session.exec(delete(EssentialTopic).where(EssentialTopic.topic_id == topic.id))
         session.delete(topic)
     session.commit()
 
