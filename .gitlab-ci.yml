@@ -91,6 +91,8 @@ deployMain:
       -e "ansible_password=${SERVER_PASSWORD}"
       -e "ansible_become_password=${SERVER_PASSWORD}"
       -e "mail_target_address=${MAIL_TARGET_ADDRESS}"
+      -e "ansible_network=wilma-network"
+      -e "ansible_volumes=/var/run/docker.sock:/var/run/docker.sock"
       -e "smtp_password=${SMTP_PASSWORD}"
       -e "smtp_port=${SMTP_PORT}"
       -e "smtp_server=${SMTP_SERVER}"
