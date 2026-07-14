@@ -1031,16 +1031,16 @@ class ReportCreator:
         smart_goal = smart_goals_list[0] if smart_goals_list else None
 
         smart_data = [
-            ["**S**",
-             f"Spezifisch: Was genau ist das Ziel?<br><br>{smart_goal.specific if smart_goal and smart_goal.specific else ''}"],
-            ["**M**",
-             f"Messbar: Wie wird der Erfolg bewertet?<br><br>{smart_goal.measurable if smart_goal and smart_goal.measurable else ''}"],
-            ["**A**",
-             f"Attraktiv: Was ist die Motivation?<br><br>{smart_goal.attractive if smart_goal and smart_goal.attractive else ''}"],
-            ["**R**",
-             f"Realistisch: Ist das Ziel innerhalb der Rahmenbedingungen umsetzbar?<br><br>{smart_goal.realistic if smart_goal and smart_goal.realistic else ''}"],
-            ["**T**",
-             f"Terminiert: Bis wann genau muss das Ziel erreicht sein?<br><br>{smart_goal.time_bound if smart_goal and smart_goal.time_bound else ''}"]
+            ["**S** - Spezifisch: Was genau ist das Ziel?",
+             f"{smart_goal.specific if smart_goal and smart_goal.specific else ''}"],
+            ["**M** - Messbar: Wie wird der Erfolg bewertet?",
+             f"{smart_goal.measurable if smart_goal and smart_goal.measurable else ''}"],
+            ["**A** - Attraktiv: Was ist die Motivation?",
+             f"{smart_goal.attractive if smart_goal and smart_goal.attractive else ''}"],
+            ["**R** - Realistisch: Ist das Ziel innerhalb der Rahmenbedingungen umsetzbar?",
+             f"{smart_goal.realistic if smart_goal and smart_goal.realistic else ''}"],
+            ["**T** - Terminiert: Bis wann genau muss das Ziel erreicht sein?",
+             f"{smart_goal.time_bound if smart_goal and smart_goal.time_bound else ''}"]
         ]
 
         smart_goals_section = ReportCreator.create_markdown_table(smart_data)
