@@ -150,6 +150,7 @@ class ReportCreator:
          explanation_inside_out,
          explanation_outside_in,
          remark,
+         threshold_enabled,
          matrix_table) = ReportCreator.get_matrix_values(session,
                                                          reporting_standard_value)
 
@@ -157,9 +158,7 @@ class ReportCreator:
         write_image(matrix_fig, matrix_image_path)
         render_matrix = f"![]({matrix_image_path})"
 
-        if reporting_standard_value in [TopicType.VSME_BASE, TopicType.VSME_EXTRA]:
-            matrix_section = f"{render_matrix}\n\n{matrix_table} \n\n <br/> \n\n Bemerkungen: {remark if remark else ''}"
-        else:
+        if reporting_standard_value == TopicType.ESRS or threshold_enabled:
             matrix_section = (
                 "Um den Schwellenwert festzulegen, wird ein einfaches Bewertungsschema der Skalen 1 bis 5 verwendet."
                 "1 = sehr gering, 2 = gering, 3 = mittel, 4 = hoch, 5 = sehr hoch.\n\n"
@@ -169,6 +168,9 @@ class ReportCreator:
                 f"Begründung Schwellenwert Inside-Out: {explanation_inside_out if explanation_inside_out else ''}\n\n"
                 f"Begründung Schwellenwert Outside-In: {explanation_outside_in if explanation_outside_in else ''}"
             )
+        else:
+            matrix_section = f"{render_matrix}\n\n{matrix_table} \n\n <br/> \n\n Bemerkungen: {remark if remark else ''}"
+
 
         (essential_results,
          strategy_section,
@@ -939,7 +941,7 @@ class ReportCreator:
 
         matrix_table = ReportCreator.create_markdown_table(matrix_table_data)
 
-        return fig, threshold.inside_out_threshold_reason, threshold.outside_in_threshold_reason, threshold.remark, matrix_table
+        return fig, threshold.inside_out_threshold_reason, threshold.outside_in_threshold_reason, threshold.remark,threshold.is_enabled, matrix_table
 
     @staticmethod
     def generate_sustainability_section(session: Session, file_path: str = "files/reports"):
