@@ -13,6 +13,7 @@ from app.ratings.models.rating import Rating
 from app.sustainability.models.pdca import PDCA, PDCAPhase
 from app.sustainability.models.pre_check import PreCheckQuestion, PreCheckSection, PreCheckAnswerOption
 from app.sustainability.models.pyramid import Pyramid, PyramidSection
+from app.sustainability.models.essential_topic import EssentialTopic
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
 from app.util.data_helpers import refresh_essential_topics
 from app.sustainability.models.smart_goals import SmartGoal
@@ -65,7 +66,7 @@ def add_vsme_topics(engine):
         process_vsme_table(session, extra, TopicType.VSME_EXTRA)
 
 
-def add_topics_if_neccessary(engine):
+def add_topics_if_necessary(engine):
     with (Session(engine) as session):
         esrs_full_topics = session.exec(
             select(FullTopic).where(FullTopic.type == TopicType.ESRS)
@@ -110,6 +111,16 @@ def add_topics_if_neccessary(engine):
         
         all_topic_ids = set(ft.topic_id for ft in session.exec(select(FullTopic)).all())
         topics = session.exec(select(Topic)).all()
+        topic_ids_to_delete = [topic.id for topic in topics if topic.id not in all_topic_ids]
+
+        if topic_ids_to_delete:
+            essential_topics_to_delete = session.exec(
+                select(EssentialTopic).where(EssentialTopic.topic_id.in_(topic_ids_to_delete))
+            ).all()
+            for essential_topic in essential_topics_to_delete:
+                session.delete(essential_topic)
+            session.commit()
+
         for topic in topics:
             if topic.id not in all_topic_ids:
                 session.delete(topic)
@@ -677,7 +688,7 @@ if __name__ == '__main__':
     if not topics_not_empty(engine):
         print("Filling Topics table")
         add_vsme_topics(engine)
-    add_topics_if_neccessary(engine)
+    add_topics_if_necessary(engine)
     update_topic_names(engine)
     if is_company_profile_empty(engine):
         print("Filling Company Profile table")
