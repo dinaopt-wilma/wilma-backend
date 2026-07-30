@@ -173,7 +173,7 @@ def refresh_essential_topics(session: Session):
     else:
         all_topic_points_results = get_matrix(session)
 
-        threshold = session.get(Threshold, 0)
+        threshold = session.get(Threshold, 1)
 
         outside_in_threshold = getattr(threshold, 'outside_in_threshold', 0.0) if threshold else 0.0
         inside_out_threshold = getattr(threshold, 'inside_out_threshold', 0.0) if threshold else 0.0
