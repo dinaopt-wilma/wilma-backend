@@ -9,7 +9,7 @@ from sqlalchemy import create_engine
 from sqlmodel import Session
 
 from app.util.db_setup import fill_e_learn_quiz, fill_pdca, fill_pre_check
-from app.util.db_setup import add_topics, prefill_company_profile, prefill_threshold, add_vsme_topics, \
+from app.util.db_setup import add_topics_if_necessary, prefill_company_profile, prefill_threshold, add_vsme_topics, \
     update_essential_topics, move_ocean_water_discharge_topic, prefill_smart_goal, fill_pyramid, update_topic_names, \
     update_pre_check_questions
 from app.util.data_helpers import upgrade_custom_topic_codes
@@ -74,6 +74,7 @@ class DockerHandler:
                         engine = create_engine(
                             f"postgresql://postgres:postgres@{container.name}:5432"
                         )
+                        add_topics_if_necessary(engine)
                         update_topic_names(engine)
                         move_ocean_water_discharge_topic(engine)
                         add_vsme_topics(engine)
@@ -134,7 +135,7 @@ class DockerHandler:
             f"postgresql://postgres@{container.name}:5432/postgres"
         )
 
-        add_topics(engine)
+        add_topics_if_necessary(engine)
         update_topic_names(engine)
         move_ocean_water_discharge_topic(engine)
         add_vsme_topics(engine)

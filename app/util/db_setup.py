@@ -5,12 +5,15 @@ from dotenv import load_dotenv, find_dotenv
 from sqlmodel import create_engine, Session, select
 
 from app.elearning.models.elearning import Question, Answer
+from app.iros.models.iros import IRO
 from app.matrix.models.matrix import Threshold
 from app.preparation.models.preparation import CompanyProfile
 from app.preparation.models.strategy import StrategyCategory, StrategyPoint
+from app.ratings.models.rating import Rating
 from app.sustainability.models.pdca import PDCA, PDCAPhase
 from app.sustainability.models.pre_check import PreCheckQuestion, PreCheckSection, PreCheckAnswerOption
 from app.sustainability.models.pyramid import Pyramid, PyramidSection
+from app.sustainability.models.essential_topic import EssentialTopic
 from app.topics.models.topics import Topic, SubTopic, SubSubTopic, FullTopic, TopicType
 from app.util.data_helpers import refresh_essential_topics
 from app.sustainability.models.smart_goals import SmartGoal
@@ -63,50 +66,124 @@ def add_vsme_topics(engine):
         process_vsme_table(session, extra, TopicType.VSME_EXTRA)
 
 
-def add_topics(engine):
+def add_topics_if_necessary(engine):
     with (Session(engine) as session):
-        topics = pd.read_excel('./files/topics.xlsx', 'topics', na_filter=False)
-        sub_topics = pd.read_excel('./files/topics.xlsx', 'sub_topics', na_filter=False)
-        mapping = {}
+        esrs_full_topics = session.exec(
+            select(FullTopic).where(FullTopic.type == TopicType.ESRS)
+        ).all()
+        
+        esrs_with_sub_sub = [ft for ft in esrs_full_topics if ft.sub_sub_topic_id is not None]
+        
+        if esrs_full_topics and not esrs_with_sub_sub:
+            print("ESRS topics already up to date. Skipping import.")
+            return
 
-        for index, row in topics.iterrows():
-            topic = Topic(code=row['code'], name=row['name'])
-            session.add(topic)
-            mapping[row['code']] = index + 1
+        iros_to_delete = session.exec(
+            select(IRO).join(FullTopic).where(FullTopic.type == TopicType.ESRS)
+        ).all()
+        for iro in iros_to_delete:
+            session.delete(iro)
         session.commit()
+        
+        for full_topic in esrs_full_topics:
+            session.delete(full_topic)
+        session.commit()
+        
+        all_sub_sub_topic_ids = set(
+            ft.sub_sub_topic_id for ft in session.exec(select(FullTopic)).all() 
+            if ft.sub_sub_topic_id is not None
+        )
+        sub_sub_topics = session.exec(select(SubSubTopic)).all()
+        for sst in sub_sub_topics:
+            if sst.id not in all_sub_sub_topic_ids:
+                session.delete(sst)
+        session.commit()
+        
+        all_sub_topic_ids = set(
+            ft.sub_topic_id for ft in session.exec(select(FullTopic)).all()
+            if ft.sub_topic_id is not None
+        )
+        sub_topics = session.exec(select(SubTopic)).all()
+        for st in sub_topics:
+            if st.id not in all_sub_topic_ids:
+                session.delete(st)
+        session.commit()
+        
+        all_topic_ids = set(ft.topic_id for ft in session.exec(select(FullTopic)).all())
+        topics = session.exec(select(Topic)).all()
+        topic_ids_to_delete = [topic.id for topic in topics if topic.id not in all_topic_ids]
 
-        for index, row in sub_topics.iterrows():
-            sub_topic = SubTopic(topic_id=mapping[row['topic_code']], name=row['name'])
-            session.add(sub_topic)
+        if topic_ids_to_delete:
+            essential_topics_to_delete = session.exec(
+                select(EssentialTopic).where(EssentialTopic.topic_id.in_(topic_ids_to_delete))
+            ).all()
+            for essential_topic in essential_topics_to_delete:
+                session.delete(essential_topic)
             session.commit()
-            session.refresh(sub_topic)
 
-            if row['sub_sub_topics'] != '':
-                sub_sub_topics = row['sub_sub_topics'].split(';')
-                for topic in sub_sub_topics:
-                    sub_sub_topic = SubSubTopic(sub_topic_id=index + 1, name=topic.strip())
-                    session.add(sub_sub_topic)
-                    session.commit()
-                    session.refresh(sub_sub_topic)
-
-                    full_topic = FullTopic(
-                        topic_id=mapping[row['topic_code']],
-                        sub_topic_id=sub_topic.id,
-                        sub_sub_topic_id=sub_sub_topic.id,
-                        type=TopicType.ESRS
+        for topic in topics:
+            if topic.id not in all_topic_ids:
+                session.delete(topic)
+        session.commit()
+        
+        esrs_data = pd.read_excel('./files/ESRSTopicsV2.xlsx', 'Tabelle2', na_filter=False)
+        
+        topic_cache = {}
+        
+        for index, row in esrs_data.iterrows():
+            topic_id = row['ID']
+            topic_name = row['Topic']
+            sub_topics_str = row['Sub-topics']
+            
+            cache_key = (topic_id, topic_name)
+            
+            if cache_key not in topic_cache:
+                existing_topic = session.exec(
+                    select(Topic).where(
+                        (Topic.code == topic_id) & 
+                        (Topic.name == topic_name)
                     )
-
-                    session.add(full_topic)
+                ).first()
+                
+                if existing_topic:
+                    topic_cache[cache_key] = existing_topic
+                else:
+                    new_topic = Topic(code=topic_id, name=topic_name)
+                    session.add(new_topic)
                     session.commit()
-            else:
+                    session.refresh(new_topic)
+                    topic_cache[cache_key] = new_topic
+            
+            topic = topic_cache[cache_key]
+            
+            sub_topic_names = [st.strip() for st in sub_topics_str.split(';')]
+            
+            for sub_topic_name in sub_topic_names:
+                existing_sub_topic = session.exec(
+                    select(SubTopic).where(
+                        (SubTopic.topic_id == topic.id) & 
+                        (SubTopic.name == sub_topic_name)
+                    )
+                ).first()
+                
+                if existing_sub_topic:
+                    sub_topic = existing_sub_topic
+                else:
+                    sub_topic = SubTopic(topic_id=topic.id, name=sub_topic_name)
+                    session.add(sub_topic)
+                    session.commit()
+                    session.refresh(sub_topic)
+                
                 full_topic = FullTopic(
-                    topic_id=mapping[row['topic_code']],
+                    topic_id=topic.id,
                     sub_topic_id=sub_topic.id,
                     type=TopicType.ESRS
                 )
-
                 session.add(full_topic)
                 session.commit()
+
+    print("Added ESRS topics")
+
 
 
 def update_topic_names(engine):
@@ -610,8 +687,8 @@ if __name__ == '__main__':
 
     if not topics_not_empty(engine):
         print("Filling Topics table")
-        add_topics(engine)
         add_vsme_topics(engine)
+    add_topics_if_necessary(engine)
     update_topic_names(engine)
     if is_company_profile_empty(engine):
         print("Filling Company Profile table")
