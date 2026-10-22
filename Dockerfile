@@ -1,14 +1,14 @@
 FROM python:3.13-slim
 
 ENV DB_URL='postgresql://postgres:postgres@172.17.0.1:5432'
-ENV SMTP_SERVER='smtpx.w-hs.de'
+ENV SMTP_SERVER=''
 ENV SMTP_PORT='587'
 ENV SMTP_USER=''
 ENV SMTP_PASSWORD=''
 ENV MAIL_TARGET_ADDRESS=''
 ENV AUTH_CHECK='true'
 ENV MULTIUSER='true'
-ENV KEYCLOAK_BASE_URL=https://keycloak.test-wilma.w-hs.de
+ENV KEYCLOAK_BASE_URL=''
 ENV KEYCLOAK_REALM=wilma
 ENV KEYCLOAK_CLIENT_ID=wilma-frontend
 
