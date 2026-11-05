@@ -25,7 +25,7 @@ the results. Wilma helps organisations identify the sustainability topics that
 matter most to them, in a participatory way, for ESRS reporting and voluntary
 reports according to the voluntary standard (VS) alike.
 
-This repo holds the API and data layer of Wilma, built with FastAPI and PostgreSQL.
+This repo holds the API and data layer of Wilma, built with FastAPI.
 
 If you just want to run Wilma, the [`bootstrap`](https://github.com/dinaopt/bootstrap) repo sets up the whole stack.
 
