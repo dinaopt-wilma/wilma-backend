@@ -639,7 +639,7 @@ class ReportCreator:
     @staticmethod
     def generate_iro_creation(session: Session):
         table_e = [
-            ["**Thema**", "**Auwirkung/Risiko/Chance**", "**Text**"]
+            ["**Thema**", "**Auswirkung/Risiko/Chance**", "**Text**"]
         ]
 
         table_s = table_e.copy()
