@@ -27,17 +27,17 @@ reports according to the voluntary standard (VS) alike.
 
 This repo holds the API and data layer of Wilma, built with FastAPI.
 
-If you just want to run Wilma, the [`bootstrap`](https://github.com/dinaopt/bootstrap) repo sets up the whole stack.
+If you just want to run Wilma, the [`wilma-bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) repo sets up the whole stack.
 
 ## The Wilma stack
 
 | Repo | Purpose |
 |------|---------|
-| [`bootstrap`](https://github.com/dinaopt-wilma/bootstrap) | Automated setup of the whole stack — start here |
-| [`wilma`](https://github.com/dinaopt-wilma/wilma) | Web interface |
+| [`bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) | Automated setup of the whole stack — start here |
+| [`wilma`](https://github.com/dinaopt-wilma/wilma-frontend) | Web interface |
 | [`wilma-backend`](https://github.com/dinaopt-wilma/wilma-backend) | API and data layer (this repo) |
-| [`ai-service`](https://github.com/dinaopt-wilma/ai-service) | Optional AI assistance |
-| [`lexservice`](https://github.com/dinaopt-wilma/lexservice) | Lexicon and definition lookup |
+| [`ai-service`](https://github.com/dinaopt-wilma/wilma-ai-service) | Optional AI assistance |
+| [`lexservice`](https://github.com/dinaopt-wilma/wilma-lexservice) | Lexicon and definition lookup |
 
 ## This project can be used in two distinct modes
 
@@ -46,7 +46,7 @@ and [Docker](#docker) for containerized deployment.<br/>
 The second one - called "multiuser" - creates a new database per user. The multiuser mode
 is meant to be used in a Docker environment only.
 
-The [`bootstrap`](https://github.com/dinaopt/bootstrap) repository sets up the default single-database mode.
+The [`wilma-bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) repository sets up the default single-database mode.
 
 In single-database mode, all users share the same data. Updates are not checked
 for conflicts: if two users save the same entry, the version saved last is kept.
