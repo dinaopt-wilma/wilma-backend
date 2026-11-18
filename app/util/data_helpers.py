@@ -238,6 +238,7 @@ def refresh_risk_details(session: Session, iro: IRO):
         else:
             current_risk = RiskDetail(
                 iro_id=iro.id,
+                goals="",
                 measures="",
                 notes="",
                 is_active=True
@@ -273,6 +274,7 @@ def refresh_all_risk_details(session: Session):
     for iro_id in missing_active_iro_ids:
         new_risk_detail = RiskDetail(
             iro_id=iro_id,
+            goals="",
             measures="",
             notes="",
             is_active=True

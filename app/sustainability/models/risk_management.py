@@ -6,6 +6,7 @@ from sqlmodel import SQLModel, Field
 class RiskDetail(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     iro_id: Optional[int] = Field(default=None, nullable=False, foreign_key="iro.id", ondelete="CASCADE")
+    goals: Optional[str] = Field(default=None)
     measures: Optional[str] = Field(default=None)
     notes: Optional[str] = Field(default=None)
     is_active: Optional[bool] = Field(default=None)
@@ -14,6 +15,7 @@ class RiskDetail(SQLModel, table=True):
 class RiskDetailView(SQLModel):
     id: int
     iro_id: int
+    goals: Optional[str] = None
     measures: Optional[str]
     notes: Optional[str]
     is_active: bool

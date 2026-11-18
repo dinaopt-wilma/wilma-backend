@@ -39,7 +39,11 @@ def upgrade() -> None:
     session = Session(bind)
     refresh_essential_topics(session)
 
-    refresh_all_risk_details(session)
+    # refresh_all_risk_details uses the current RiskDetail model, which may have
+    # columns added by later migrations (e.g. "goals"). On a fresh database there
+    # are no IROs yet, so there is nothing to refresh and the call is skipped.
+    if session.exec(select(IRO.id)).first() is not None:
+        refresh_all_risk_details(session)
     # ### end Alembic commands ###
 
 

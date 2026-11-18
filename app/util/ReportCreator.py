@@ -1006,7 +1006,7 @@ class ReportCreator:
 
         risk_table_data = [
             ["**Bereich**", "**Risikobezeichnung**", "**Ausmaß**", "**Eintrittswahrscheinlichkeit**",
-             "**Geplante Maßnahmen**", "**Notizen**"]
+             "**Ziele**", "**Geplante Maßnahmen**", "**Notizen**"]
         ]
 
         active_risks = []
@@ -1019,6 +1019,7 @@ class ReportCreator:
                 risk.iro_text if risk.iro_text else "",
                 str(risk.risk_impact) if risk.risk_impact else "",
                 str(risk.risk_probability) if risk.risk_probability else "",
+                risk.goals if risk.goals else "",
                 risk.measures if risk.measures else "",
                 risk.notes if risk.notes else ""
             ])
