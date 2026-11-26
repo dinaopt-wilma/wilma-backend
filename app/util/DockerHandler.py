@@ -108,10 +108,10 @@ class DockerHandler:
         available_port = available_ports[0]
 
         container = self.docker_client.containers.run(
-            "postgres",
+            "postgres:18",
             name=f"db_{user_id}",
             detach=True,
-            ports={'5432/tcp': available_port},
+            ports={'5432/tcp': ('127.0.0.1', available_port)},
             environment={"POSTGRES_HOST_AUTH_METHOD": "trust"},
             network="wilma-network"
         )

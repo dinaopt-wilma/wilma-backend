@@ -15,7 +15,7 @@ __        ___ _
 
 This is Wilma Backend, ready to serve!
 
-> **Maintenance status:** This repository is no longer actively maintained. Last updated in October 2026.
+> **Maintenance status:** This repository is no longer actively maintained. Last updated in November 2026.
 
 Funded by the European Union and the State of North Rhine-Westphalia
 (EFRE/JTF NRW 2021–2027). See [Funding notice](#funding-notice) for details.
@@ -33,11 +33,11 @@ If you just want to run Wilma, the [`wilma-bootstrap`](https://github.com/dinaop
 
 | Repo | Purpose |
 |------|---------|
-| [`bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) | Automated setup of the whole stack — start here |
-| [`wilma`](https://github.com/dinaopt-wilma/wilma-frontend) | Web interface |
+| [`wilma-bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) | Automated setup of the whole stack — start here |
+| [`wilma-frontend`](https://github.com/dinaopt-wilma/wilma-frontend) | Web interface |
 | [`wilma-backend`](https://github.com/dinaopt-wilma/wilma-backend) | API and data layer (this repo) |
-| [`ai-service`](https://github.com/dinaopt-wilma/wilma-ai-service) | Optional AI assistance |
-| [`lexservice`](https://github.com/dinaopt-wilma/wilma-lexservice) | Lexicon and definition lookup |
+| [`wilma-ai-service`](https://github.com/dinaopt-wilma/wilma-ai-service) | Optional AI assistance |
+| [`wilma-lexservice`](https://github.com/dinaopt-wilma/wilma-lexservice) | Lexicon and definition lookup |
 
 ## This project can be used in two distinct modes
 
@@ -76,7 +76,7 @@ docker run --net wilma-network -d -it --name wilma-backend -p 8000:8000 -v /var/
 
 ## Usage
 
-This project was built with and thus requires Python 3.10.
+This project was built with Python 3.10; the Docker image uses Python 3.13.
 
 To install all dependencies, run:
 > pip install -r requirements.txt

@@ -1006,7 +1006,7 @@ class ReportCreator:
 
         risk_table_data = [
             ["**Bereich**", "**Risikobezeichnung**", "**Ausmaß**", "**Eintrittswahrscheinlichkeit**",
-             "**Ziele**", "**Geplante Maßnahmen**", "**Notizen**"]
+             "**Definierte Ziele**", "**Geplante Maßnahmen**", "**Notizen**"]
         ]
 
         active_risks = []
